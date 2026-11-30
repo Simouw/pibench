@@ -39,9 +39,21 @@ working bubblewrap.
 
 ## 2. Build
 
+The fastest path is the one-command launcher, which builds only what is
+missing and then starts the app:
+
 ```bash
 git clone <repository> emurb
 cd emurb
+./run.sh              # desktop; --headless for a browser URL, --debug for a faster first build
+```
+
+It checks for `cc`, `make`, `cargo`, `npm`, `node`, `pkg-config` and
+`bubblewrap`, builds the virtual library, the frontend and the binaries when
+needed, and falls back to the headless server when no graphical session is
+available.
+
+The explicit build is:
 
 # 1. virtual wiringPi (static + shared library)
 make -C virtual-wiringpi

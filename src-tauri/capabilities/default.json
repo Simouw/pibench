@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Emurb's native shell does not use Tauri IPC; the workspace is served by the local HTTP/WebSocket server. Only the default core permissions are granted to the window.",
+  "windows": ["workspace"],
+  "permissions": ["core:default"]
+}

@@ -43,17 +43,29 @@ source code and nothing is a canned animation.
 sudo pacman -S --needed base-devel rust nodejs npm gcc pkgconf \
                        webkit2gtk-4.1 libsoup3 gtk3 bubblewrap
 git clone <this repository> emurb && cd emurb
+./run.sh
+```
+
+`./run.sh` checks the dependencies, builds the virtual WiringPi library, the
+frontend and the Rust binaries **only when needed**, then opens the desktop
+window.  The first run compiles; later runs start in about a second.
+
+```bash
+./run.sh --headless   # local server + tokenised browser URL
+./run.sh --debug      # debug build (faster first compile)
+./run.sh --rebuild    # force a frontend rebuild
+```
+
+Manual build, if you prefer:
+
+```bash
 make -C virtual-wiringpi
 (cd frontend && npm install && npm run build)
 cargo build --release -p emurbd -p emurb-app
-
-# desktop application
-./target/release/emurb-app
-# or the headless local server (prints a tokenised URL)
-./target/release/emurbd
+./target/release/emurb-app     # or ./target/release/emurbd
 ```
 
-To install into `~/.local` (no root):
+Install into `~/.local` (no root), then run `emurb` from anywhere:
 
 ```bash
 ./scripts/install.sh
