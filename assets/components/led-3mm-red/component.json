@@ -1,0 +1,64 @@
+{
+  "id": "led-3mm-red",
+  "name": "LED 3 mm (red)",
+  "category": "Output",
+  "keywords": [
+    "led",
+    "light",
+    "diode",
+    "indicator",
+    "red",
+    "3mm"
+  ],
+  "description": "Generic red 3 mm through-hole LED. Forward voltage 1.85 V, nominal current 20 mA.",
+  "image": "led-3mm-red/part.svg",
+  "width": 15.456000328063965,
+  "height": 29.207000732421875,
+  "body": [
+    7.728000164031982,
+    14.603500366210938
+  ],
+  "terminals": [
+    {
+      "id": "cathode",
+      "label": "K",
+      "name": "cathode pin",
+      "x": 4.526500225067139,
+      "y": 25.78099822998047,
+      "kind": "pin"
+    },
+    {
+      "id": "anode",
+      "label": "A",
+      "name": "anode pin",
+      "x": 11.72800064086914,
+      "y": 25.78099822998047,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "led",
+    "params": {
+      "color": "#ff453a",
+      "imax": 0.02,
+      "ron": 12.0,
+      "vf": 1.85
+    }
+  },
+  "properties": {
+    "color": "red",
+    "current": "20 mA",
+    "family": "LED",
+    "leg": "yes",
+    "package": "3 mm [THT]",
+    "vf": "1.85 V"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "LED-generic-3mm.fzp",
+    "author": "Stefan Hermann",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

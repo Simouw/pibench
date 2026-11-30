@@ -1,0 +1,12 @@
+//! Emurb core: project model, component library, netlist, simplified circuit
+//! solver, virtual GPIO engine, and compile/run supervisor.
+
+pub mod circuit;
+pub mod engine;
+pub mod library;
+pub mod model;
+pub mod netlist;
+pub mod runtime;
+
+pub use circuit::{Circuit, LiveState, PinState, Solved};
+pub use netlist::{Diagnostic, Netlist, Severity};

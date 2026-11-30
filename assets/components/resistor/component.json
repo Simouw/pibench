@@ -1,0 +1,62 @@
+{
+  "id": "resistor",
+  "name": "Resistor",
+  "category": "Passives",
+  "keywords": [
+    "resistor",
+    "ohm",
+    "current limiting",
+    "pull-up",
+    "pull-down"
+  ],
+  "description": "Through-hole resistor. The resistance is a component property and is used directly by the simulator (default 220 ohm). The printed colour bands are cosmetic.",
+  "image": "resistor/part.svg",
+  "width": 42.66624069213867,
+  "height": 10.666560173034668,
+  "body": [
+    21.333120346069336,
+    5.333280086517334
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "1",
+      "name": "Pin0",
+      "x": 2.419975996017456,
+      "y": 3.6692967414855957,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "2",
+      "name": "Pin 1",
+      "x": 38.03362274169922,
+      "y": 3.6692967414855957,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "resistor",
+    "params": {
+      "ohms": 220
+    }
+  },
+  "properties": {
+    "Pin Spacing": "400 mil",
+    "Resistance": "220",
+    "bands": "5",
+    "family": "Resistor",
+    "ohms": "220",
+    "package": "THT",
+    "power": "0.25W",
+    "tolerance": "±5%"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "resistor_5band.fzp",
+    "author": "Brendan Howell",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

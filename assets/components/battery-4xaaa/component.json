@@ -1,0 +1,58 @@
+{
+  "id": "battery-4xaaa",
+  "name": "Battery holder (4x AAA, 6 V)",
+  "category": "Power",
+  "keywords": [
+    "battery",
+    "power",
+    "supply",
+    "6v",
+    "aaa"
+  ],
+  "description": "4x AAA battery holder used as the motor supply. 6 V nominal with 0.3 ohm internal resistance.",
+  "image": "battery-4xaaa/part.svg",
+  "width": 204.1333465576172,
+  "height": 177.0226593017578,
+  "body": [
+    102.0666732788086,
+    88.5113296508789
+  ],
+  "terminals": [
+    {
+      "id": "neg",
+      "label": "-",
+      "name": "negative side",
+      "x": 198.62197875976562,
+      "y": 137.33999633789062,
+      "kind": "pin"
+    },
+    {
+      "id": "pos",
+      "label": "+",
+      "name": "positive side",
+      "x": 202.5679931640625,
+      "y": 35.20800018310547,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "battery",
+    "params": {
+      "series": 0.3,
+      "volts": 6.0
+    }
+  },
+  "properties": {
+    "family": "Battery",
+    "internal resistance": "0.1Ω",
+    "voltage": "4.8V"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "4 x AAA Battery Mount.fzp",
+    "author": "Brendan Howell/Dirk van Osterbosch/Lionel Michel",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

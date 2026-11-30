@@ -1,0 +1,502 @@
+import { useMemo, useState } from "react";
+import { useStore } from "./store";
+import type { ComponentManifest, Instance, Project } from "./types";
+import { fmtV, Icon } from "./ui";
+
+function pinVoltage(
+  project: Project,
+  snap: import("./types").Snapshot | null,
+  inst: Instance,
+  terminal: string
+) {
+  if (!snap) return null;
+  const net = snap.net_of[`${inst.id}/${terminal}`];
+  if (net === undefined) return null;
+  return snap.nets.find((n) => n.id === net) ?? null;
+}
+
+function ComponentInspector({
+  inst,
+  man,
+  project,
+}: {
+  inst: Instance;
+  man: ComponentManifest;
+  project: Project;
+}) {
+  const snap = useStore((s) => s.snapshot);
+  const setInstance = useStore((s) => s.setInstance);
+  const rotate = useStore((s) => s.rotateSelection);
+  const del = useStore((s) => s.deleteSelection);
+  const press = useStore((s) => s.press);
+  const toggleSwitch = useStore((s) => s.toggleSwitch);
+  const model = man.sim?.model;
+  const state = snap?.components?.[inst.id];
+  const pins = man.terminals.filter((t) => t.kind === "pin");
+
+  const setProp = (key: string, value: number | string) =>
+    setInstance(inst.id, { props: { ...inst.props, [key]: value } });
+
+  return (
+    <>
+      <div className="insp-section">
+        <div className="insp-head">
+          <div>
+            <div className="insp-title">{man.name}</div>
+            <div className="insp-sub">
+              {inst.label} · {inst.id} · {man.category}
+            </div>
+          </div>
+          <span className={`sim-badge${man.sim ? "" : " unsupported"}`}>
+            <span className={`dot ${man.sim ? "live" : ""}`} />
+            {man.sim ? man.sim.model : "visual only"}
+          </span>
+        </div>
+        {!man.sim && (
+          <div className="unsupported">
+            This part has no simulation model. It can be placed and wired, but it does not affect the
+            circuit electrically. Emurb reports this explicitly instead of pretending it works.
+          </div>
+        )}
+
+        <div className="row" style={{ marginTop: 10 }}>
+          <button className="btn sm" onClick={rotate} title="Rotate 90°">
+            <Icon name="rotate" size={12} /> Rotate
+          </button>
+          <button className="btn sm" onClick={() => setInstance(inst.id, { rotation: 0 })}>
+            0°
+          </button>
+          <button className="btn sm danger" onClick={del} title="Delete component and its wires">
+            <Icon name="trash" size={12} /> Delete
+          </button>
+        </div>
+
+        <div className="field">
+          <label>Label</label>
+          <input
+            className="input"
+            value={inst.label}
+            onChange={(e) => setInstance(inst.id, { label: e.target.value })}
+          />
+        </div>
+
+        <div className="prop-row">
+          <span className="k">position</span>
+          <div className="row">
+            <input
+              className="input"
+              style={{ width: 64 }}
+              type="number"
+              value={Math.round(inst.x)}
+              onChange={(e) => setInstance(inst.id, { x: Number(e.target.value) })}
+            />
+            <input
+              className="input"
+              style={{ width: 64 }}
+              type="number"
+              value={Math.round(inst.y)}
+              onChange={(e) => setInstance(inst.id, { y: Number(e.target.value) })}
+            />
+          </div>
+        </div>
+        <div className="prop-row">
+          <span className="k">rotation</span>
+          <div className="row">
+            {[0, 90, 180, 270].map((r) => (
+              <button
+                key={r}
+                className={`btn sm${inst.rotation === r ? " primary" : ""}`}
+                onClick={() => setInstance(inst.id, { rotation: r })}
+              >
+                {r}°
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {model === "resistor" && (
+          <>
+            <div className="field">
+              <label>Resistance (Ω)</label>
+              <input
+                className="input"
+                type="number"
+                min={0.1}
+                step={10}
+                value={Number(inst.props.ohms ?? 220)}
+                onChange={(e) => setProp("ohms", Math.max(0.1, Number(e.target.value)))}
+              />
+            </div>
+            <div className="row wrap" style={{ marginTop: 6 }}>
+              {[220, 330, 1000, 10000].map((v) => (
+                <button key={v} className="btn sm" onClick={() => setProp("ohms", v)}>
+                  {v >= 1000 ? `${v / 1000}k` : v}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {model === "button" && (
+          <>
+            <div className="field">
+              <label>Momentary contact</label>
+              <button
+                className="btn"
+                onPointerDown={() => press(inst.id, true)}
+                onPointerUp={() => press(inst.id, false)}
+                onPointerLeave={() => press(inst.id, false)}
+              >
+                {state?.pressed ? "Pressed — release to open" : "Hold to press"}
+              </button>
+            </div>
+          </>
+        )}
+
+        {model === "switch" && (
+          <div className="field">
+            <label>Position</label>
+            <div className="row">
+              <button
+                className={`btn sm${(state?.position ?? 0) === 0 ? " primary" : ""}`}
+                onClick={() => toggleSwitch(inst.id, 0)}
+              >
+                L1
+              </button>
+              <button
+                className={`btn sm${(state?.position ?? 0) === 1 ? " primary" : ""}`}
+                onClick={() => toggleSwitch(inst.id, 1)}
+              >
+                L2
+              </button>
+            </div>
+          </div>
+        )}
+
+        {model === "led" && state?.led && (
+          <div className="kv" style={{ marginTop: 10 }}>
+            <span className="k">brightness</span>
+            <span className="v">{Math.round(state.led.brightness * 100)}%</span>
+            <span className="k">current</span>
+            <span className="v">{state.led.current_ma.toFixed(2)} mA</span>
+            <span className="k">Vf</span>
+            <span className="v">{state.led.voltage.toFixed(2)} V</span>
+            <span className="k">duty</span>
+            <span className="v">{Math.round(state.led.duty * 100)}%</span>
+          </div>
+        )}
+
+        {model === "motor" && state?.motor && (
+          <div className="kv" style={{ marginTop: 10 }}>
+            <span className="k">speed</span>
+            <span className="v">{Math.round(state.motor.speed * 100)}%</span>
+            <span className="k">direction</span>
+            <span className="v">
+              {state.motor.direction === 0 ? "stopped" : state.motor.direction > 0 ? "forward →" : "reverse ←"}
+            </span>
+            <span className="k">voltage</span>
+            <span className="v">{fmtV(state.motor.voltage)}</span>
+            <span className="k">current</span>
+            <span className="v">{state.motor.current_ma.toFixed(0)} mA</span>
+          </div>
+        )}
+
+        {model === "l293d" && state?.driver && (
+          <div className="kv" style={{ marginTop: 10 }}>
+            <span className="k">VM</span>
+            <span className={`v ${state.driver.supply_ok ? "" : "muted"}`}>
+              {fmtV(state.driver.vm_v)} {state.driver.supply_ok ? "" : "(unpowered)"}
+            </span>
+            <span className="k">OUT1 / OUT2</span>
+            <span className="v">
+              {fmtV(state.driver.out1)} / {fmtV(state.driver.out2)}
+            </span>
+            <span className="k">OUT3 / OUT4</span>
+            <span className="v">
+              {fmtV(state.driver.out3)} / {fmtV(state.driver.out4)}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="insp-section">
+        <div className="insp-head">
+          <span className="section-title">Connections</span>
+          <span className="count">{pins.length} pins</span>
+        </div>
+        <div className="pins-list">
+          {pins.slice(0, 24).map((t) => {
+            const net = pinVoltage(project, snap, inst, t.id);
+            const v = net?.voltage ?? null;
+            const cls = v === null ? "" : v > 1.65 ? "high" : v < 1.0 ? "low" : "float";
+            const wired = project.wires.some(
+              (w) =>
+                (w.a.component === inst.id && w.a.terminal === t.id) ||
+                (w.b.component === inst.id && w.b.terminal === t.id)
+            );
+            return (
+              <div className="pin-row" key={t.id}>
+                <span className="pin-name" title={t.name}>
+                  <span className={`dotpin ${cls}`} />
+                  {t.label || t.id}
+                  {!wired && <span className="dim"> ·open</span>}
+                </span>
+                <span className="pin-volt">{net ? `net ${net.id}` : "—"}</span>
+                <span className="pin-volt">{v === null ? "—" : fmtV(v)}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="insp-section">
+        <div className="section-title" style={{ marginBottom: 6 }}>
+          About this part
+        </div>
+        <div className="muted" style={{ fontSize: 11.5, lineHeight: 1.55 }}>
+          {man.description || "No description."}
+        </div>
+        {man.source && (
+          <div className="dim" style={{ fontSize: 10.5, marginTop: 8, lineHeight: 1.5 }}>
+            Artwork: {man.source.provider || "Fritzing"}
+            {man.source.author ? ` · ${man.source.author}` : ""}
+            <br />
+            {man.source.license || "see THIRD_PARTY.md"}
+            {man.source.part_file ? ` · ${man.source.part_file}` : ""}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function WireInspector() {
+  const project = useStore((s) => s.project)!;
+  const snap = useStore((s) => s.snapshot);
+  const sel = useStore((s) => s.selection);
+  const setColor = useStore((s) => s.setWireColor);
+  const del = useStore((s) => s.deleteSelection);
+  const wire = project.wires.find((w) => w.id === sel.wires[0]);
+  if (!wire) return null;
+  const net = snap?.net_of[`${wire.a.component}/${wire.a.terminal}`];
+  const info = net !== undefined ? snap?.nets.find((n) => n.id === net) : undefined;
+  const label = (ep: typeof wire.a) => {
+    const c = project.components.find((x) => x.id === ep.component);
+    return `${c?.label ?? ep.component} · ${ep.terminal}`;
+  };
+  return (
+    <div className="insp-section">
+      <div className="insp-head">
+        <div>
+          <div className="insp-title">Jumper wire</div>
+          <div className="insp-sub">{wire.id}</div>
+        </div>
+        <button className="btn sm danger" onClick={del}>
+          <Icon name="trash" size={12} />
+        </button>
+      </div>
+      <div className="kv">
+        <span className="k">from</span>
+        <span className="v">{label(wire.a)}</span>
+        <span className="k">to</span>
+        <span className="v">{label(wire.b)}</span>
+        <span className="k">net</span>
+        <span className="v">{net !== undefined ? `#${net}` : "—"}</span>
+        <span className="k">voltage</span>
+        <span className="v">{info ? fmtV(info.voltage) : "—"}</span>
+        <span className="k">nodes</span>
+        <span className="v">{info?.members ?? "—"}</span>
+      </div>
+      <div className="field">
+        <label>Colour</label>
+        <div className="row wrap">
+          {["#3fb950", "#e5534b", "#4c8dff", "#f2b544", "#b79cff", "#9aa4b1", "#e8e8e8"].map((c) => (
+            <button
+              key={c}
+              onClick={() => setColor(wire.id, c)}
+              style={{
+                width: 20,
+                height: 20,
+                borderRadius: 10,
+                background: c,
+                border: wire.color === c ? "2px solid #fff" : "2px solid transparent",
+                padding: 0,
+              }}
+              title={c}
+            />
+          ))}
+        </div>
+      </div>
+      {info?.drivers && info.drivers.length > 0 && (
+        <div style={{ marginTop: 10 }}>
+          <div className="section-title" style={{ marginBottom: 4 }}>
+            Why this net is at {info.voltage.toFixed(2)} V
+          </div>
+          <ul style={{ margin: 0, paddingLeft: 16, color: "var(--muted)", fontSize: 11, lineHeight: 1.55 }}>
+            {info.drivers.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="dim" style={{ fontSize: 10.5, marginTop: 10 }}>
+        This wire is an electrical connection in the netlist, not a decorative line. Deleting it
+        changes the circuit.
+      </div>
+    </div>
+  );
+}
+
+export function Inspector() {
+  const project = useStore((s) => s.project);
+  const manifests = useStore((s) => s.manifests);
+  const snap = useStore((s) => s.snapshot);
+  const sel = useStore((s) => s.selection);
+  const tab = useStore((s) => s.rightTab);
+  const setTab = useStore((s) => s.setRightTab);
+  const [saveName, setSaveName] = useState("");
+
+  const selectedComp = sel.components.length === 1 ? project?.components.find((c) => c.id === sel.components[0]) : undefined;
+  const man = selectedComp ? manifests[selectedComp.part] : undefined;
+
+  const errors = snap?.diagnostics.filter((d) => d.severity === "error").length ?? 0;
+  const warnings = snap?.diagnostics.filter((d) => d.severity === "warning").length ?? 0;
+
+  const stats = useMemo(() => {
+    const parts = project?.components.length ?? 0;
+    const wires = project?.wires.length ?? 0;
+    const simulatable = project?.components.filter((c) => manifests[c.part]?.sim).length ?? 0;
+    return { parts, wires, simulatable };
+  }, [project, manifests]);
+
+  return (
+    <aside className="rightbar">
+      <div className="right-tabs">
+        <button className={`tab${tab === "inspector" ? " active" : ""}`} onClick={() => setTab("inspector")}>
+          Inspector
+        </button>
+        <button className={`tab${tab === "project" ? " active" : ""}`} onClick={() => setTab("project")}>
+          Project
+        </button>
+      </div>
+      <div className="right-body">
+        {tab === "project" && (
+          <>
+            <div className="insp-section">
+              <div className="insp-title" style={{ marginBottom: 8 }}>
+                Circuit
+              </div>
+              <div className="kv">
+                <span className="k">components</span>
+                <span className="v">{stats.parts}</span>
+                <span className="k">simulated</span>
+                <span className="v">{stats.simulatable}</span>
+                <span className="k">wires</span>
+                <span className="v">{stats.wires}</span>
+                <span className="k">errors</span>
+                <span className="v" style={{ color: errors ? "var(--red)" : undefined }}>
+                  {errors}
+                </span>
+                <span className="k">warnings</span>
+                <span className="v" style={{ color: warnings ? "var(--amber)" : undefined }}>
+                  {warnings}
+                </span>
+              </div>
+            </div>
+            <div className="insp-section">
+              <div className="section-title" style={{ marginBottom: 8 }}>
+                Description
+              </div>
+              <textarea
+                className="input"
+                style={{ height: 76, padding: 6, resize: "vertical" }}
+                value={project?.meta.description ?? ""}
+                onChange={(e) =>
+                  useStore.getState().mutate((p) => {
+                    p.meta.description = e.target.value;
+                  }, { history: false })
+                }
+              />
+              <div className="field">
+                <label>Save as</label>
+                <div className="row">
+                  <input
+                    className="input"
+                    value={saveName}
+                    placeholder={project?.meta.name || "My circuit"}
+                    onChange={(e) => setSaveName(e.target.value)}
+                  />
+                  <button
+                    className="btn sm"
+                    onClick={() => {
+                      void useStore.getState().saveAs(saveName.trim() || project?.meta.name || "Project");
+                      setSaveName("");
+                    }}
+                  >
+                    <Icon name="save" size={12} /> Save
+                  </button>
+                </div>
+              </div>
+              <div className="row" style={{ marginTop: 8 }}>
+                <button className="btn sm" onClick={() => useStore.getState().exportSource()}>
+                  <Icon name="download" size={12} /> Export C sources
+                </button>
+              </div>
+            </div>
+            <div className="insp-section">
+              <div className="section-title" style={{ marginBottom: 8 }}>
+                Simulation
+              </div>
+              <div className="kv">
+                <span className="k">board</span>
+                <span className="v">{project?.board?.model ?? "rpi4b"}</span>
+                <span className="k">logic level</span>
+                <span className="v">{project?.sim.vdd.toFixed(1)} V</span>
+                <span className="k">solver</span>
+                <span className="v">nodal, quasi-static</span>
+                <span className="k">scheduler</span>
+                <span className="v">event driven</span>
+                <span className="k">sandbox</span>
+                <span className="v">bubblewrap</span>
+              </div>
+              <div className="dim" style={{ fontSize: 10.5, marginTop: 8, lineHeight: 1.5 }}>
+                Logic-level simulation. LEDs and motors use documented simplified models; this is not
+                SPICE.
+              </div>
+            </div>
+          </>
+        )}
+        {tab === "inspector" && (
+          <>
+            {selectedComp && man ? (
+              <ComponentInspector inst={selectedComp} man={man} project={project!} />
+            ) : sel.wires.length === 1 ? (
+              <WireInspector />
+            ) : (
+              <div className="insp-empty">
+                <div style={{ color: "var(--text-soft)", fontWeight: 600, marginBottom: 6 }}>
+                  Nothing selected
+                </div>
+                Select a component or a wire to inspect its properties and live electrical state.
+                <div className="sep" />
+                <div className="kv">
+                  <span className="k">components</span>
+                  <span className="v">{stats.parts}</span>
+                  <span className="k">wires</span>
+                  <span className="v">{stats.wires}</span>
+                  <span className="k">numbering</span>
+                  <span className="v">{snap?.numbering ?? "not selected"}</span>
+                </div>
+                <div className="sep" />
+                <div className="dim" style={{ lineHeight: 1.6 }}>
+                  Drag parts from the library, drag from a pin to another pin to wire them, then press
+                  Run. Click a push button to press it while the program runs.
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}

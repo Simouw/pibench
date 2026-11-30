@@ -1,0 +1,14 @@
+# build outputs
+/target/
+virtual-wiringpi/build/
+frontend/dist/
+frontend/node_modules/
+tests/ui/node_modules/
+
+# cloned research repositories (see docs/RESEARCH.md for their URLs)
+/research/
+
+# local runtime data
+*.log
+.DS_Store
+src-tauri/gen/

@@ -1,0 +1,178 @@
+{
+  "id": "l293d",
+  "name": "L293D dual H-bridge",
+  "category": "Motor drivers",
+  "keywords": [
+    "l293d",
+    "h-bridge",
+    "motor driver",
+    "dual",
+    "driver",
+    "ic"
+  ],
+  "description": "Dual H-bridge motor driver. Channel 1: EN1/IN1/IN2 -> OUT1/OUT2. Channel 2: EN2/IN3/IN4 -> OUT3/OUT4. Logic VCC pin 16, motor supply VM pin 8, common ground pins 4/5/12/13.",
+  "image": "l293d/part.svg",
+  "width": 76.80000305175781,
+  "height": 31.68000030517578,
+  "body": [
+    38.400001525878906,
+    15.84000015258789
+  ],
+  "terminals": [
+    {
+      "id": "en1",
+      "label": "EN1",
+      "name": "Enable 1",
+      "x": 4.800000190734863,
+      "y": 29.5968017578125,
+      "kind": "pin"
+    },
+    {
+      "id": "in1",
+      "label": "IN1",
+      "name": "In 1",
+      "x": 14.399999618530273,
+      "y": 29.5968017578125,
+      "kind": "pin"
+    },
+    {
+      "id": "out1",
+      "label": "OUT1",
+      "name": "Out 1 ( Controlled by Enable 1 )",
+      "x": 24.0,
+      "y": 29.5968017578125,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "Connect to the 0V (ground) of the power supply in your circuit",
+      "x": 33.599998474121094,
+      "y": 29.5968017578125,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd2",
+      "label": "GND",
+      "name": "Connect to the 0V (ground) of the power supply in your circuit",
+      "x": 43.20000076293945,
+      "y": 29.5968017578125,
+      "kind": "pin"
+    },
+    {
+      "id": "out2",
+      "label": "OUT2",
+      "name": "Out 2 ( Controlled by Enable 1 )",
+      "x": 52.80000305175781,
+      "y": 29.5968017578125,
+      "kind": "pin"
+    },
+    {
+      "id": "in2",
+      "label": "IN2",
+      "name": "In 2",
+      "x": 62.400001525878906,
+      "y": 29.5968017578125,
+      "kind": "pin"
+    },
+    {
+      "id": "vm",
+      "label": "VM",
+      "name": "Connect to the positive rail of the power supply which is to power your motor. This may be the same rail to which pin 16 connects to but does not have to be",
+      "x": 72.0,
+      "y": 29.5968017578125,
+      "kind": "pin"
+    },
+    {
+      "id": "en2",
+      "label": "EN2",
+      "name": "Enable 2",
+      "x": 72.0,
+      "y": 2.083199977874756,
+      "kind": "pin"
+    },
+    {
+      "id": "in3",
+      "label": "IN3",
+      "name": "In 3",
+      "x": 62.400001525878906,
+      "y": 2.083199977874756,
+      "kind": "pin"
+    },
+    {
+      "id": "out3",
+      "label": "OUT3",
+      "name": "Out 3 ( Controlled by Enable 2 )",
+      "x": 52.80000305175781,
+      "y": 2.083199977874756,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd3",
+      "label": "GND",
+      "name": "Connect to the 0V (ground) of the power supply in your circuit",
+      "x": 43.20000076293945,
+      "y": 2.083199977874756,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd4",
+      "label": "GND",
+      "name": "Connect to the 0V (ground) of the power supply in your circuit",
+      "x": 33.599998474121094,
+      "y": 2.083199977874756,
+      "kind": "pin"
+    },
+    {
+      "id": "out4",
+      "label": "OUT4",
+      "name": "Out 4 ( Controlled by Enable 2 )",
+      "x": 24.0,
+      "y": 2.083199977874756,
+      "kind": "pin"
+    },
+    {
+      "id": "in4",
+      "label": "IN4",
+      "name": "In 4",
+      "x": 14.399999618530273,
+      "y": 2.083199977874756,
+      "kind": "pin"
+    },
+    {
+      "id": "vcc",
+      "label": "VCC",
+      "name": "Connect to the positive rail of the power supply in your circuit which powers the controller",
+      "x": 4.800000190734863,
+      "y": 2.083199977874756,
+      "kind": "pin"
+    }
+  ],
+  "buses": [
+    [
+      "gnd",
+      "gnd2",
+      "gnd3",
+      "gnd4"
+    ]
+  ],
+  "sim": {
+    "model": "l293d",
+    "params": {
+      "ron": 0.5,
+      "vdrop": 1.4
+    }
+  },
+  "properties": {
+    "family": "Motor Driver",
+    "package": "THT",
+    "variant": "L293D"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "L293D.fzp",
+    "author": "Revolution Education Ltd",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

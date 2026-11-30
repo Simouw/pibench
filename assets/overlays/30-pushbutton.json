@@ -1,0 +1,20 @@
+{
+  "part": "Pushbutton.fzp",
+  "source_dir": "core",
+  "slug": "pushbutton",
+  "name": "Push button",
+  "category": "Input",
+  "keywords": ["button", "pushbutton", "switch", "tactile", "input"],
+  "description": "Momentary push button. Click it in the workspace to press and release it while the program runs.",
+  "terminals": {
+    "connector0": { "id": "a", "label": "1" },
+    "connector1": { "id": "b", "label": "2" }
+  },
+  "sim": { "model": "button", "params": { "on_ohms": 0.05 } },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "Pushbutton.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

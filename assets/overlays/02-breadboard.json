@@ -1,0 +1,20 @@
+{
+  "part": "breadboard.fzp",
+  "source_dir": "core",
+  "slug": "breadboard-full",
+  "name": "Breadboard (full size, 830 tie points)",
+  "category": "Breadboards",
+  "keywords": ["breadboard", "protoboard", "830", "tie points"],
+  "description": "Full-size solderless breadboard with 830 tie points, split power rails and the internal row buses defined by the Fritzing part.",
+  "auto_terminals": "identity",
+  "default_terminal_kind": "hole",
+  "import_buses": true,
+  "sim": { "model": "breadboard", "params": {} },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "breadboard.fzp",
+    "author": "Dirk van Oosterbosch",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="#111418"/>
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="none" stroke="#2b323a" stroke-width="8"/>
+  <g fill="#283039">
+    <circle cx="120" cy="390" r="13"/><circle cx="176" cy="390" r="13"/><circle cx="232" cy="390" r="13"/>
+    <circle cx="288" cy="390" r="13"/><circle cx="344" cy="390" r="13"/><circle cx="400" cy="390" r="13"/>
+    <circle cx="120" cy="330" r="13"/><circle cx="176" cy="330" r="13"/><circle cx="232" cy="330" r="13"/>
+    <circle cx="288" cy="330" r="13"/><circle cx="344" cy="330" r="13"/><circle cx="400" cy="330" r="13"/>
+  </g>
+  <path d="M96 246 H200 V170 H300 V110 H392" fill="none" stroke="#57c4ff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M96 246 H160" fill="none" stroke="#45d483" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="392" cy="110" r="44" fill="#ff5a4e" opacity="0.22"/>
+  <circle cx="392" cy="110" r="24" fill="#ff5a4e"/>
+  <circle cx="392" cy="110" r="11" fill="#ffd7d3"/>
+  <text x="256" y="470" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="54" font-weight="700" letter-spacing="10" fill="#8d97a5">EMURB</text>
+</svg>

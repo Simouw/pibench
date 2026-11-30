@@ -1,0 +1,21 @@
+{
+  "part": "resistor_5band.fzp",
+  "source_dir": "core",
+  "slug": "resistor",
+  "name": "Resistor",
+  "category": "Passives",
+  "keywords": ["resistor", "ohm", "current limiting", "pull-up", "pull-down"],
+  "description": "Through-hole resistor. The resistance is a component property and is used directly by the simulator (default 220 ohm). The printed colour bands are cosmetic.",
+  "terminals": {
+    "connector0": { "id": "a", "label": "1" },
+    "connector1": { "id": "b", "label": "2" }
+  },
+  "sim": { "model": "resistor", "params": { "ohms": 220 } },
+  "properties": { "ohms": "220" },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "resistor_5band.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

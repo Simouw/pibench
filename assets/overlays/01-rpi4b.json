@@ -1,0 +1,20 @@
+{
+  "part": "raspberry-pi-4B_1.fzp",
+  "source_dir": "core",
+  "slug": "rpi4b",
+  "name": "Raspberry Pi 4 Model B",
+  "category": "Boards",
+  "keywords": ["raspberry", "pi", "rpi", "4b", "board", "gpio", "40-pin"],
+  "description": "Raspberry Pi 4 Model B with the 40-pin GPIO header. The virtual board exposes 3V3, 5V, GND and all 28 user GPIOs.",
+  "auto_terminals": "physical",
+  "hide": ["connector40", "connector41", "connector42", "connector43", "connector44", "connector45", "connector46"],
+  "import_buses": true,
+  "sim": { "model": "board", "params": { "model": "rpi4b", "vdd": 3.3 } },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "raspberry-pi-4B_1.fzp",
+    "author": "Anudit Nagar, vanepp, arnab.blue",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

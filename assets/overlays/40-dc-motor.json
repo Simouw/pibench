@@ -1,0 +1,21 @@
+{
+  "part": "dc_motor.fzp",
+  "source_dir": "core",
+  "slug": "dc-motor",
+  "name": "DC motor",
+  "category": "Motors",
+  "keywords": ["motor", "dc", "actuator", "rotation"],
+  "description": "Small brushed DC motor, 6 V nominal, 6 ohm winding. Direction and speed follow the voltage across its terminals, so it must be wired through a driver stage.",
+  "terminals": {
+    "connector0": { "id": "neg", "label": "-" },
+    "connector1": { "id": "pos", "label": "+" }
+  },
+  "sim": { "model": "motor", "params": { "rm": 6.0, "rated_v": 6.0, "deadband": 0.7 } },
+  "properties": { "rated": "6 V", "winding": "6 ohm" },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "dc_motor.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

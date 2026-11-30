@@ -1,0 +1,159 @@
+{
+  "format": "emurb-component-library",
+  "version": 1,
+  "generated_by": "emurb-import 0.1.0",
+  "components": [
+    {
+      "id": "rpi4b",
+      "name": "Raspberry Pi 4 Model B",
+      "category": "Boards",
+      "keywords": [
+        "raspberry",
+        "pi",
+        "rpi",
+        "4b",
+        "board",
+        "gpio",
+        "40-pin"
+      ],
+      "image": "rpi4b/part.svg",
+      "simulatable": true,
+      "path": "rpi4b/component.json"
+    },
+    {
+      "id": "breadboard-full",
+      "name": "Breadboard (full size, 830 tie points)",
+      "category": "Breadboards",
+      "keywords": [
+        "breadboard",
+        "protoboard",
+        "830",
+        "tie points"
+      ],
+      "image": "breadboard-full/part.svg",
+      "simulatable": true,
+      "path": "breadboard-full/component.json"
+    },
+    {
+      "id": "pushbutton",
+      "name": "Push button",
+      "category": "Input",
+      "keywords": [
+        "button",
+        "pushbutton",
+        "switch",
+        "tactile",
+        "input"
+      ],
+      "image": "pushbutton/part.svg",
+      "simulatable": true,
+      "path": "pushbutton/component.json"
+    },
+    {
+      "id": "toggle-switch",
+      "name": "Toggle switch (SPDT)",
+      "category": "Input",
+      "keywords": [
+        "switch",
+        "toggle",
+        "spdt",
+        "input"
+      ],
+      "image": "toggle-switch/part.svg",
+      "simulatable": true,
+      "path": "toggle-switch/component.json"
+    },
+    {
+      "id": "l293d",
+      "name": "L293D dual H-bridge",
+      "category": "Motor drivers",
+      "keywords": [
+        "l293d",
+        "h-bridge",
+        "motor driver",
+        "dual",
+        "driver",
+        "ic"
+      ],
+      "image": "l293d/part.svg",
+      "simulatable": true,
+      "path": "l293d/component.json"
+    },
+    {
+      "id": "dc-motor",
+      "name": "DC motor",
+      "category": "Motors",
+      "keywords": [
+        "motor",
+        "dc",
+        "actuator",
+        "rotation"
+      ],
+      "image": "dc-motor/part.svg",
+      "simulatable": true,
+      "path": "dc-motor/component.json"
+    },
+    {
+      "id": "led-3mm-red",
+      "name": "LED 3 mm (red)",
+      "category": "Output",
+      "keywords": [
+        "led",
+        "light",
+        "diode",
+        "indicator",
+        "red",
+        "3mm"
+      ],
+      "image": "led-3mm-red/part.svg",
+      "simulatable": true,
+      "path": "led-3mm-red/component.json"
+    },
+    {
+      "id": "led-5mm-red",
+      "name": "LED 5 mm (red)",
+      "category": "Output",
+      "keywords": [
+        "led",
+        "light",
+        "diode",
+        "indicator",
+        "red",
+        "5mm"
+      ],
+      "image": "led-5mm-red/part.svg",
+      "simulatable": true,
+      "path": "led-5mm-red/component.json"
+    },
+    {
+      "id": "resistor",
+      "name": "Resistor",
+      "category": "Passives",
+      "keywords": [
+        "resistor",
+        "ohm",
+        "current limiting",
+        "pull-up",
+        "pull-down"
+      ],
+      "image": "resistor/part.svg",
+      "simulatable": true,
+      "path": "resistor/component.json"
+    },
+    {
+      "id": "battery-4xaaa",
+      "name": "Battery holder (4x AAA, 6 V)",
+      "category": "Power",
+      "keywords": [
+        "battery",
+        "power",
+        "supply",
+        "6v",
+        "aaa"
+      ],
+      "image": "battery-4xaaa/part.svg",
+      "simulatable": true,
+      "path": "battery-4xaaa/component.json"
+    }
+  ]
+}

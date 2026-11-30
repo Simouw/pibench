@@ -1,0 +1,64 @@
+{
+  "id": "led-5mm-red",
+  "name": "LED 5 mm (red)",
+  "category": "Output",
+  "keywords": [
+    "led",
+    "light",
+    "diode",
+    "indicator",
+    "red",
+    "5mm"
+  ],
+  "description": "Generic red 5 mm through-hole LED. Forward voltage 1.9 V, nominal current 20 mA.",
+  "image": "led-5mm-red/part.svg",
+  "width": 20.608320236206055,
+  "height": 38.94239807128906,
+  "body": [
+    10.304160118103027,
+    19.47119903564453
+  ],
+  "terminals": [
+    {
+      "id": "cathode",
+      "label": "K",
+      "name": "cathode pin",
+      "x": 6.036001205444336,
+      "y": 34.374717712402344,
+      "kind": "pin"
+    },
+    {
+      "id": "anode",
+      "label": "A",
+      "name": "anode pin",
+      "x": 15.63744068145752,
+      "y": 34.374717712402344,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "led",
+    "params": {
+      "color": "#ff3b30",
+      "imax": 0.02,
+      "ron": 12.0,
+      "vf": 1.9
+    }
+  },
+  "properties": {
+    "color": "red",
+    "current": "20 mA",
+    "family": "LED",
+    "leg": "yes",
+    "package": "5 mm [THT]",
+    "vf": "1.9 V"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "LED-generic-5mm_6852162_005.fzp",
+    "author": "Stefan Hermann",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

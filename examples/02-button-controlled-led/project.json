@@ -1,0 +1,139 @@
+{
+  "format": "emurb-project",
+  "version": 1,
+  "meta": {
+    "name": "Button controls LED",
+    "description": "Read a push button on GPIO 27 with the internal pull-up and mirror it on the LED.",
+    "created": "2026-11-30T00:00:00Z",
+    "modified": "2026-11-30T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 400,
+      "y": 80,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 220
+      }
+    },
+    {
+      "id": "LED1",
+      "part": "led-5mm-red",
+      "x": 468,
+      "y": 66,
+      "rotation": 0,
+      "label": "LED1",
+      "props": {}
+    },
+    {
+      "id": "SW1",
+      "part": "pushbutton",
+      "x": 396,
+      "y": 190,
+      "rotation": 0,
+      "label": "SW1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "LED1",
+        "terminal": "anode"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "LED1",
+        "terminal": "cathode"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "b": {
+        "component": "SW1",
+        "terminal": "a"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "SW1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "/*\n * Example 2 - Read a push button and control an LED\n *\n * Circuit:\n *   GPIO 27 (physical pin 13) -> button -> GND   (internal pull-up)\n *   GPIO 17 (physical pin 11) -> 220 ohm -> LED -> GND\n *\n * On a physical Raspberry Pi:\n *   gcc -O2 -Wall -o button main.c -lwiringPi\n *   ./button\n */\n#include <wiringPi.h>\n#include <stdio.h>\n\n#define LED    0   /* BCM 17 */\n#define BUTTON 2   /* BCM 27 */\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n\n  pinMode(LED, OUTPUT);\n  pinMode(BUTTON, INPUT);\n  pullUpDnControl(BUTTON, PUD_UP);\n\n  for (;;) {\n    int pressed = (digitalRead(BUTTON) == LOW);\n    digitalWrite(LED, pressed ? HIGH : LOW);\n    printf(\"button %s -> LED %s\\n\", pressed ? \"PRESSED \" : \"released\", pressed ? \"ON\" : \"off\");\n    fflush(stdout);\n    delay(100);\n  }\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24,
+      20
+    ],
+    "sidebar_collapsed": false
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "pushbutton",
+  "name": "Push button",
+  "category": "Input",
+  "keywords": [
+    "button",
+    "pushbutton",
+    "switch",
+    "tactile",
+    "input"
+  ],
+  "description": "Momentary push button. Click it in the workspace to press and release it while the program runs.",
+  "image": "pushbutton/part.svg",
+  "width": 67.41600036621094,
+  "height": 74.89065551757812,
+  "body": [
+    33.70800018310547,
+    37.44532775878906
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "1",
+      "name": "leg",
+      "x": 28.19066619873047,
+      "y": 72.78932189941406,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "2",
+      "name": "leg",
+      "x": 37.82866668701172,
+      "y": 72.78799438476562,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "button",
+    "params": {
+      "on_ohms": 0.05
+    }
+  },
+  "properties": {
+    "default state": "Normally Open",
+    "family": "Switch - 2 pin",
+    "switching circuit": "SPST"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "Pushbutton.fzp",
+    "author": "tigoe",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

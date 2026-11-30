@@ -1,0 +1,35 @@
+{
+  "part": "L293D.fzp",
+  "source_dir": "core",
+  "slug": "l293d",
+  "name": "L293D dual H-bridge",
+  "category": "Motor drivers",
+  "keywords": ["l293d", "h-bridge", "motor driver", "dual", "driver", "ic"],
+  "description": "Dual H-bridge motor driver. Channel 1: EN1/IN1/IN2 -> OUT1/OUT2. Channel 2: EN2/IN3/IN4 -> OUT3/OUT4. Logic VCC pin 16, motor supply VM pin 8, common ground pins 4/5/12/13.",
+  "terminals": {
+    "connector0": { "id": "en1", "label": "EN1" },
+    "connector1": { "id": "in1", "label": "IN1" },
+    "connector2": { "id": "out1", "label": "OUT1" },
+    "connector3": { "id": "gnd", "label": "GND" },
+    "connector4": { "id": "gnd2", "label": "GND" },
+    "connector5": { "id": "out2", "label": "OUT2" },
+    "connector6": { "id": "in2", "label": "IN2" },
+    "connector7": { "id": "vm", "label": "VM" },
+    "connector8": { "id": "en2", "label": "EN2" },
+    "connector9": { "id": "in3", "label": "IN3" },
+    "connector10": { "id": "out3", "label": "OUT3" },
+    "connector11": { "id": "gnd3", "label": "GND" },
+    "connector12": { "id": "gnd4", "label": "GND" },
+    "connector13": { "id": "out4", "label": "OUT4" },
+    "connector14": { "id": "in4", "label": "IN4" },
+    "connector15": { "id": "vcc", "label": "VCC" }
+  },
+  "import_buses": true,
+  "sim": { "model": "l293d", "params": { "vdrop": 1.4, "ron": 0.5 } },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "L293D.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

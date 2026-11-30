@@ -1,0 +1,46 @@
+# Emurb virtual WiringPi
+#
+# Builds a drop-in replacement for wiringPi that forwards GPIO operations to
+# the Emurb simulation engine over a Unix domain socket.
+#
+# Usage in a student program:
+#   gcc -I include main.c -L build -lwiringpi_virtual -pthread -o main
+#   EMURB_SOCKET=/path/to/sock ./main
+
+CC      ?= cc
+CFLAGS  ?= -O2 -g -Wall -Wextra -Wno-unused-parameter
+CPPFLAGS += -Iinclude -pthread -fPIC
+LDFLAGS += -pthread
+
+BUILD   := build
+SRC     := src/wiringpi_virtual.c
+OBJ     := $(BUILD)/wiringpi_virtual.o
+STATIC  := $(BUILD)/libwiringpi.a
+SHARED  := $(BUILD)/libwiringpi.so
+
+.PHONY: all clean install
+
+all: $(STATIC) $(SHARED)
+
+$(BUILD):
+	mkdir -p $(BUILD)
+
+$(OBJ): $(SRC) include/wiringPi.h include/softPwm.h third_party/jsmn.h | $(BUILD)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(STATIC): $(OBJ)
+	$(AR) rcs $@ $^
+
+$(SHARED): $(OBJ)
+	$(CC) -shared $(LDFLAGS) -o $@ $^
+
+install: all
+	install -d $(DESTDIR)/usr/local/lib $(DESTDIR)/usr/local/include
+	install -m644 $(STATIC) $(DESTDIR)/usr/local/lib/libwiringpi.a
+	install -m755 $(SHARED) $(DESTDIR)/usr/local/lib/libwiringpi.so
+	install -m644 include/wiringPi.h include/softPwm.h include/wiringPiI2C.h \
+		include/wiringPiSPI.h include/wiringSerial.h include/softTone.h \
+		$(DESTDIR)/usr/local/include/
+
+clean:
+	rm -rf $(BUILD)

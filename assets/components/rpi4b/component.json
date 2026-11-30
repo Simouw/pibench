@@ -1,0 +1,384 @@
+{
+  "id": "rpi4b",
+  "name": "Raspberry Pi 4 Model B",
+  "category": "Boards",
+  "keywords": [
+    "raspberry",
+    "pi",
+    "rpi",
+    "4b",
+    "board",
+    "gpio",
+    "40-pin"
+  ],
+  "description": "Raspberry Pi 4 Model B with the 40-pin GPIO header. The virtual board exposes 3V3, 5V, GND and all 28 user GPIOs.",
+  "image": "rpi4b/part.svg",
+  "width": 329.280029296875,
+  "height": 218.94918823242188,
+  "body": [
+    164.6400146484375,
+    109.47459411621094
+  ],
+  "terminals": [
+    {
+      "id": "phys1",
+      "label": "3V3",
+      "name": "power - 3.3V",
+      "x": 31.61996078491211,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys2",
+      "label": "5V",
+      "name": "power - 5V",
+      "x": 31.61996078491211,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys3",
+      "label": "GPIO2",
+      "name": "SDA1 I2C",
+      "x": 41.219947814941406,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys4",
+      "label": "5V",
+      "name": ">power - 5V",
+      "x": 41.219947814941406,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys5",
+      "label": "GPIO3",
+      "name": "SCL1 I2C",
+      "x": 50.81993865966797,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys6",
+      "label": "GND",
+      "name": "Ground",
+      "x": 50.81993865966797,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys7",
+      "label": "GPIO4",
+      "name": "GPIO4",
+      "x": 60.419921875,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys8",
+      "label": "GPIO14",
+      "name": "UART0_TXD - GPIO14",
+      "x": 60.419921875,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys9",
+      "label": "GND",
+      "name": "Ground",
+      "x": 70.01991271972656,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys10",
+      "label": "GPIO15",
+      "name": "UART0_RXD - GPIO15",
+      "x": 70.01991271972656,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys11",
+      "label": "GPIO17",
+      "name": "GPIO17",
+      "x": 79.61990356445312,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys12",
+      "label": "GPIO18",
+      "name": "PCM_CLK - GPIO18",
+      "x": 79.61990356445312,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys13",
+      "label": "GPIO27",
+      "name": "GPIO27",
+      "x": 89.21989440917969,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys14",
+      "label": "GND",
+      "name": "Ground",
+      "x": 89.21989440917969,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys15",
+      "label": "GPIO22",
+      "name": "GPIO22",
+      "x": 98.81987762451172,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys16",
+      "label": "GPIO23",
+      "name": "GPIO23",
+      "x": 98.81987762451172,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys17",
+      "label": "3V3",
+      "name": "power - 3.3V",
+      "x": 108.42120361328125,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys18",
+      "label": "GPIO24",
+      "name": "GPIO24",
+      "x": 108.42120361328125,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys19",
+      "label": "GPIO10",
+      "name": "SPI0_MOSI - GPIO10",
+      "x": 118.01985168457031,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys20",
+      "label": "GND",
+      "name": "Ground",
+      "x": 118.01985168457031,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys21",
+      "label": "GPIO9",
+      "name": "SPI0_MISO - GPIO9",
+      "x": 127.61983489990234,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys22",
+      "label": "GPIO25",
+      "name": "GPIO25",
+      "x": 127.61983489990234,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys23",
+      "label": "GPIO11",
+      "name": "SPI0_SCLK - GPIO11",
+      "x": 137.21983337402344,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys24",
+      "label": "GPIO8",
+      "name": "SPI0_CE0_N - GPIO8",
+      "x": 137.21983337402344,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys25",
+      "label": "GND",
+      "name": "Ground",
+      "x": 146.81982421875,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys26",
+      "label": "GPIO7",
+      "name": "SPI0_CE1_N - GPIO7",
+      "x": 146.81982421875,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys27",
+      "label": "ID_SD",
+      "name": "I2C ID EEPROM",
+      "x": 156.41981506347656,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys28",
+      "label": "ID_SC",
+      "name": "I2C ID EEPROM",
+      "x": 156.41981506347656,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys29",
+      "label": "GPIO5",
+      "name": "GPIO",
+      "x": 166.0211181640625,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys30",
+      "label": "GND",
+      "name": "Ground",
+      "x": 166.0211181640625,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys31",
+      "label": "GPIO6",
+      "name": "GPIO6",
+      "x": 175.6184539794922,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys32",
+      "label": "GPIO12",
+      "name": "GPIO12",
+      "x": 175.6184539794922,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys33",
+      "label": "GPIO13",
+      "name": "GPIO13",
+      "x": 185.22109985351562,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys34",
+      "label": "GND",
+      "name": "Ground",
+      "x": 185.22109985351562,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys35",
+      "label": "GPIO19",
+      "name": "GPIO19",
+      "x": 194.81976318359375,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys36",
+      "label": "GPIO16",
+      "name": "GPIO16",
+      "x": 194.81976318359375,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys37",
+      "label": "GPIO26",
+      "name": "GPIO26",
+      "x": 204.4184112548828,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys38",
+      "label": "GPIO20",
+      "name": "GPIO20",
+      "x": 204.4184112548828,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    },
+    {
+      "id": "phys39",
+      "label": "GND",
+      "name": "Ground",
+      "x": 214.01971435546875,
+      "y": 18.029115676879883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys40",
+      "label": "GPIO21",
+      "name": "GPIO21",
+      "x": 214.01971435546875,
+      "y": 8.43050765991211,
+      "kind": "pin"
+    }
+  ],
+  "buses": [
+    [
+      "phys2",
+      "phys4"
+    ],
+    [
+      "phys1",
+      "phys17"
+    ],
+    [
+      "phys6",
+      "phys9",
+      "phys14",
+      "phys20",
+      "phys25",
+      "phys30",
+      "phys34",
+      "phys39"
+    ]
+  ],
+  "sim": {
+    "model": "board",
+    "params": {
+      "model": "rpi4b",
+      "vdd": 3.3
+    }
+  },
+  "properties": {
+    "family": "cpu board (raspberry pi)",
+    "layer": "",
+    "processor": "Broadcom 2711, Quad-core Cortex-A72 64-bit SoC @ 1.5GHz",
+    "variant": "Raspberry Pi 4B"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "raspberry-pi-4B_1.fzp",
+    "author": "Anudit Nagar, vanepp, arnab.blue",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

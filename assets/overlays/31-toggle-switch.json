@@ -1,0 +1,21 @@
+{
+  "part": "basic-toggle-switch.fzp",
+  "source_dir": "core",
+  "slug": "toggle-switch",
+  "name": "Toggle switch (SPDT)",
+  "category": "Input",
+  "keywords": ["switch", "toggle", "spdt", "input"],
+  "description": "Single-pole double-throw toggle switch with COM, L1 and L2 terminals. Click it to flip between the two throws.",
+  "terminals": {
+    "connector0": { "id": "l1", "label": "L1" },
+    "connector1": { "id": "com", "label": "COM" },
+    "connector2": { "id": "l2", "label": "L2" }
+  },
+  "sim": { "model": "switch", "params": {} },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "basic-toggle-switch.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

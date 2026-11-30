@@ -1,0 +1,104 @@
+{
+  "format": "emurb-project",
+  "version": 1,
+  "meta": {
+    "name": "LED blink",
+    "description": "Blink an LED on GPIO 17 through a 220 ohm resistor.",
+    "created": "2026-11-30T00:00:00Z",
+    "modified": "2026-11-30T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 400,
+      "y": 92,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 220
+      }
+    },
+    {
+      "id": "LED1",
+      "part": "led-5mm-red",
+      "x": 468,
+      "y": 78,
+      "rotation": 0,
+      "label": "LED1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "LED1",
+        "terminal": "anode"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "LED1",
+        "terminal": "cathode"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "/*\n * Example 1 - Blink an LED\n *\n * Circuit : Raspberry Pi GPIO 17 (physical pin 11) -> 220 ohm -> LED -> GND\n *\n * This is ordinary wiringPi code.  On a physical Raspberry Pi:\n *   gcc -O2 -Wall -o blink main.c -lwiringPi\n *   ./blink\n *\n * WiringPi numbering: 0 = BCM 17 = physical pin 11.\n */\n#include <wiringPi.h>\n#include <stdio.h>\n\n#define LED 0\n\nint main(void) {\n  if (wiringPiSetup() == -1) {\n    fprintf(stderr, \"wiringPiSetup failed\\n\");\n    return 1;\n  }\n  pinMode(LED, OUTPUT);\n\n  for (int i = 0; i < 20; i++) {\n    digitalWrite(LED, i % 2);\n    printf(\"LED %s\\n\", (i % 2) ? \"ON\" : \"off\");\n    fflush(stdout);\n    delay(500);\n  }\n  digitalWrite(LED, LOW);\n  return 0;\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24,
+      20
+    ],
+    "sidebar_collapsed": false
+  }
+}

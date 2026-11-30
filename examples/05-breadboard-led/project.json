@@ -1,0 +1,139 @@
+{
+  "format": "emurb-project",
+  "version": 1,
+  "meta": {
+    "name": "Breadboard LED",
+    "description": "The same blink circuit built on a real breadboard part: GPIO 17 to row 30, resistor and LED across rows, row 1 back to GND.",
+    "created": "2026-11-30T00:00:00Z",
+    "modified": "2026-11-30T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "BB1",
+      "part": "breadboard-full",
+      "x": 30,
+      "y": 270,
+      "rotation": 0,
+      "label": "BB1",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 560,
+      "y": 330,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 220
+      }
+    },
+    {
+      "id": "LED1",
+      "part": "led-5mm-red",
+      "x": 630,
+      "y": 318,
+      "rotation": 0,
+      "label": "LED1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "b": {
+        "component": "BB1",
+        "terminal": "A30"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "BB1",
+        "terminal": "C30"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "LED1",
+        "terminal": "anode"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "LED1",
+        "terminal": "cathode"
+      },
+      "b": {
+        "component": "BB1",
+        "terminal": "A1"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "BB1",
+        "terminal": "D1"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "/*\n * Example 5 - Breadboard wiring\n *\n * The LED is not wired directly to the Pi: the program drives GPIO 17 into\n * row 30 of the breadboard, the resistor and LED are inserted across rows,\n * and the return path goes through row 1 to GND.  The simulator uses the\n * breadboard part's real internal row buses, so the current only flows when\n * both legs are in the same row (or connected by a wire).\n *\n * On a physical Raspberry Pi the wiring is identical; only the physical\n * breadboard replaces the virtual one.\n */\n#include <wiringPi.h>\n#include <stdio.h>\n\n#define LED 0\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  pinMode(LED, OUTPUT);\n  for (int i = 0; i < 10; i++) {\n    digitalWrite(LED, i % 2);\n    printf(\"breadboard LED %s\\n\", (i % 2) ? \"ON\" : \"off\");\n    fflush(stdout);\n    delay(600);\n  }\n  digitalWrite(LED, LOW);\n  return 0;\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.25,
+    "pan": [
+      20,
+      10
+    ],
+    "sidebar_collapsed": false
+  }
+}

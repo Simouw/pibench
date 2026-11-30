@@ -1,0 +1,274 @@
+// Browser-level acceptance tests for the Emurb workspace.
+//
+// The test drives the real UI served by a running emurbd, observes the real
+// simulation through the public API, and exercises the editor interactions.
+//
+//   EMURB_URL=http://127.0.0.1:7799 node run-ui-tests.mjs
+//
+// CHROME=/path/to/chromium can override the browser executable.
+
+import { chromium } from "playwright-core";
+import fs from "node:fs";
+
+const BASE = (process.env.EMURB_URL || "http://127.0.0.1:7799").replace(/\/$/, "");
+const CANDIDATES = [
+  process.env.CHROME,
+  "/home/cmo/.local/bin/chromium",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+].filter(Boolean);
+const executablePath = CANDIDATES.find((p) => fs.existsSync(p));
+if (!executablePath) {
+  console.error("FAIL: no Chromium executable found (set CHROME=...)");
+  process.exit(2);
+}
+
+let failures = 0;
+const pass = (name, extra = "") => console.log(`PASS  ${name}${extra ? "  — " + extra : ""}`);
+const fail = (name, detail) => {
+  failures++;
+  console.log(`FAIL  ${name}${detail ? "  — " + detail : ""}`);
+};
+const check = (name, cond, detail) => (cond ? pass(name, detail) : fail(name, detail));
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function api(path) {
+  const r = await fetch(BASE + path);
+  if (!r.ok) throw new Error(`${path} -> ${r.status} ${await r.text()}`);
+  return r.json();
+}
+
+async function brightesLed() {
+  const s = await api("/api/state");
+  let max = -1;
+  for (const c of Object.values(s.components || {})) {
+    if (c.led) max = Math.max(max, c.led.brightness);
+  }
+  return max;
+}
+
+const browser = await chromium.launch({
+  executablePath,
+  headless: true,
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+});
+const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+page.on("console", (m) => {
+  if (m.type() === "error") errors.push(m.text());
+});
+
+try {
+  // deterministic starting point: the bundled blink + button project
+  await fetch(BASE + "/api/project/default", { method: "POST" });
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await sleep(900);
+
+  /* ---------------- boot / rendering ---------------- */
+  const title = await page.title();
+  check("workspace loads", title.includes("Emurb"), title);
+  const partCount = await page.locator(".part").count();
+  check("component library populated", partCount >= 10, `${partCount} parts`);
+  const termCount = await page.locator(".term").count();
+  check("40-pin header rendered", termCount >= 44, `${termCount} terminals`);
+  const imgCount = await page.locator(".canvas-svg image").count();
+  check("part artwork rendered", imgCount >= 4, `${imgCount} SVGs`);
+  const boot = await api("/api/health");
+  check("sandbox available", boot.sandbox === true, JSON.stringify(boot));
+
+  /* ---------------- run and observe ---------------- */
+  await page.getByRole("button", { name: /^Run$/ }).first().click();
+  let running = false;
+  for (let i = 0; i < 120; i++) {
+    const st = await api("/api/status");
+    if (st.phase === "running") {
+      running = true;
+      break;
+    }
+    if (st.phase === "failed") break;
+    await sleep(100);
+  }
+  check("program compiles and starts", running);
+  let max = 0;
+  for (let i = 0; i < 30; i++) {
+    max = Math.max(max, await brightesLed());
+    if (max > 0.2) break;
+    await sleep(60);
+  }
+  check("LED lights from compiled program", max > 0.2, `brightness ${max.toFixed(2)}`);
+  const st1 = await api("/api/state");
+  const p17 = st1.pins.find((p) => p.bcm === 17);
+  check("GPIO17 driven as output", p17 && p17.mode_name === "OUTPUT", p17?.mode_name);
+  const p27 = st1.pins.find((p) => p.bcm === 27);
+  check("GPIO27 pull-up reads high", p27 && p27.level === "HIGH" && p27.pull === "PUD_UP",
+    `${p27?.level}/${p27?.pull}`);
+
+  /* ---------------- input direction: hold the button ---------------- */
+  const sw = page.locator('g[data-comp-id="SW1"]');
+  const sb = await sw.boundingBox();
+  if (sb) await page.mouse.click(sb.x + sb.width / 2, sb.y + sb.height / 2);
+  await sleep(500);
+  const hold = page.getByRole("button", { name: /Hold to press/ });
+  if (await hold.count()) {
+    const hb = await hold.boundingBox();
+    await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2);
+    await page.mouse.down();
+    await sleep(250);
+    const pressed = await api("/api/state");
+    check("virtual button pressed reaches the engine", pressed.components?.SW1?.pressed === true);
+    await page.mouse.up();
+    await sleep(250);
+    const released = await api("/api/state");
+    check("virtual button release reaches the engine", released.components?.SW1?.pressed === false);
+  } else {
+    fail("button inspector control present");
+  }
+
+  /* ---------------- inspector panels ---------------- */
+  await page.locator(".tab", { hasText: "GPIO" }).click();
+  await sleep(400);
+  const rows = await page.locator("table.grid tbody tr").count();
+  check("GPIO table lists header pins", rows >= 28, `${rows} rows`);
+  const evRows = await page.locator(".console-empty").count();
+  void evRows;
+  await page.locator(".tab", { hasText: "Analyzer" }).click();
+  await sleep(500);
+  const tracePaths = await page.locator(".scope path").count();
+  check("logic analyzer draws traces", tracePaths >= 2, `${tracePaths} traces`);
+  await page.locator(".tab", { hasText: "Problems" }).click();
+  await sleep(300);
+  const problemRows = await page.locator(".problem").count();
+  check("no unexpected electrical problems", problemRows === 0, `${problemRows} problems`);
+
+  /* ---------------- restart ---------------- */
+  await page.getByRole("button", { name: /^Restart$/ }).click();
+  let restarted = false;
+  for (let i = 0; i < 60; i++) {
+    const st = await api("/api/status");
+    if (st.phase === "running") {
+      restarted = true;
+      break;
+    }
+    await sleep(100);
+  }
+  check("restart returns to a running program", restarted);
+  let relit = 0;
+  for (let i = 0; i < 30; i++) {
+    relit = Math.max(relit, await brightesLed());
+    if (relit > 0.2) break;
+    await sleep(60);
+  }
+  check("restarted program drives the LED again", relit > 0.2, `brightness ${relit.toFixed(2)}`);
+
+  /* ---------------- stop and GPIO reset ---------------- */
+  await page.getByRole("button", { name: /^Stop$/ }).click();
+  await sleep(900);
+  const st2 = await api("/api/status");
+  check("stop terminates the program", st2.phase === "stopped", st2.phase);
+  const after = await api("/api/state");
+  const p17b = after.pins.find((p) => p.bcm === 17);
+  check("GPIO state is reset after stop", p17b.mode === 0, `mode ${p17b.mode_name}`);
+
+  /* ---------------- editor: place, wire, undo, redo ---------------- */
+  const before = await api("/api/project");
+  const canvas = page.locator(".canvas-svg");
+  await page.locator(".part", { hasText: "LED 5 mm" }).first().dragTo(canvas, {
+    targetPosition: { x: 760, y: 250 },
+  });
+  await sleep(450);
+  let proj = await api("/api/project");
+  check("library drag-and-drop places a part", proj.components.length === before.components.length + 1,
+    `${before.components.length} -> ${proj.components.length}`);
+  const led = proj.components.find((c) => c.part === "led-5mm-red" && c.id !== "LED1");
+  await page.locator(".part", { hasText: "Resistor" }).first().dragTo(canvas, {
+    targetPosition: { x: 650, y: 250 },
+  });
+  await sleep(450);
+  proj = await api("/api/project");
+  const res = proj.components.find((c) => c.part === "resistor" && c.id !== "R1");
+  check("second part placed", !!res && proj.components.length === before.components.length + 2);
+
+  if (led && res) {
+    const a = await page.locator(`[data-comp="${led.id}"][data-term="anode"]`).boundingBox();
+    const b = await page.locator(`[data-comp="${res.id}"][data-term="b"]`).boundingBox();
+    if (a && b) {
+      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 18 });
+      await page.mouse.up();
+      await sleep(450);
+    }
+    const wired = await api("/api/project");
+    const wire = wired.wires.find(
+      (w) =>
+        (w.a.component === led.id && w.b.component === res.id) ||
+        (w.b.component === led.id && w.a.component === res.id)
+    );
+    check("pin-to-pin wiring creates a netlist edge", !!wire);
+    await page.keyboard.press("Control+z");
+    await sleep(350);
+    const undone = await api("/api/project");
+    const still = undone.wires.find(
+      (w) =>
+        (w.a.component === led.id && w.b.component === res.id) ||
+        (w.b.component === led.id && w.a.component === res.id)
+    );
+    check("undo removes the wire", !still);
+    await page.keyboard.press("Control+y");
+    await sleep(350);
+    const redone = await api("/api/project");
+    check("redo restores the wire", redone.wires.some(
+      (w) =>
+        (w.a.component === led.id && w.b.component === res.id) ||
+        (w.b.component === led.id && w.a.component === res.id)
+    ));
+  }
+
+  /* ---------------- save ---------------- */
+  await page.keyboard.press("Control+s");
+  await sleep(300);
+  await page.locator(".modal input").first().fill("UI acceptance");
+  await page.locator(".modal-foot .btn.primary").click();
+  await sleep(900);
+  const projects = await api("/api/projects");
+  check("project saved from the UI", projects.some((p) => p.name === "UI acceptance"));
+
+  /* ---------------- compiler diagnostics ---------------- */
+  const broken = await api("/api/project");
+  broken.source.files["main.c"] =
+    "#include <wiringPi.h>\nint main(void) {\n  this is not C;\n  return 0;\n}\n";
+  await fetch(BASE + "/api/project", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(broken),
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await sleep(800);
+  await page.getByRole("button", { name: /^Build$/ }).first().click();
+  await sleep(1200);
+  const st3 = await api("/api/status");
+  check("compiler failure is reported", st3.phase === "failed", st3.phase);
+  const diags = st3.build?.diagnostics || [];
+  check(
+    "compiler diagnostic has file and line",
+    diags.length > 0 && diags[0].file === "main.c" && diags[0].line === 3,
+    JSON.stringify(diags[0] || null)
+  );
+  await page.locator(".tab", { hasText: "Problems" }).click();
+  await sleep(300);
+  const shown = await page.locator(".problem").count();
+  check("problems panel shows the error", shown >= 1, `${shown} rows`);
+
+  check("no browser console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
+} catch (e) {
+  fail("unexpected exception", e.stack || String(e));
+} finally {
+  await browser.close();
+}
+
+console.log(failures === 0 ? "\nUI ACCEPTANCE: PASS" : `\nUI ACCEPTANCE: ${failures} FAILURE(S)`);
+process.exit(failures === 0 ? 0 : 1);

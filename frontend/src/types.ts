@@ -1,0 +1,268 @@
+export type Severity = "error" | "warning" | "info";
+
+export interface Diagnostic {
+  severity: Severity;
+  code: string;
+  message: string;
+  hint?: string;
+  component?: string;
+  terminal?: string;
+}
+
+export interface Meta {
+  name: string;
+  description: string;
+  created: string;
+  modified: string;
+}
+
+export interface Instance {
+  id: string;
+  part: string;
+  x: number;
+  y: number;
+  rotation: number;
+  label: string;
+  props: Record<string, number | string | boolean>;
+}
+
+export interface Endpoint {
+  component: string;
+  terminal: string;
+}
+
+export interface Wire {
+  id: string;
+  a: Endpoint;
+  b: Endpoint;
+  color: string;
+  points: [number, number][];
+}
+
+export interface SourceFiles {
+  files: Record<string, string>;
+  active: string;
+}
+
+export interface SimConfig {
+  vdd: number;
+  tick_ms: number;
+  settle_iterations: number;
+}
+
+export interface UiState {
+  zoom: number;
+  pan: [number, number];
+  editor_height?: number;
+  sidebar_collapsed: boolean;
+}
+
+export interface Project {
+  format: string;
+  version: number;
+  meta: Meta;
+  board?: { model: string };
+  components: Instance[];
+  wires: Wire[];
+  source: SourceFiles;
+  sim: SimConfig;
+  ui: UiState;
+}
+
+export interface Terminal {
+  id: string;
+  label: string;
+  name: string;
+  x: number;
+  y: number;
+  kind: "pin" | "hole" | "hidden";
+}
+
+export interface SimSpec {
+  model: string;
+  params: Record<string, number | string | boolean>;
+}
+
+export interface SourceInfo {
+  provider?: string;
+  part_file?: string;
+  author?: string;
+  license?: string;
+  url?: string;
+}
+
+export interface ComponentManifest {
+  id: string;
+  name: string;
+  category: string;
+  keywords: string[];
+  description: string;
+  image: string;
+  width: number;
+  height: number;
+  body?: [number, number];
+  terminals: Terminal[];
+  buses: string[][];
+  sim: SimSpec | null;
+  properties: Record<string, string>;
+  source?: SourceInfo;
+}
+
+export interface LibraryIndex {
+  format: string;
+  version: number;
+  generated_by: string;
+  components: {
+    id: string;
+    name: string;
+    category: string;
+    keywords: string[];
+    image: string;
+    simulatable: boolean;
+    path: string;
+  }[];
+}
+
+export interface PinPwm {
+  enabled: boolean;
+  duty: number;
+  frequency: number;
+  range: number;
+  clock: number;
+  channel: number | null;
+}
+
+export interface PinSnapshot {
+  phys: number;
+  bcm: number;
+  wpi: number;
+  label: string;
+  function: string;
+  mode: number;
+  mode_name: string;
+  level: string;
+  level_value: number;
+  voltage: number;
+  pull: string;
+  connected: boolean;
+  isr: string | null;
+  pwm: PinPwm;
+}
+
+export interface LedState {
+  on: boolean;
+  brightness: number;
+  current_ma: number;
+  voltage: number;
+  duty: number;
+}
+
+export interface MotorState {
+  speed: number;
+  direction: number;
+  voltage: number;
+  current_ma: number;
+}
+
+export interface DriverOutputs {
+  out1: number;
+  out2: number;
+  out3: number;
+  out4: number;
+  driving: [boolean, boolean, boolean, boolean];
+  supply_ok: boolean;
+  vm_v: number;
+}
+
+export interface ComponentState {
+  led?: LedState;
+  motor?: MotorState;
+  pressed?: boolean;
+  position?: number;
+  driver?: DriverOutputs;
+}
+
+export interface NetInfo {
+  id: number;
+  voltage: number;
+  duty: number;
+  members: number;
+  drivers: string[];
+}
+
+export interface AnalyzerEdge {
+  ts_us: number;
+  pin: number;
+  level: number;
+}
+
+export interface Snapshot {
+  revision: number;
+  sim_time_us: number;
+  running: boolean;
+  numbering: string | null;
+  vdd: number;
+  pins: PinSnapshot[];
+  components: Record<string, ComponentState>;
+  nets: NetInfo[];
+  net_of: Record<string, number>;
+  diagnostics: Diagnostic[];
+  analyzer: AnalyzerEdge[];
+  analyzer_window_us: number;
+  scope: string[];
+}
+
+export interface BuildDiagnostic {
+  file: string;
+  line: number;
+  column: number;
+  severity: Severity;
+  message: string;
+  code?: string;
+}
+
+export interface BuildOutput {
+  ok: boolean;
+  stdout: string;
+  stderr: string;
+  diagnostics: BuildDiagnostic[];
+  duration_ms: number;
+  command: string;
+}
+
+export type RunPhase =
+  | "idle"
+  | "compiling"
+  | "starting"
+  | "running"
+  | "exited"
+  | "failed"
+  | "stopped";
+
+export interface RunStatus {
+  phase: RunPhase;
+  exit_code: number | null;
+  signal: number | null;
+  message: string;
+  build_ok: boolean;
+  duration_ms: number;
+  build?: BuildOutput;
+}
+
+export interface LogLine {
+  id: number;
+  stream: string;
+  line: string;
+  ts_us: number;
+}
+
+export interface ProjectMeta {
+  id: string;
+  name: string;
+  modified: string;
+  components: number;
+  bytes: number;
+}
+
+export type DockTab = "code" | "console" | "gpio" | "analyzer" | "problems";
+export type RightTab = "inspector" | "project";

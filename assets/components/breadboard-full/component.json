@@ -1,0 +1,7870 @@
+{
+  "id": "breadboard-full",
+  "name": "Breadboard (full size, 830 tie points)",
+  "category": "Breadboards",
+  "keywords": [
+    "breadboard",
+    "protoboard",
+    "830",
+    "tie points"
+  ],
+  "description": "Full-size solderless breadboard with 830 tie points, split power rails and the internal row buses defined by the Fritzing part.",
+  "image": "breadboard-full/part.svg",
+  "width": 475.43798828125,
+  "height": 151.1999969482422,
+  "body": [
+    237.718994140625,
+    75.5999984741211
+  ],
+  "terminals": [
+    {
+      "id": "A98",
+      "label": "A98",
+      "name": "breadboard socket",
+      "x": 10.920499801635742,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B98",
+      "label": "B98",
+      "name": "breadboard socket",
+      "x": 10.920499801635742,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C98",
+      "label": "C98",
+      "name": "breadboard socket",
+      "x": 10.920499801635742,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D98",
+      "label": "D98",
+      "name": "breadboard socket",
+      "x": 10.920499801635742,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E98",
+      "label": "E98",
+      "name": "breadboard socket",
+      "x": 10.920499801635742,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A99",
+      "label": "A99",
+      "name": "breadboard socket",
+      "x": 18.120498657226562,
+      "y": 36.0004997253418,
+      "kind": "hole"
+    },
+    {
+      "id": "B99",
+      "label": "B99",
+      "name": "breadboard socket",
+      "x": 18.120498657226562,
+      "y": 43.20050048828125,
+      "kind": "hole"
+    },
+    {
+      "id": "C99",
+      "label": "C99",
+      "name": "breadboard socket",
+      "x": 18.120498657226562,
+      "y": 50.40049743652344,
+      "kind": "hole"
+    },
+    {
+      "id": "D99",
+      "label": "D99",
+      "name": "breadboard socket",
+      "x": 18.120498657226562,
+      "y": 57.600502014160156,
+      "kind": "hole"
+    },
+    {
+      "id": "E99",
+      "label": "E99",
+      "name": "breadboard socket",
+      "x": 18.120498657226562,
+      "y": 64.80049896240234,
+      "kind": "hole"
+    },
+    {
+      "id": "A1",
+      "label": "A1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B1",
+      "label": "B1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C1",
+      "label": "C1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D1",
+      "label": "D1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E1",
+      "label": "E1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A2",
+      "label": "A2",
+      "name": "breadboard socket",
+      "x": 32.52000045776367,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B2",
+      "label": "B2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C2",
+      "label": "C2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D2",
+      "label": "D2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E2",
+      "label": "E2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A3",
+      "label": "A3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B3",
+      "label": "B3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C3",
+      "label": "C3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D3",
+      "label": "D3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E3",
+      "label": "E3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A4",
+      "label": "A4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B4",
+      "label": "B4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C4",
+      "label": "C4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D4",
+      "label": "D4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E4",
+      "label": "E4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A5",
+      "label": "A5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B5",
+      "label": "B5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C5",
+      "label": "C5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D5",
+      "label": "D5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E5",
+      "label": "E5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A6",
+      "label": "A6",
+      "name": "breadboard socket",
+      "x": 61.31999969482422,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B6",
+      "label": "B6",
+      "name": "breadboard socket",
+      "x": 61.31949996948242,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C6",
+      "label": "C6",
+      "name": "breadboard socket",
+      "x": 61.31949996948242,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D6",
+      "label": "D6",
+      "name": "breadboard socket",
+      "x": 61.31949996948242,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E6",
+      "label": "E6",
+      "name": "breadboard socket",
+      "x": 61.31949996948242,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A7",
+      "label": "A7",
+      "name": "breadboard socket",
+      "x": 68.52000427246094,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B7",
+      "label": "B7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C7",
+      "label": "C7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D7",
+      "label": "D7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E7",
+      "label": "E7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A8",
+      "label": "A8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B8",
+      "label": "B8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C8",
+      "label": "C8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D8",
+      "label": "D8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E8",
+      "label": "E8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A9",
+      "label": "A9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B9",
+      "label": "B9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C9",
+      "label": "C9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D9",
+      "label": "D9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E9",
+      "label": "E9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A10",
+      "label": "A10",
+      "name": "breadboard socket",
+      "x": 90.1199951171875,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B10",
+      "label": "B10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C10",
+      "label": "C10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D10",
+      "label": "D10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E10",
+      "label": "E10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A11",
+      "label": "A11",
+      "name": "breadboard socket",
+      "x": 97.31999969482422,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B11",
+      "label": "B11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C11",
+      "label": "C11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D11",
+      "label": "D11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E11",
+      "label": "E11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A12",
+      "label": "A12",
+      "name": "breadboard socket",
+      "x": 104.51950073242188,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B12",
+      "label": "B12",
+      "name": "breadboard socket",
+      "x": 104.51950073242188,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C12",
+      "label": "C12",
+      "name": "breadboard socket",
+      "x": 104.51950073242188,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D12",
+      "label": "D12",
+      "name": "breadboard socket",
+      "x": 104.51950073242188,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E12",
+      "label": "E12",
+      "name": "breadboard socket",
+      "x": 104.51950073242188,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A13",
+      "label": "A13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 36.00349807739258,
+      "kind": "hole"
+    },
+    {
+      "id": "B13",
+      "label": "B13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C13",
+      "label": "C13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D13",
+      "label": "D13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E13",
+      "label": "E13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A14",
+      "label": "A14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 36.00349807739258,
+      "kind": "hole"
+    },
+    {
+      "id": "B14",
+      "label": "B14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C14",
+      "label": "C14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D14",
+      "label": "D14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E14",
+      "label": "E14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A15",
+      "label": "A15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 36.003501892089844,
+      "kind": "hole"
+    },
+    {
+      "id": "B15",
+      "label": "B15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C15",
+      "label": "C15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D15",
+      "label": "D15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E15",
+      "label": "E15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A16",
+      "label": "A16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 36.003501892089844,
+      "kind": "hole"
+    },
+    {
+      "id": "B16",
+      "label": "B16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C16",
+      "label": "C16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D16",
+      "label": "D16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E16",
+      "label": "E16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A17",
+      "label": "A17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 36.00349807739258,
+      "kind": "hole"
+    },
+    {
+      "id": "B17",
+      "label": "B17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C17",
+      "label": "C17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D17",
+      "label": "D17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E17",
+      "label": "E17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A18",
+      "label": "A18",
+      "name": "breadboard socket",
+      "x": 147.718994140625,
+      "y": 36.00349807739258,
+      "kind": "hole"
+    },
+    {
+      "id": "B18",
+      "label": "B18",
+      "name": "breadboard socket",
+      "x": 147.718994140625,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C18",
+      "label": "C18",
+      "name": "breadboard socket",
+      "x": 147.718994140625,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D18",
+      "label": "D18",
+      "name": "breadboard socket",
+      "x": 147.718994140625,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E18",
+      "label": "E18",
+      "name": "breadboard socket",
+      "x": 147.718994140625,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A19",
+      "label": "A19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 36.003501892089844,
+      "kind": "hole"
+    },
+    {
+      "id": "B19",
+      "label": "B19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C19",
+      "label": "C19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D19",
+      "label": "D19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E19",
+      "label": "E19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A20",
+      "label": "A20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 36.003501892089844,
+      "kind": "hole"
+    },
+    {
+      "id": "B20",
+      "label": "B20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C20",
+      "label": "C20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D20",
+      "label": "D20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E20",
+      "label": "E20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A21",
+      "label": "A21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 36.003501892089844,
+      "kind": "hole"
+    },
+    {
+      "id": "B21",
+      "label": "B21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C21",
+      "label": "C21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D21",
+      "label": "D21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E21",
+      "label": "E21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A22",
+      "label": "A22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 36.00349807739258,
+      "kind": "hole"
+    },
+    {
+      "id": "B22",
+      "label": "B22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C22",
+      "label": "C22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D22",
+      "label": "D22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E22",
+      "label": "E22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A23",
+      "label": "A23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 36.003501892089844,
+      "kind": "hole"
+    },
+    {
+      "id": "B23",
+      "label": "B23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C23",
+      "label": "C23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D23",
+      "label": "D23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E23",
+      "label": "E23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A24",
+      "label": "A24",
+      "name": "breadboard socket",
+      "x": 190.91949462890625,
+      "y": 36.003501892089844,
+      "kind": "hole"
+    },
+    {
+      "id": "B24",
+      "label": "B24",
+      "name": "breadboard socket",
+      "x": 190.91949462890625,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C24",
+      "label": "C24",
+      "name": "breadboard socket",
+      "x": 190.91949462890625,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D24",
+      "label": "D24",
+      "name": "breadboard socket",
+      "x": 190.91949462890625,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E24",
+      "label": "E24",
+      "name": "breadboard socket",
+      "x": 190.91949462890625,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A25",
+      "label": "A25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 36.003501892089844,
+      "kind": "hole"
+    },
+    {
+      "id": "B25",
+      "label": "B25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C25",
+      "label": "C25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D25",
+      "label": "D25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E25",
+      "label": "E25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A26",
+      "label": "A26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 36.00349807739258,
+      "kind": "hole"
+    },
+    {
+      "id": "B26",
+      "label": "B26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 43.20349884033203,
+      "kind": "hole"
+    },
+    {
+      "id": "C26",
+      "label": "C26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 50.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "D26",
+      "label": "D26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 57.60350036621094,
+      "kind": "hole"
+    },
+    {
+      "id": "E26",
+      "label": "E26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 64.8034896850586,
+      "kind": "hole"
+    },
+    {
+      "id": "A27",
+      "label": "A27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B27",
+      "label": "B27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C27",
+      "label": "C27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D27",
+      "label": "D27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E27",
+      "label": "E27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A28",
+      "label": "A28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B28",
+      "label": "B28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C28",
+      "label": "C28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D28",
+      "label": "D28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E28",
+      "label": "E28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A29",
+      "label": "A29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B29",
+      "label": "B29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C29",
+      "label": "C29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D29",
+      "label": "D29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E29",
+      "label": "E29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A30",
+      "label": "A30",
+      "name": "breadboard socket",
+      "x": 234.11849975585938,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B30",
+      "label": "B30",
+      "name": "breadboard socket",
+      "x": 234.11849975585938,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C30",
+      "label": "C30",
+      "name": "breadboard socket",
+      "x": 234.11849975585938,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D30",
+      "label": "D30",
+      "name": "breadboard socket",
+      "x": 234.11849975585938,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E30",
+      "label": "E30",
+      "name": "breadboard socket",
+      "x": 234.11849975585938,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A31",
+      "label": "A31",
+      "name": "breadboard socket",
+      "x": 241.31849670410156,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B31",
+      "label": "B31",
+      "name": "breadboard socket",
+      "x": 241.31849670410156,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C31",
+      "label": "C31",
+      "name": "breadboard socket",
+      "x": 241.31849670410156,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D31",
+      "label": "D31",
+      "name": "breadboard socket",
+      "x": 241.31849670410156,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E31",
+      "label": "E31",
+      "name": "breadboard socket",
+      "x": 241.31849670410156,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A32",
+      "label": "A32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B32",
+      "label": "B32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C32",
+      "label": "C32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D32",
+      "label": "D32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E32",
+      "label": "E32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A33",
+      "label": "A33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B33",
+      "label": "B33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C33",
+      "label": "C33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D33",
+      "label": "D33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E33",
+      "label": "E33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A34",
+      "label": "A34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B34",
+      "label": "B34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C34",
+      "label": "C34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D34",
+      "label": "D34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E34",
+      "label": "E34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A35",
+      "label": "A35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B35",
+      "label": "B35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C35",
+      "label": "C35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D35",
+      "label": "D35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E35",
+      "label": "E35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A36",
+      "label": "A36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B36",
+      "label": "B36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C36",
+      "label": "C36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D36",
+      "label": "D36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E36",
+      "label": "E36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A37",
+      "label": "A37",
+      "name": "breadboard socket",
+      "x": 284.51849365234375,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B37",
+      "label": "B37",
+      "name": "breadboard socket",
+      "x": 284.51849365234375,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C37",
+      "label": "C37",
+      "name": "breadboard socket",
+      "x": 284.51849365234375,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D37",
+      "label": "D37",
+      "name": "breadboard socket",
+      "x": 284.51849365234375,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E37",
+      "label": "E37",
+      "name": "breadboard socket",
+      "x": 284.51849365234375,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A38",
+      "label": "A38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B38",
+      "label": "B38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C38",
+      "label": "C38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D38",
+      "label": "D38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E38",
+      "label": "E38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A39",
+      "label": "A39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B39",
+      "label": "B39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C39",
+      "label": "C39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D39",
+      "label": "D39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E39",
+      "label": "E39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A40",
+      "label": "A40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B40",
+      "label": "B40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C40",
+      "label": "C40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D40",
+      "label": "D40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E40",
+      "label": "E40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A41",
+      "label": "A41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B41",
+      "label": "B41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C41",
+      "label": "C41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D41",
+      "label": "D41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E41",
+      "label": "E41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A42",
+      "label": "A42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B42",
+      "label": "B42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C42",
+      "label": "C42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D42",
+      "label": "D42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E42",
+      "label": "E42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A43",
+      "label": "A43",
+      "name": "breadboard socket",
+      "x": 327.718017578125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B43",
+      "label": "B43",
+      "name": "breadboard socket",
+      "x": 327.718017578125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C43",
+      "label": "C43",
+      "name": "breadboard socket",
+      "x": 327.718017578125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D43",
+      "label": "D43",
+      "name": "breadboard socket",
+      "x": 327.718017578125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E43",
+      "label": "E43",
+      "name": "breadboard socket",
+      "x": 327.718017578125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A44",
+      "label": "A44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B44",
+      "label": "B44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C44",
+      "label": "C44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D44",
+      "label": "D44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E44",
+      "label": "E44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A45",
+      "label": "A45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B45",
+      "label": "B45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C45",
+      "label": "C45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D45",
+      "label": "D45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E45",
+      "label": "E45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A46",
+      "label": "A46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B46",
+      "label": "B46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C46",
+      "label": "C46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D46",
+      "label": "D46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E46",
+      "label": "E46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A47",
+      "label": "A47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B47",
+      "label": "B47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C47",
+      "label": "C47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D47",
+      "label": "D47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E47",
+      "label": "E47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A48",
+      "label": "A48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B48",
+      "label": "B48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C48",
+      "label": "C48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D48",
+      "label": "D48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E48",
+      "label": "E48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A49",
+      "label": "A49",
+      "name": "breadboard socket",
+      "x": 370.9184875488281,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B49",
+      "label": "B49",
+      "name": "breadboard socket",
+      "x": 370.9184875488281,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C49",
+      "label": "C49",
+      "name": "breadboard socket",
+      "x": 370.9184875488281,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D49",
+      "label": "D49",
+      "name": "breadboard socket",
+      "x": 370.9184875488281,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E49",
+      "label": "E49",
+      "name": "breadboard socket",
+      "x": 370.9184875488281,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A50",
+      "label": "A50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B50",
+      "label": "B50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C50",
+      "label": "C50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D50",
+      "label": "D50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E50",
+      "label": "E50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A51",
+      "label": "A51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B51",
+      "label": "B51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C51",
+      "label": "C51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D51",
+      "label": "D51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E51",
+      "label": "E51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A52",
+      "label": "A52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B52",
+      "label": "B52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C52",
+      "label": "C52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D52",
+      "label": "D52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E52",
+      "label": "E52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A53",
+      "label": "A53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B53",
+      "label": "B53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C53",
+      "label": "C53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D53",
+      "label": "D53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E53",
+      "label": "E53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A54",
+      "label": "A54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B54",
+      "label": "B54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C54",
+      "label": "C54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D54",
+      "label": "D54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E54",
+      "label": "E54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A55",
+      "label": "A55",
+      "name": "breadboard socket",
+      "x": 414.11749267578125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B55",
+      "label": "B55",
+      "name": "breadboard socket",
+      "x": 414.11749267578125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C55",
+      "label": "C55",
+      "name": "breadboard socket",
+      "x": 414.11749267578125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D55",
+      "label": "D55",
+      "name": "breadboard socket",
+      "x": 414.11749267578125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E55",
+      "label": "E55",
+      "name": "breadboard socket",
+      "x": 414.11749267578125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A56",
+      "label": "A56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B56",
+      "label": "B56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C56",
+      "label": "C56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D56",
+      "label": "D56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E56",
+      "label": "E56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A57",
+      "label": "A57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B57",
+      "label": "B57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C57",
+      "label": "C57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D57",
+      "label": "D57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E57",
+      "label": "E57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A58",
+      "label": "A58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B58",
+      "label": "B58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C58",
+      "label": "C58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D58",
+      "label": "D58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E58",
+      "label": "E58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A59",
+      "label": "A59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B59",
+      "label": "B59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C59",
+      "label": "C59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D59",
+      "label": "D59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E59",
+      "label": "E59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A60",
+      "label": "A60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B60",
+      "label": "B60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C60",
+      "label": "C60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D60",
+      "label": "D60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E60",
+      "label": "E60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A61",
+      "label": "A61",
+      "name": "breadboard socket",
+      "x": 457.3175048828125,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B61",
+      "label": "B61",
+      "name": "breadboard socket",
+      "x": 457.3175048828125,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C61",
+      "label": "C61",
+      "name": "breadboard socket",
+      "x": 457.3175048828125,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D61",
+      "label": "D61",
+      "name": "breadboard socket",
+      "x": 457.3175048828125,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E61",
+      "label": "E61",
+      "name": "breadboard socket",
+      "x": 457.3175048828125,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "A62",
+      "label": "A62",
+      "name": "breadboard socket",
+      "x": 464.5174865722656,
+      "y": 36.0,
+      "kind": "hole"
+    },
+    {
+      "id": "B62",
+      "label": "B62",
+      "name": "breadboard socket",
+      "x": 464.5174865722656,
+      "y": 43.20000076293945,
+      "kind": "hole"
+    },
+    {
+      "id": "C62",
+      "label": "C62",
+      "name": "breadboard socket",
+      "x": 464.5174865722656,
+      "y": 50.400001525878906,
+      "kind": "hole"
+    },
+    {
+      "id": "D62",
+      "label": "D62",
+      "name": "breadboard socket",
+      "x": 464.5174865722656,
+      "y": 57.599998474121094,
+      "kind": "hole"
+    },
+    {
+      "id": "E62",
+      "label": "E62",
+      "name": "breadboard socket",
+      "x": 464.5174865722656,
+      "y": 64.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "F98",
+      "label": "F98",
+      "name": "breadboard socket",
+      "x": 10.920499801635742,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G98",
+      "label": "G98",
+      "name": "breadboard socket",
+      "x": 10.920499801635742,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H98",
+      "label": "H98",
+      "name": "breadboard socket",
+      "x": 10.920499801635742,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I98",
+      "label": "I98",
+      "name": "breadboard socket",
+      "x": 10.920499801635742,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J98",
+      "label": "J98",
+      "name": "breadboard socket",
+      "x": 10.920499801635742,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F99",
+      "label": "F99",
+      "name": "breadboard socket",
+      "x": 18.120498657226562,
+      "y": 86.4010009765625,
+      "kind": "hole"
+    },
+    {
+      "id": "G99",
+      "label": "G99",
+      "name": "breadboard socket",
+      "x": 18.120498657226562,
+      "y": 93.60000610351562,
+      "kind": "hole"
+    },
+    {
+      "id": "H99",
+      "label": "H99",
+      "name": "breadboard socket",
+      "x": 18.120498657226562,
+      "y": 100.80049896240234,
+      "kind": "hole"
+    },
+    {
+      "id": "I99",
+      "label": "I99",
+      "name": "breadboard socket",
+      "x": 18.120498657226562,
+      "y": 108.0,
+      "kind": "hole"
+    },
+    {
+      "id": "J99",
+      "label": "J99",
+      "name": "breadboard socket",
+      "x": 18.120498657226562,
+      "y": 115.20050048828125,
+      "kind": "hole"
+    },
+    {
+      "id": "F1",
+      "label": "F1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G1",
+      "label": "G1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H1",
+      "label": "H1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I1",
+      "label": "I1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J1",
+      "label": "J1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F2",
+      "label": "F2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G2",
+      "label": "G2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H2",
+      "label": "H2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I2",
+      "label": "I2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J2",
+      "label": "J2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F3",
+      "label": "F3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G3",
+      "label": "G3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H3",
+      "label": "H3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I3",
+      "label": "I3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J3",
+      "label": "J3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F4",
+      "label": "F4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G4",
+      "label": "G4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H4",
+      "label": "H4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I4",
+      "label": "I4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J4",
+      "label": "J4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F5",
+      "label": "F5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G5",
+      "label": "G5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H5",
+      "label": "H5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I5",
+      "label": "I5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J5",
+      "label": "J5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F6",
+      "label": "F6",
+      "name": "breadboard socket",
+      "x": 61.31949996948242,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G6",
+      "label": "G6",
+      "name": "breadboard socket",
+      "x": 61.31949996948242,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H6",
+      "label": "H6",
+      "name": "breadboard socket",
+      "x": 61.31949996948242,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I6",
+      "label": "I6",
+      "name": "breadboard socket",
+      "x": 61.31949996948242,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J6",
+      "label": "J6",
+      "name": "breadboard socket",
+      "x": 61.31949996948242,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F7",
+      "label": "F7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G7",
+      "label": "G7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H7",
+      "label": "H7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I7",
+      "label": "I7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J7",
+      "label": "J7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F8",
+      "label": "F8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G8",
+      "label": "G8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H8",
+      "label": "H8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I8",
+      "label": "I8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J8",
+      "label": "J8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F9",
+      "label": "F9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G9",
+      "label": "G9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H9",
+      "label": "H9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I9",
+      "label": "I9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J9",
+      "label": "J9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F10",
+      "label": "F10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G10",
+      "label": "G10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H10",
+      "label": "H10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I10",
+      "label": "I10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J10",
+      "label": "J10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F11",
+      "label": "F11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G11",
+      "label": "G11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H11",
+      "label": "H11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I11",
+      "label": "I11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J11",
+      "label": "J11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F12",
+      "label": "F12",
+      "name": "breadboard socket",
+      "x": 104.51950073242188,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G12",
+      "label": "G12",
+      "name": "breadboard socket",
+      "x": 104.51950073242188,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H12",
+      "label": "H12",
+      "name": "breadboard socket",
+      "x": 104.51950073242188,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I12",
+      "label": "I12",
+      "name": "breadboard socket",
+      "x": 104.51950073242188,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J12",
+      "label": "J12",
+      "name": "breadboard socket",
+      "x": 104.51950073242188,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F13",
+      "label": "F13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G13",
+      "label": "G13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H13",
+      "label": "H13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I13",
+      "label": "I13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J13",
+      "label": "J13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F14",
+      "label": "F14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G14",
+      "label": "G14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H14",
+      "label": "H14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I14",
+      "label": "I14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J14",
+      "label": "J14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F15",
+      "label": "F15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G15",
+      "label": "G15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H15",
+      "label": "H15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I15",
+      "label": "I15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J15",
+      "label": "J15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F16",
+      "label": "F16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G16",
+      "label": "G16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H16",
+      "label": "H16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I16",
+      "label": "I16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J16",
+      "label": "J16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F17",
+      "label": "F17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G17",
+      "label": "G17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H17",
+      "label": "H17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I17",
+      "label": "I17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J17",
+      "label": "J17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F18",
+      "label": "F18",
+      "name": "breadboard socket",
+      "x": 147.718994140625,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G18",
+      "label": "G18",
+      "name": "breadboard socket",
+      "x": 147.718994140625,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H18",
+      "label": "H18",
+      "name": "breadboard socket",
+      "x": 147.718994140625,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I18",
+      "label": "I18",
+      "name": "breadboard socket",
+      "x": 147.718994140625,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J18",
+      "label": "J18",
+      "name": "breadboard socket",
+      "x": 147.718994140625,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F19",
+      "label": "F19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G19",
+      "label": "G19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H19",
+      "label": "H19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I19",
+      "label": "I19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J19",
+      "label": "J19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F20",
+      "label": "F20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G20",
+      "label": "G20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H20",
+      "label": "H20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I20",
+      "label": "I20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J20",
+      "label": "J20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F21",
+      "label": "F21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G21",
+      "label": "G21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H21",
+      "label": "H21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I21",
+      "label": "I21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J21",
+      "label": "J21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F22",
+      "label": "F22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G22",
+      "label": "G22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H22",
+      "label": "H22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I22",
+      "label": "I22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J22",
+      "label": "J22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F23",
+      "label": "F23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G23",
+      "label": "G23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H23",
+      "label": "H23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I23",
+      "label": "I23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J23",
+      "label": "J23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F24",
+      "label": "F24",
+      "name": "breadboard socket",
+      "x": 190.91949462890625,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G24",
+      "label": "G24",
+      "name": "breadboard socket",
+      "x": 190.91949462890625,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H24",
+      "label": "H24",
+      "name": "breadboard socket",
+      "x": 190.91949462890625,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I24",
+      "label": "I24",
+      "name": "breadboard socket",
+      "x": 190.91949462890625,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J24",
+      "label": "J24",
+      "name": "breadboard socket",
+      "x": 190.91949462890625,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F25",
+      "label": "F25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G25",
+      "label": "G25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H25",
+      "label": "H25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I25",
+      "label": "I25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J25",
+      "label": "J25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F26",
+      "label": "F26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 86.40350341796875,
+      "kind": "hole"
+    },
+    {
+      "id": "G26",
+      "label": "G26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 93.60250091552734,
+      "kind": "hole"
+    },
+    {
+      "id": "H26",
+      "label": "H26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 100.80299377441406,
+      "kind": "hole"
+    },
+    {
+      "id": "I26",
+      "label": "I26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 108.00250244140625,
+      "kind": "hole"
+    },
+    {
+      "id": "J26",
+      "label": "J26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 115.20249938964844,
+      "kind": "hole"
+    },
+    {
+      "id": "F27",
+      "label": "F27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G27",
+      "label": "G27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H27",
+      "label": "H27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I27",
+      "label": "I27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J27",
+      "label": "J27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F28",
+      "label": "F28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G28",
+      "label": "G28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H28",
+      "label": "H28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I28",
+      "label": "I28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J28",
+      "label": "J28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F29",
+      "label": "F29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G29",
+      "label": "G29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H29",
+      "label": "H29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I29",
+      "label": "I29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J29",
+      "label": "J29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F30",
+      "label": "F30",
+      "name": "breadboard socket",
+      "x": 234.11849975585938,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G30",
+      "label": "G30",
+      "name": "breadboard socket",
+      "x": 234.11849975585938,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H30",
+      "label": "H30",
+      "name": "breadboard socket",
+      "x": 234.11849975585938,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I30",
+      "label": "I30",
+      "name": "breadboard socket",
+      "x": 234.11849975585938,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J30",
+      "label": "J30",
+      "name": "breadboard socket",
+      "x": 234.11849975585938,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F31",
+      "label": "F31",
+      "name": "breadboard socket",
+      "x": 241.31849670410156,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G31",
+      "label": "G31",
+      "name": "breadboard socket",
+      "x": 241.31849670410156,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H31",
+      "label": "H31",
+      "name": "breadboard socket",
+      "x": 241.31849670410156,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I31",
+      "label": "I31",
+      "name": "breadboard socket",
+      "x": 241.31849670410156,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J31",
+      "label": "J31",
+      "name": "breadboard socket",
+      "x": 241.31849670410156,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F32",
+      "label": "F32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G32",
+      "label": "G32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H32",
+      "label": "H32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I32",
+      "label": "I32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J32",
+      "label": "J32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F33",
+      "label": "F33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G33",
+      "label": "G33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H33",
+      "label": "H33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I33",
+      "label": "I33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J33",
+      "label": "J33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F34",
+      "label": "F34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G34",
+      "label": "G34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H34",
+      "label": "H34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I34",
+      "label": "I34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J34",
+      "label": "J34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F35",
+      "label": "F35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G35",
+      "label": "G35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H35",
+      "label": "H35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I35",
+      "label": "I35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J35",
+      "label": "J35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F36",
+      "label": "F36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G36",
+      "label": "G36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H36",
+      "label": "H36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I36",
+      "label": "I36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J36",
+      "label": "J36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F37",
+      "label": "F37",
+      "name": "breadboard socket",
+      "x": 284.51849365234375,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G37",
+      "label": "G37",
+      "name": "breadboard socket",
+      "x": 284.51849365234375,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H37",
+      "label": "H37",
+      "name": "breadboard socket",
+      "x": 284.51849365234375,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I37",
+      "label": "I37",
+      "name": "breadboard socket",
+      "x": 284.51849365234375,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J37",
+      "label": "J37",
+      "name": "breadboard socket",
+      "x": 284.51849365234375,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F38",
+      "label": "F38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G38",
+      "label": "G38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H38",
+      "label": "H38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I38",
+      "label": "I38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J38",
+      "label": "J38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F39",
+      "label": "F39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G39",
+      "label": "G39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H39",
+      "label": "H39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I39",
+      "label": "I39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J39",
+      "label": "J39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F40",
+      "label": "F40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G40",
+      "label": "G40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H40",
+      "label": "H40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I40",
+      "label": "I40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J40",
+      "label": "J40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F41",
+      "label": "F41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G41",
+      "label": "G41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H41",
+      "label": "H41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I41",
+      "label": "I41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J41",
+      "label": "J41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F42",
+      "label": "F42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G42",
+      "label": "G42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H42",
+      "label": "H42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I42",
+      "label": "I42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J42",
+      "label": "J42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F43",
+      "label": "F43",
+      "name": "breadboard socket",
+      "x": 327.718017578125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G43",
+      "label": "G43",
+      "name": "breadboard socket",
+      "x": 327.718017578125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H43",
+      "label": "H43",
+      "name": "breadboard socket",
+      "x": 327.718017578125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I43",
+      "label": "I43",
+      "name": "breadboard socket",
+      "x": 327.718017578125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J43",
+      "label": "J43",
+      "name": "breadboard socket",
+      "x": 327.718017578125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F44",
+      "label": "F44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G44",
+      "label": "G44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H44",
+      "label": "H44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I44",
+      "label": "I44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J44",
+      "label": "J44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F45",
+      "label": "F45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G45",
+      "label": "G45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H45",
+      "label": "H45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I45",
+      "label": "I45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J45",
+      "label": "J45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F46",
+      "label": "F46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G46",
+      "label": "G46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H46",
+      "label": "H46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I46",
+      "label": "I46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J46",
+      "label": "J46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F47",
+      "label": "F47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G47",
+      "label": "G47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H47",
+      "label": "H47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I47",
+      "label": "I47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J47",
+      "label": "J47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F48",
+      "label": "F48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G48",
+      "label": "G48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H48",
+      "label": "H48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I48",
+      "label": "I48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J48",
+      "label": "J48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F49",
+      "label": "F49",
+      "name": "breadboard socket",
+      "x": 370.9184875488281,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G49",
+      "label": "G49",
+      "name": "breadboard socket",
+      "x": 370.9184875488281,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H49",
+      "label": "H49",
+      "name": "breadboard socket",
+      "x": 370.9184875488281,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I49",
+      "label": "I49",
+      "name": "breadboard socket",
+      "x": 370.9184875488281,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J49",
+      "label": "J49",
+      "name": "breadboard socket",
+      "x": 370.9184875488281,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F50",
+      "label": "F50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G50",
+      "label": "G50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H50",
+      "label": "H50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I50",
+      "label": "I50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J50",
+      "label": "J50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F51",
+      "label": "F51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G51",
+      "label": "G51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H51",
+      "label": "H51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I51",
+      "label": "I51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J51",
+      "label": "J51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F52",
+      "label": "F52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G52",
+      "label": "G52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H52",
+      "label": "H52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I52",
+      "label": "I52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J52",
+      "label": "J52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F53",
+      "label": "F53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G53",
+      "label": "G53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H53",
+      "label": "H53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I53",
+      "label": "I53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J53",
+      "label": "J53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F54",
+      "label": "F54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G54",
+      "label": "G54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H54",
+      "label": "H54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I54",
+      "label": "I54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J54",
+      "label": "J54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F55",
+      "label": "F55",
+      "name": "breadboard socket",
+      "x": 414.11749267578125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G55",
+      "label": "G55",
+      "name": "breadboard socket",
+      "x": 414.11749267578125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H55",
+      "label": "H55",
+      "name": "breadboard socket",
+      "x": 414.11749267578125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I55",
+      "label": "I55",
+      "name": "breadboard socket",
+      "x": 414.11749267578125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J55",
+      "label": "J55",
+      "name": "breadboard socket",
+      "x": 414.11749267578125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F56",
+      "label": "F56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G56",
+      "label": "G56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H56",
+      "label": "H56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I56",
+      "label": "I56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J56",
+      "label": "J56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F57",
+      "label": "F57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G57",
+      "label": "G57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H57",
+      "label": "H57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I57",
+      "label": "I57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J57",
+      "label": "J57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F58",
+      "label": "F58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G58",
+      "label": "G58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H58",
+      "label": "H58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I58",
+      "label": "I58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J58",
+      "label": "J58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F59",
+      "label": "F59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G59",
+      "label": "G59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H59",
+      "label": "H59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I59",
+      "label": "I59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J59",
+      "label": "J59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F60",
+      "label": "F60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G60",
+      "label": "G60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H60",
+      "label": "H60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I60",
+      "label": "I60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J60",
+      "label": "J60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F61",
+      "label": "F61",
+      "name": "breadboard socket",
+      "x": 457.3175048828125,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G61",
+      "label": "G61",
+      "name": "breadboard socket",
+      "x": 457.3175048828125,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H61",
+      "label": "H61",
+      "name": "breadboard socket",
+      "x": 457.3175048828125,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I61",
+      "label": "I61",
+      "name": "breadboard socket",
+      "x": 457.3175048828125,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J61",
+      "label": "J61",
+      "name": "breadboard socket",
+      "x": 457.3175048828125,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "F62",
+      "label": "F62",
+      "name": "breadboard socket",
+      "x": 464.5174865722656,
+      "y": 86.39999389648438,
+      "kind": "hole"
+    },
+    {
+      "id": "G62",
+      "label": "G62",
+      "name": "breadboard socket",
+      "x": 464.5174865722656,
+      "y": 93.59950256347656,
+      "kind": "hole"
+    },
+    {
+      "id": "H62",
+      "label": "H62",
+      "name": "breadboard socket",
+      "x": 464.5174865722656,
+      "y": 100.80000305175781,
+      "kind": "hole"
+    },
+    {
+      "id": "I62",
+      "label": "I62",
+      "name": "breadboard socket",
+      "x": 464.5174865722656,
+      "y": 107.9990005493164,
+      "kind": "hole"
+    },
+    {
+      "id": "J62",
+      "label": "J62",
+      "name": "breadboard socket",
+      "x": 464.5174865722656,
+      "y": 115.19999694824219,
+      "kind": "hole"
+    },
+    {
+      "id": "W1",
+      "label": "W1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W2",
+      "label": "W2",
+      "name": "breadboard socket",
+      "x": 32.52000045776367,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W3",
+      "label": "W3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W4",
+      "label": "W4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W5",
+      "label": "W5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W7",
+      "label": "W7",
+      "name": "breadboard socket",
+      "x": 68.52000427246094,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W8",
+      "label": "W8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W9",
+      "label": "W9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W10",
+      "label": "W10",
+      "name": "breadboard socket",
+      "x": 90.1199951171875,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W11",
+      "label": "W11",
+      "name": "breadboard socket",
+      "x": 97.31999969482422,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W13",
+      "label": "W13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 7.203498840332031,
+      "kind": "hole"
+    },
+    {
+      "id": "W14",
+      "label": "W14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 7.203498840332031,
+      "kind": "hole"
+    },
+    {
+      "id": "W15",
+      "label": "W15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 7.203499794006348,
+      "kind": "hole"
+    },
+    {
+      "id": "W16",
+      "label": "W16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 7.203499794006348,
+      "kind": "hole"
+    },
+    {
+      "id": "W17",
+      "label": "W17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 7.203498840332031,
+      "kind": "hole"
+    },
+    {
+      "id": "W19",
+      "label": "W19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 7.203499794006348,
+      "kind": "hole"
+    },
+    {
+      "id": "W20",
+      "label": "W20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 7.203499794006348,
+      "kind": "hole"
+    },
+    {
+      "id": "W21",
+      "label": "W21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 7.203499794006348,
+      "kind": "hole"
+    },
+    {
+      "id": "W22",
+      "label": "W22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 7.203498840332031,
+      "kind": "hole"
+    },
+    {
+      "id": "W23",
+      "label": "W23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 7.203499794006348,
+      "kind": "hole"
+    },
+    {
+      "id": "W25",
+      "label": "W25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 7.203499794006348,
+      "kind": "hole"
+    },
+    {
+      "id": "W26",
+      "label": "W26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 7.203498840332031,
+      "kind": "hole"
+    },
+    {
+      "id": "W27",
+      "label": "W27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W28",
+      "label": "W28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W29",
+      "label": "W29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W32",
+      "label": "W32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W33",
+      "label": "W33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W34",
+      "label": "W34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W35",
+      "label": "W35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W36",
+      "label": "W36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W38",
+      "label": "W38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W39",
+      "label": "W39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W40",
+      "label": "W40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W41",
+      "label": "W41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W42",
+      "label": "W42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W44",
+      "label": "W44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W45",
+      "label": "W45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W46",
+      "label": "W46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W47",
+      "label": "W47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W48",
+      "label": "W48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W50",
+      "label": "W50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W51",
+      "label": "W51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W52",
+      "label": "W52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W53",
+      "label": "W53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W54",
+      "label": "W54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W56",
+      "label": "W56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W57",
+      "label": "W57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W58",
+      "label": "W58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W59",
+      "label": "W59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "W60",
+      "label": "W60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 7.199999809265137,
+      "kind": "hole"
+    },
+    {
+      "id": "X1",
+      "label": "X1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X2",
+      "label": "X2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X3",
+      "label": "X3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X4",
+      "label": "X4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X5",
+      "label": "X5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X7",
+      "label": "X7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X8",
+      "label": "X8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X9",
+      "label": "X9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X10",
+      "label": "X10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X11",
+      "label": "X11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X13",
+      "label": "X13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X14",
+      "label": "X14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X15",
+      "label": "X15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X16",
+      "label": "X16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X17",
+      "label": "X17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X19",
+      "label": "X19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X20",
+      "label": "X20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X21",
+      "label": "X21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X22",
+      "label": "X22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X23",
+      "label": "X23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X25",
+      "label": "X25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X26",
+      "label": "X26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 14.403499603271484,
+      "kind": "hole"
+    },
+    {
+      "id": "X27",
+      "label": "X27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X28",
+      "label": "X28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X29",
+      "label": "X29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X32",
+      "label": "X32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X33",
+      "label": "X33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X34",
+      "label": "X34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X35",
+      "label": "X35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X36",
+      "label": "X36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X38",
+      "label": "X38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X39",
+      "label": "X39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X40",
+      "label": "X40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X41",
+      "label": "X41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X42",
+      "label": "X42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X44",
+      "label": "X44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X45",
+      "label": "X45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X46",
+      "label": "X46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X47",
+      "label": "X47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X48",
+      "label": "X48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X50",
+      "label": "X50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X51",
+      "label": "X51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X52",
+      "label": "X52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X53",
+      "label": "X53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X54",
+      "label": "X54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X56",
+      "label": "X56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X57",
+      "label": "X57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X58",
+      "label": "X58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X59",
+      "label": "X59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "X60",
+      "label": "X60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 14.399999618530273,
+      "kind": "hole"
+    },
+    {
+      "id": "Y1",
+      "label": "Y1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y2",
+      "label": "Y2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y3",
+      "label": "Y3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y4",
+      "label": "Y4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y5",
+      "label": "Y5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y7",
+      "label": "Y7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y8",
+      "label": "Y8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y9",
+      "label": "Y9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y10",
+      "label": "Y10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y11",
+      "label": "Y11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y13",
+      "label": "Y13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y14",
+      "label": "Y14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y15",
+      "label": "Y15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y16",
+      "label": "Y16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y17",
+      "label": "Y17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y19",
+      "label": "Y19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y20",
+      "label": "Y20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y21",
+      "label": "Y21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y22",
+      "label": "Y22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y23",
+      "label": "Y23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y25",
+      "label": "Y25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y26",
+      "label": "Y26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 136.802490234375,
+      "kind": "hole"
+    },
+    {
+      "id": "Y27",
+      "label": "Y27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y28",
+      "label": "Y28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y29",
+      "label": "Y29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y32",
+      "label": "Y32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y33",
+      "label": "Y33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y34",
+      "label": "Y34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y35",
+      "label": "Y35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y36",
+      "label": "Y36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y38",
+      "label": "Y38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y39",
+      "label": "Y39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y40",
+      "label": "Y40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y41",
+      "label": "Y41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y42",
+      "label": "Y42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y44",
+      "label": "Y44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y45",
+      "label": "Y45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y46",
+      "label": "Y46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y47",
+      "label": "Y47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y48",
+      "label": "Y48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y50",
+      "label": "Y50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y51",
+      "label": "Y51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y52",
+      "label": "Y52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y53",
+      "label": "Y53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y54",
+      "label": "Y54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y56",
+      "label": "Y56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y57",
+      "label": "Y57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y58",
+      "label": "Y58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y59",
+      "label": "Y59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Y60",
+      "label": "Y60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 136.8000030517578,
+      "kind": "hole"
+    },
+    {
+      "id": "Z1",
+      "label": "Z1",
+      "name": "breadboard socket",
+      "x": 25.319499969482422,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z2",
+      "label": "Z2",
+      "name": "breadboard socket",
+      "x": 32.519500732421875,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z3",
+      "label": "Z3",
+      "name": "breadboard socket",
+      "x": 39.720001220703125,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z4",
+      "label": "Z4",
+      "name": "breadboard socket",
+      "x": 46.920501708984375,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z5",
+      "label": "Z5",
+      "name": "breadboard socket",
+      "x": 54.11949920654297,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z7",
+      "label": "Z7",
+      "name": "breadboard socket",
+      "x": 68.51950073242188,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z8",
+      "label": "Z8",
+      "name": "breadboard socket",
+      "x": 75.72000122070312,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z9",
+      "label": "Z9",
+      "name": "breadboard socket",
+      "x": 82.91950225830078,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z10",
+      "label": "Z10",
+      "name": "breadboard socket",
+      "x": 90.11949920654297,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z11",
+      "label": "Z11",
+      "name": "breadboard socket",
+      "x": 97.31950378417969,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z13",
+      "label": "Z13",
+      "name": "breadboard socket",
+      "x": 111.71900177001953,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z14",
+      "label": "Z14",
+      "name": "breadboard socket",
+      "x": 118.91950225830078,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z15",
+      "label": "Z15",
+      "name": "breadboard socket",
+      "x": 126.11949920654297,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z16",
+      "label": "Z16",
+      "name": "breadboard socket",
+      "x": 133.31948852539062,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z17",
+      "label": "Z17",
+      "name": "breadboard socket",
+      "x": 140.5189971923828,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z19",
+      "label": "Z19",
+      "name": "breadboard socket",
+      "x": 154.91949462890625,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z20",
+      "label": "Z20",
+      "name": "breadboard socket",
+      "x": 162.1195068359375,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z21",
+      "label": "Z21",
+      "name": "breadboard socket",
+      "x": 169.31948852539062,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z22",
+      "label": "Z22",
+      "name": "breadboard socket",
+      "x": 176.51849365234375,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z23",
+      "label": "Z23",
+      "name": "breadboard socket",
+      "x": 183.718994140625,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z25",
+      "label": "Z25",
+      "name": "breadboard socket",
+      "x": 198.1195068359375,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z26",
+      "label": "Z26",
+      "name": "breadboard socket",
+      "x": 205.31851196289062,
+      "y": 144.00350952148438,
+      "kind": "hole"
+    },
+    {
+      "id": "Z27",
+      "label": "Z27",
+      "name": "breadboard socket",
+      "x": 212.51849365234375,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z28",
+      "label": "Z28",
+      "name": "breadboard socket",
+      "x": 219.718994140625,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z29",
+      "label": "Z29",
+      "name": "breadboard socket",
+      "x": 226.91949462890625,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z32",
+      "label": "Z32",
+      "name": "breadboard socket",
+      "x": 248.51849365234375,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z33",
+      "label": "Z33",
+      "name": "breadboard socket",
+      "x": 255.718994140625,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z34",
+      "label": "Z34",
+      "name": "breadboard socket",
+      "x": 262.91900634765625,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z35",
+      "label": "Z35",
+      "name": "breadboard socket",
+      "x": 270.1184997558594,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z36",
+      "label": "Z36",
+      "name": "breadboard socket",
+      "x": 277.3185119628906,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z38",
+      "label": "Z38",
+      "name": "breadboard socket",
+      "x": 291.718505859375,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z39",
+      "label": "Z39",
+      "name": "breadboard socket",
+      "x": 298.9184875488281,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z40",
+      "label": "Z40",
+      "name": "breadboard socket",
+      "x": 306.1184997558594,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z41",
+      "label": "Z41",
+      "name": "breadboard socket",
+      "x": 313.3185119628906,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z42",
+      "label": "Z42",
+      "name": "breadboard socket",
+      "x": 320.5174865722656,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z44",
+      "label": "Z44",
+      "name": "breadboard socket",
+      "x": 334.9184875488281,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z45",
+      "label": "Z45",
+      "name": "breadboard socket",
+      "x": 342.1184997558594,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z46",
+      "label": "Z46",
+      "name": "breadboard socket",
+      "x": 349.3175048828125,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z47",
+      "label": "Z47",
+      "name": "breadboard socket",
+      "x": 356.5174865722656,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z48",
+      "label": "Z48",
+      "name": "breadboard socket",
+      "x": 363.718017578125,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z50",
+      "label": "Z50",
+      "name": "breadboard socket",
+      "x": 378.11798095703125,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z51",
+      "label": "Z51",
+      "name": "breadboard socket",
+      "x": 385.3175048828125,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z52",
+      "label": "Z52",
+      "name": "breadboard socket",
+      "x": 392.5174865722656,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z53",
+      "label": "Z53",
+      "name": "breadboard socket",
+      "x": 399.718017578125,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z54",
+      "label": "Z54",
+      "name": "breadboard socket",
+      "x": 406.9179992675781,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z56",
+      "label": "Z56",
+      "name": "breadboard socket",
+      "x": 421.3175048828125,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z57",
+      "label": "Z57",
+      "name": "breadboard socket",
+      "x": 428.5174865722656,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z58",
+      "label": "Z58",
+      "name": "breadboard socket",
+      "x": 435.718017578125,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z59",
+      "label": "Z59",
+      "name": "breadboard socket",
+      "x": 442.9175109863281,
+      "y": 144.0,
+      "kind": "hole"
+    },
+    {
+      "id": "Z60",
+      "label": "Z60",
+      "name": "breadboard socket",
+      "x": 450.11749267578125,
+      "y": 144.0,
+      "kind": "hole"
+    }
+  ],
+  "buses": [
+    [
+      "A98",
+      "B98",
+      "C98",
+      "D98",
+      "E98"
+    ],
+    [
+      "A99",
+      "B99",
+      "C99",
+      "D99",
+      "E99"
+    ],
+    [
+      "A1",
+      "B1",
+      "C1",
+      "D1",
+      "E1"
+    ],
+    [
+      "A2",
+      "B2",
+      "C2",
+      "D2",
+      "E2"
+    ],
+    [
+      "A3",
+      "B3",
+      "C3",
+      "D3",
+      "E3"
+    ],
+    [
+      "A4",
+      "B4",
+      "C4",
+      "D4",
+      "E4"
+    ],
+    [
+      "A5",
+      "B5",
+      "C5",
+      "D5",
+      "E5"
+    ],
+    [
+      "A6",
+      "B6",
+      "C6",
+      "D6",
+      "E6"
+    ],
+    [
+      "A7",
+      "B7",
+      "C7",
+      "D7",
+      "E7"
+    ],
+    [
+      "A8",
+      "B8",
+      "C8",
+      "D8",
+      "E8"
+    ],
+    [
+      "A9",
+      "B9",
+      "C9",
+      "D9",
+      "E9"
+    ],
+    [
+      "A10",
+      "B10",
+      "C10",
+      "D10",
+      "E10"
+    ],
+    [
+      "A11",
+      "B11",
+      "C11",
+      "D11",
+      "E11"
+    ],
+    [
+      "A12",
+      "B12",
+      "C12",
+      "D12",
+      "E12"
+    ],
+    [
+      "A13",
+      "B13",
+      "C13",
+      "D13",
+      "E13"
+    ],
+    [
+      "A14",
+      "B14",
+      "C14",
+      "D14",
+      "E14"
+    ],
+    [
+      "A15",
+      "B15",
+      "C15",
+      "D15",
+      "E15"
+    ],
+    [
+      "A16",
+      "B16",
+      "C16",
+      "D16",
+      "E16"
+    ],
+    [
+      "A17",
+      "B17",
+      "C17",
+      "D17",
+      "E17"
+    ],
+    [
+      "A18",
+      "B18",
+      "C18",
+      "D18",
+      "E18"
+    ],
+    [
+      "A19",
+      "B19",
+      "C19",
+      "D19",
+      "E19"
+    ],
+    [
+      "A20",
+      "B20",
+      "C20",
+      "D20",
+      "E20"
+    ],
+    [
+      "A21",
+      "B21",
+      "C21",
+      "D21",
+      "E21"
+    ],
+    [
+      "A22",
+      "B22",
+      "C22",
+      "D22",
+      "E22"
+    ],
+    [
+      "A23",
+      "B23",
+      "C23",
+      "D23",
+      "E23"
+    ],
+    [
+      "A24",
+      "B24",
+      "C24",
+      "D24",
+      "E24"
+    ],
+    [
+      "A25",
+      "B25",
+      "C25",
+      "D25",
+      "E25"
+    ],
+    [
+      "A26",
+      "B26",
+      "C26",
+      "D26",
+      "E26"
+    ],
+    [
+      "A27",
+      "B27",
+      "C27",
+      "D27",
+      "E27"
+    ],
+    [
+      "A28",
+      "B28",
+      "C28",
+      "D28",
+      "E28"
+    ],
+    [
+      "A29",
+      "B29",
+      "C29",
+      "D29",
+      "E29"
+    ],
+    [
+      "A30",
+      "B30",
+      "C30",
+      "D30",
+      "E30"
+    ],
+    [
+      "A31",
+      "B31",
+      "C31",
+      "D31",
+      "E31"
+    ],
+    [
+      "A32",
+      "B32",
+      "C32",
+      "D32",
+      "E32"
+    ],
+    [
+      "A33",
+      "B33",
+      "C33",
+      "D33",
+      "E33"
+    ],
+    [
+      "A34",
+      "B34",
+      "C34",
+      "D34",
+      "E34"
+    ],
+    [
+      "A35",
+      "B35",
+      "C35",
+      "D35",
+      "E35"
+    ],
+    [
+      "A36",
+      "B36",
+      "C36",
+      "D36",
+      "E36"
+    ],
+    [
+      "A37",
+      "B37",
+      "C37",
+      "D37",
+      "E37"
+    ],
+    [
+      "A38",
+      "B38",
+      "C38",
+      "D38",
+      "E38"
+    ],
+    [
+      "A39",
+      "B39",
+      "C39",
+      "D39",
+      "E39"
+    ],
+    [
+      "A40",
+      "B40",
+      "C40",
+      "D40",
+      "E40"
+    ],
+    [
+      "A41",
+      "B41",
+      "C41",
+      "D41",
+      "E41"
+    ],
+    [
+      "A42",
+      "B42",
+      "C42",
+      "D42",
+      "E42"
+    ],
+    [
+      "A43",
+      "B43",
+      "C43",
+      "D43",
+      "E43"
+    ],
+    [
+      "A44",
+      "B44",
+      "C44",
+      "D44",
+      "E44"
+    ],
+    [
+      "A45",
+      "B45",
+      "C45",
+      "D45",
+      "E45"
+    ],
+    [
+      "A46",
+      "B46",
+      "C46",
+      "D46",
+      "E46"
+    ],
+    [
+      "A47",
+      "B47",
+      "C47",
+      "D47",
+      "E47"
+    ],
+    [
+      "A48",
+      "B48",
+      "C48",
+      "D48",
+      "E48"
+    ],
+    [
+      "A49",
+      "B49",
+      "C49",
+      "D49",
+      "E49"
+    ],
+    [
+      "A50",
+      "B50",
+      "C50",
+      "D50",
+      "E50"
+    ],
+    [
+      "A51",
+      "B51",
+      "C51",
+      "D51",
+      "E51"
+    ],
+    [
+      "A52",
+      "B52",
+      "C52",
+      "D52",
+      "E52"
+    ],
+    [
+      "A53",
+      "B53",
+      "C53",
+      "D53",
+      "E53"
+    ],
+    [
+      "A54",
+      "B54",
+      "C54",
+      "D54",
+      "E54"
+    ],
+    [
+      "A55",
+      "B55",
+      "C55",
+      "D55",
+      "E55"
+    ],
+    [
+      "A56",
+      "B56",
+      "C56",
+      "D56",
+      "E56"
+    ],
+    [
+      "A57",
+      "B57",
+      "C57",
+      "D57",
+      "E57"
+    ],
+    [
+      "A58",
+      "B58",
+      "C58",
+      "D58",
+      "E58"
+    ],
+    [
+      "A59",
+      "B59",
+      "C59",
+      "D59",
+      "E59"
+    ],
+    [
+      "A60",
+      "B60",
+      "C60",
+      "D60",
+      "E60"
+    ],
+    [
+      "A61",
+      "B61",
+      "C61",
+      "D61",
+      "E61"
+    ],
+    [
+      "A62",
+      "B62",
+      "C62",
+      "D62",
+      "E62"
+    ],
+    [
+      "F98",
+      "G98",
+      "H98",
+      "I98",
+      "J98"
+    ],
+    [
+      "F99",
+      "G99",
+      "H99",
+      "I99",
+      "J99"
+    ],
+    [
+      "F1",
+      "G1",
+      "H1",
+      "I1",
+      "J1"
+    ],
+    [
+      "F2",
+      "G2",
+      "H2",
+      "I2",
+      "J2"
+    ],
+    [
+      "F3",
+      "G3",
+      "H3",
+      "I3",
+      "J3"
+    ],
+    [
+      "F4",
+      "G4",
+      "H4",
+      "I4",
+      "J4"
+    ],
+    [
+      "F5",
+      "G5",
+      "H5",
+      "I5",
+      "J5"
+    ],
+    [
+      "F6",
+      "G6",
+      "H6",
+      "I6",
+      "J6"
+    ],
+    [
+      "F7",
+      "G7",
+      "H7",
+      "I7",
+      "J7"
+    ],
+    [
+      "F8",
+      "G8",
+      "H8",
+      "I8",
+      "J8"
+    ],
+    [
+      "F9",
+      "G9",
+      "H9",
+      "I9",
+      "J9"
+    ],
+    [
+      "F10",
+      "G10",
+      "H10",
+      "I10",
+      "J10"
+    ],
+    [
+      "F11",
+      "G11",
+      "H11",
+      "I11",
+      "J11"
+    ],
+    [
+      "F12",
+      "G12",
+      "H12",
+      "I12",
+      "J12"
+    ],
+    [
+      "F13",
+      "G13",
+      "H13",
+      "I13",
+      "J13"
+    ],
+    [
+      "F14",
+      "G14",
+      "H14",
+      "I14",
+      "J14"
+    ],
+    [
+      "F15",
+      "G15",
+      "H15",
+      "I15",
+      "J15"
+    ],
+    [
+      "F16",
+      "G16",
+      "H16",
+      "I16",
+      "J16"
+    ],
+    [
+      "F17",
+      "G17",
+      "H17",
+      "I17",
+      "J17"
+    ],
+    [
+      "F18",
+      "G18",
+      "H18",
+      "I18",
+      "J18"
+    ],
+    [
+      "F19",
+      "G19",
+      "H19",
+      "I19",
+      "J19"
+    ],
+    [
+      "F20",
+      "G20",
+      "H20",
+      "I20",
+      "J20"
+    ],
+    [
+      "F21",
+      "G21",
+      "H21",
+      "I21",
+      "J21"
+    ],
+    [
+      "F22",
+      "G22",
+      "H22",
+      "I22",
+      "J22"
+    ],
+    [
+      "F23",
+      "G23",
+      "H23",
+      "I23",
+      "J23"
+    ],
+    [
+      "F24",
+      "G24",
+      "H24",
+      "I24",
+      "J24"
+    ],
+    [
+      "F25",
+      "G25",
+      "H25",
+      "I25",
+      "J25"
+    ],
+    [
+      "F26",
+      "G26",
+      "H26",
+      "I26",
+      "J26"
+    ],
+    [
+      "F27",
+      "G27",
+      "H27",
+      "I27",
+      "J27"
+    ],
+    [
+      "F28",
+      "G28",
+      "H28",
+      "I28",
+      "J28"
+    ],
+    [
+      "F29",
+      "G29",
+      "H29",
+      "I29",
+      "J29"
+    ],
+    [
+      "F30",
+      "G30",
+      "H30",
+      "I30",
+      "J30"
+    ],
+    [
+      "F31",
+      "G31",
+      "H31",
+      "I31",
+      "J31"
+    ],
+    [
+      "F32",
+      "G32",
+      "H32",
+      "I32",
+      "J32"
+    ],
+    [
+      "F33",
+      "G33",
+      "H33",
+      "I33",
+      "J33"
+    ],
+    [
+      "F34",
+      "G34",
+      "H34",
+      "I34",
+      "J34"
+    ],
+    [
+      "F35",
+      "G35",
+      "H35",
+      "I35",
+      "J35"
+    ],
+    [
+      "F36",
+      "G36",
+      "H36",
+      "I36",
+      "J36"
+    ],
+    [
+      "F37",
+      "G37",
+      "H37",
+      "I37",
+      "J37"
+    ],
+    [
+      "F38",
+      "G38",
+      "H38",
+      "I38",
+      "J38"
+    ],
+    [
+      "F39",
+      "G39",
+      "H39",
+      "I39",
+      "J39"
+    ],
+    [
+      "F40",
+      "G40",
+      "H40",
+      "I40",
+      "J40"
+    ],
+    [
+      "F41",
+      "G41",
+      "H41",
+      "I41",
+      "J41"
+    ],
+    [
+      "F42",
+      "G42",
+      "H42",
+      "I42",
+      "J42"
+    ],
+    [
+      "F43",
+      "G43",
+      "H43",
+      "I43",
+      "J43"
+    ],
+    [
+      "F44",
+      "G44",
+      "H44",
+      "I44",
+      "J44"
+    ],
+    [
+      "F45",
+      "G45",
+      "H45",
+      "I45",
+      "J45"
+    ],
+    [
+      "F46",
+      "G46",
+      "H46",
+      "I46",
+      "J46"
+    ],
+    [
+      "F47",
+      "G47",
+      "H47",
+      "I47",
+      "J47"
+    ],
+    [
+      "F48",
+      "G48",
+      "H48",
+      "I48",
+      "J48"
+    ],
+    [
+      "F49",
+      "G49",
+      "H49",
+      "I49",
+      "J49"
+    ],
+    [
+      "F50",
+      "G50",
+      "H50",
+      "I50",
+      "J50"
+    ],
+    [
+      "F51",
+      "G51",
+      "H51",
+      "I51",
+      "J51"
+    ],
+    [
+      "F52",
+      "G52",
+      "H52",
+      "I52",
+      "J52"
+    ],
+    [
+      "F53",
+      "G53",
+      "H53",
+      "I53",
+      "J53"
+    ],
+    [
+      "F54",
+      "G54",
+      "H54",
+      "I54",
+      "J54"
+    ],
+    [
+      "F55",
+      "G55",
+      "H55",
+      "I55",
+      "J55"
+    ],
+    [
+      "F56",
+      "G56",
+      "H56",
+      "I56",
+      "J56"
+    ],
+    [
+      "F57",
+      "G57",
+      "H57",
+      "I57",
+      "J57"
+    ],
+    [
+      "F58",
+      "G58",
+      "H58",
+      "I58",
+      "J58"
+    ],
+    [
+      "F59",
+      "G59",
+      "H59",
+      "I59",
+      "J59"
+    ],
+    [
+      "F60",
+      "G60",
+      "H60",
+      "I60",
+      "J60"
+    ],
+    [
+      "F61",
+      "G61",
+      "H61",
+      "I61",
+      "J61"
+    ],
+    [
+      "F62",
+      "G62",
+      "H62",
+      "I62",
+      "J62"
+    ],
+    [
+      "W1",
+      "W2",
+      "W3",
+      "W4",
+      "W5",
+      "W7",
+      "W8",
+      "W9",
+      "W10",
+      "W11",
+      "W13",
+      "W14",
+      "W15",
+      "W16",
+      "W17",
+      "W19",
+      "W20",
+      "W21",
+      "W22",
+      "W23",
+      "W25",
+      "W26",
+      "W27",
+      "W28",
+      "W29"
+    ],
+    [
+      "W32",
+      "W33",
+      "W34",
+      "W35",
+      "W36",
+      "W38",
+      "W39",
+      "W40",
+      "W41",
+      "W42",
+      "W44",
+      "W45",
+      "W46",
+      "W47",
+      "W48",
+      "W50",
+      "W51",
+      "W52",
+      "W53",
+      "W54",
+      "W56",
+      "W57",
+      "W58",
+      "W59",
+      "W60"
+    ],
+    [
+      "X1",
+      "X2",
+      "X3",
+      "X4",
+      "X5",
+      "X7",
+      "X8",
+      "X9",
+      "X10",
+      "X11",
+      "X13",
+      "X14",
+      "X15",
+      "X16",
+      "X17",
+      "X19",
+      "X20",
+      "X21",
+      "X22",
+      "X23",
+      "X25",
+      "X26",
+      "X27",
+      "X28",
+      "X29"
+    ],
+    [
+      "X32",
+      "X33",
+      "X34",
+      "X35",
+      "X36",
+      "X38",
+      "X39",
+      "X40",
+      "X41",
+      "X42",
+      "X44",
+      "X45",
+      "X46",
+      "X47",
+      "X48",
+      "X50",
+      "X51",
+      "X52",
+      "X53",
+      "X54",
+      "X56",
+      "X57",
+      "X58",
+      "X59",
+      "X60"
+    ],
+    [
+      "Y1",
+      "Y2",
+      "Y3",
+      "Y4",
+      "Y5",
+      "Y7",
+      "Y8",
+      "Y9",
+      "Y10",
+      "Y11",
+      "Y13",
+      "Y14",
+      "Y15",
+      "Y16",
+      "Y17",
+      "Y19",
+      "Y20",
+      "Y21",
+      "Y22",
+      "Y23",
+      "Y25",
+      "Y26",
+      "Y27",
+      "Y28",
+      "Y29"
+    ],
+    [
+      "Y32",
+      "Y33",
+      "Y34",
+      "Y35",
+      "Y36",
+      "Y38",
+      "Y39",
+      "Y40",
+      "Y41",
+      "Y42",
+      "Y44",
+      "Y45",
+      "Y46",
+      "Y47",
+      "Y48",
+      "Y50",
+      "Y51",
+      "Y52",
+      "Y53",
+      "Y54",
+      "Y56",
+      "Y57",
+      "Y58",
+      "Y59",
+      "Y60"
+    ],
+    [
+      "Z1",
+      "Z2",
+      "Z3",
+      "Z4",
+      "Z5",
+      "Z7",
+      "Z8",
+      "Z9",
+      "Z10",
+      "Z11",
+      "Z13",
+      "Z14",
+      "Z15",
+      "Z16",
+      "Z17",
+      "Z19",
+      "Z20",
+      "Z21",
+      "Z22",
+      "Z23",
+      "Z25",
+      "Z26",
+      "Z27",
+      "Z28",
+      "Z29"
+    ],
+    [
+      "Z32",
+      "Z33",
+      "Z34",
+      "Z35",
+      "Z36",
+      "Z38",
+      "Z39",
+      "Z40",
+      "Z41",
+      "Z42",
+      "Z44",
+      "Z45",
+      "Z46",
+      "Z47",
+      "Z48",
+      "Z50",
+      "Z51",
+      "Z52",
+      "Z53",
+      "Z54",
+      "Z56",
+      "Z57",
+      "Z58",
+      "Z59",
+      "Z60"
+    ]
+  ],
+  "sim": {
+    "model": "breadboard",
+    "params": {}
+  },
+  "properties": {
+    "family": "Breadboard",
+    "size": "full"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "breadboard.fzp",
+    "author": "Dirk van Oosterbosch",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

@@ -1,0 +1,24 @@
+[package]
+name = "emurb-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Emurb circuit model, netlist solver, virtual GPIO engine and runtime"
+
+[dependencies]
+emurb-proto = { path = "../emurb-proto" }
+emurb-import = { path = "../emurb-import" }
+serde.workspace = true
+serde_json.workspace = true
+crossbeam-channel.workspace = true
+parking_lot.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+rustc-hash.workspace = true
+arc-swap.workspace = true
+libc = "0.2"
+zip.workspace = true
+tokio = { version = "1", features = ["sync"] }
+
+[dev-dependencies]
+tempfile = "3"

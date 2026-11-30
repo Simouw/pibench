@@ -1,0 +1,263 @@
+{
+  "format": "emurb-project",
+  "version": 1,
+  "meta": {
+    "name": "Dual motor control (L293D)",
+    "description": "Two DC motors behind an L293D: direction reversal on both channels and PWM speed control on motor 2.",
+    "created": "2026-11-30T00:00:00Z",
+    "modified": "2026-11-30T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 20,
+      "y": 20,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "U1",
+      "part": "l293d",
+      "x": 390,
+      "y": 40,
+      "rotation": 0,
+      "label": "U1",
+      "props": {}
+    },
+    {
+      "id": "M1",
+      "part": "dc-motor",
+      "x": 500,
+      "y": 26,
+      "rotation": 0,
+      "label": "M1",
+      "props": {}
+    },
+    {
+      "id": "M2",
+      "part": "dc-motor",
+      "x": 500,
+      "y": 120,
+      "rotation": 0,
+      "label": "M2",
+      "props": {}
+    },
+    {
+      "id": "BT1",
+      "part": "battery-4xaaa",
+      "x": 380,
+      "y": 230,
+      "rotation": 0,
+      "label": "BT1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys2"
+      },
+      "b": {
+        "component": "U1",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "b": {
+        "component": "U1",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "BT1",
+        "terminal": "pos"
+      },
+      "b": {
+        "component": "U1",
+        "terminal": "vm"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "BT1",
+        "terminal": "neg"
+      },
+      "b": {
+        "component": "U1",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "U1",
+        "terminal": "en1"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys4"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w6",
+      "a": {
+        "component": "U1",
+        "terminal": "in1"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w7",
+      "a": {
+        "component": "U1",
+        "terminal": "in2"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w8",
+      "a": {
+        "component": "U1",
+        "terminal": "out1"
+      },
+      "b": {
+        "component": "M1",
+        "terminal": "pos"
+      },
+      "color": "#f2b544",
+      "points": []
+    },
+    {
+      "id": "w9",
+      "a": {
+        "component": "U1",
+        "terminal": "out2"
+      },
+      "b": {
+        "component": "M1",
+        "terminal": "neg"
+      },
+      "color": "#f2b544",
+      "points": []
+    },
+    {
+      "id": "w10",
+      "a": {
+        "component": "U1",
+        "terminal": "en2"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys15"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w11",
+      "a": {
+        "component": "U1",
+        "terminal": "in3"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys16"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w12",
+      "a": {
+        "component": "U1",
+        "terminal": "in4"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys18"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w13",
+      "a": {
+        "component": "U1",
+        "terminal": "out3"
+      },
+      "b": {
+        "component": "M2",
+        "terminal": "pos"
+      },
+      "color": "#b79cff",
+      "points": []
+    },
+    {
+      "id": "w14",
+      "a": {
+        "component": "U1",
+        "terminal": "out4"
+      },
+      "b": {
+        "component": "M2",
+        "terminal": "neg"
+      },
+      "color": "#b79cff",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "/*\n * Example 4 - Two DC motors with an L293D dual H-bridge\n *\n * Wiring (see the project file):\n *   Pi 5V   -> L293D VCC (pin 16)      Pi GND -> L293D GND (pin 4/5/12/13)\n *   Battery + -> L293D VM (pin 8)      Battery - -> L293D GND\n *   EN1 (pin 1)  tied to 5V\n *   IN1 (pin 2)  -> GPIO 17   IN2 (pin 7)  -> GPIO 27\n *   OUT1/OUT2 -> motor 1\n *   EN2 (pin 9)  -> GPIO 22 (software PWM)\n *   IN3 (pin 10) -> GPIO 23   IN4 (pin 15) -> GPIO 24\n *   OUT3/OUT4 -> motor 2\n *\n * On a physical Raspberry Pi:\n *   gcc -O2 -Wall -o motors main.c -lwiringPi -lpthread\n *   ./motors\n */\n#include <wiringPi.h>\n#include <softPwm.h>\n#include <stdio.h>\n\n#define IN1 0 /* BCM 17 */\n#define IN2 2 /* BCM 27 */\n#define EN2 3 /* BCM 22 */\n#define IN3 4 /* BCM 23 */\n#define IN4 5 /* BCM 24 */\n\nstatic void both(int dir) {\n  digitalWrite(IN1, dir > 0 ? HIGH : LOW);\n  digitalWrite(IN2, dir > 0 ? LOW : HIGH);\n  digitalWrite(IN3, dir > 0 ? HIGH : LOW);\n  digitalWrite(IN4, dir > 0 ? LOW : HIGH);\n}\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n\n  pinMode(IN1, OUTPUT);\n  pinMode(IN2, OUTPUT);\n  pinMode(IN3, OUTPUT);\n  pinMode(IN4, OUTPUT);\n  if (softPwmCreate(EN2, 0, 100) != 0) {\n    fprintf(stderr, \"softPwmCreate failed\\n\");\n    return 2;\n  }\n\n  for (int cycle = 0; cycle < 3; cycle++) {\n    printf(\"-- forward, motor 2 ramps 0..100%% --\\n\");\n    fflush(stdout);\n    both(+1);\n    for (int d = 0; d <= 100; d += 10) {\n      softPwmWrite(EN2, d);\n      printf(\"motor 2 duty %d%%\\n\", d);\n      fflush(stdout);\n      delay(120);\n    }\n    delay(600);\n\n    printf(\"-- reverse, motor 2 ramps 100..0%% --\\n\");\n    fflush(stdout);\n    both(-1);\n    for (int d = 100; d >= 0; d -= 10) {\n      softPwmWrite(EN2, d);\n      printf(\"motor 2 duty %d%%\\n\", d);\n      fflush(stdout);\n      delay(120);\n    }\n    delay(600);\n\n    printf(\"-- stop (brake) --\\n\");\n    fflush(stdout);\n    digitalWrite(IN1, LOW);\n    digitalWrite(IN2, LOW);\n    digitalWrite(IN3, LOW);\n    digitalWrite(IN4, LOW);\n    delay(800);\n  }\n\n  softPwmWrite(EN2, 0);\n  softPwmStop(EN2);\n  return 0;\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.12,
+    "pan": [
+      20,
+      12
+    ],
+    "sidebar_collapsed": false
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "toggle-switch",
+  "name": "Toggle switch (SPDT)",
+  "category": "Input",
+  "keywords": [
+    "switch",
+    "toggle",
+    "spdt",
+    "input"
+  ],
+  "description": "Single-pole double-throw toggle switch with COM, L1 and L2 terminals. Click it to flip between the two throws.",
+  "image": "toggle-switch/part.svg",
+  "width": 35.51808166503906,
+  "height": 36.08831787109375,
+  "body": [
+    17.75904083251953,
+    18.044158935546875
+  ],
+  "terminals": [
+    {
+      "id": "l1",
+      "label": "L1",
+      "name": "L1",
+      "x": 7.001279830932617,
+      "y": 31.717437744140625,
+      "kind": "pin"
+    },
+    {
+      "id": "com",
+      "label": "COM",
+      "name": "COM",
+      "x": 16.600799560546875,
+      "y": 31.717437744140625,
+      "kind": "pin"
+    },
+    {
+      "id": "l2",
+      "label": "L2",
+      "name": "L2",
+      "x": 26.19887924194336,
+      "y": 31.717437744140625,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "switch",
+    "params": {}
+  },
+  "properties": {
+    "contact resistance": "0.1Ω",
+    "family": "Switch - 3 pin",
+    "package": "THT",
+    "switch status": "Released",
+    "switching circuit": "SPDT"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "basic-toggle-switch.fzp",
+    "author": "Jenny",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}
