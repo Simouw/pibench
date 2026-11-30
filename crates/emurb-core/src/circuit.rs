@@ -379,6 +379,8 @@ pub struct PinState {
     pub value: bool,
     pub pull: i32,
     pub duty: f64,
+    /// raw value written by pwmWrite, interpreted against the current range
+    pub pwm_raw: u32,
     pub pwm_range: u32,
     pub pwm_freq: f64,
     pub level: emurb_proto::LogicLevel,
@@ -393,6 +395,7 @@ impl Default for PinState {
             value: false,
             pull: 0,
             duty: 0.0,
+            pwm_raw: 0,
             pwm_range: 1024,
             pwm_freq: 0.0,
             level: emurb_proto::LogicLevel::Floating,

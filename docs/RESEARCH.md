@@ -20,6 +20,25 @@ level.
 | Ngspice | Future analog engine via libngspice | Evaluated, not embedded in V0 |
 | Monaco Editor | Code editor | **Adopted** (MIT) |
 
+## Build verification
+
+The audit was source-level, not README-level.  Where a project produces a
+reusable artifact it was actually built; where the project is a large Qt
+desktop application, its build system was inspected and the reason it cannot be
+embedded is recorded.
+
+| Project | Build action | Result |
+|---|---|---|
+| wokwi-elements | `npm install && npm run build` | **built** — `dist/esm`, CJS and the minified web-component bundle |
+| monaco-editor | built into the Emurb frontend | **built** — production Vite bundle |
+| fritzing-parts | consumed by `emurb-import build` | **built** — 10 manifests, 840 breadboard connectors, 136 buses |
+| WiringPi | `make` in `virtual-wiringpi` against its API/tables | **built** — static and shared virtual library |
+| wiringPi-mock | CMake project inspected | not built: every function is an empty stub, nothing to reuse |
+| circuitjs1 | prebuilt `war/` inspected; GWT/Java build not run | not built: full simulator with its own netlist/UI |
+| fritzing-app | Qt/qmake build files inspected | not built: desktop application, not a library |
+| SimulIDE | Qt/qmake build files inspected | not built: desktop application, not a library |
+| ngspice | source and shared-library API inspected; distro package v47 | not built from source: no analog mode in V0 |
+
 ## Fritzing parts
 
 Inspected: `core/*.fzp` (1797 parts), `svg/core/breadboard/*.svg`, the

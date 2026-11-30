@@ -45,7 +45,7 @@ Updated: 2026-11-30 — **V0 complete**
 - [x] State-driven LED glow, motor rotor, button/switch/driver overlays.
 
 ### Verification
-- [x] 28 Rust tests (unit + real-C end-to-end) passing.
+- [x] 32 Rust tests (unit + real-C end-to-end) passing.
 - [x] 24 browser acceptance checks passing.
 - [x] All 16 required acceptance scenarios mapped to automated evidence
       (`docs/TESTING.md`).
@@ -56,7 +56,7 @@ Updated: 2026-11-30 — **V0 complete**
 ## Final verification snapshot
 
 ```
-cargo test --workspace --all-targets   28 passed / 0 failed
+cargo test --workspace --all-targets   32 passed / 0 failed
 frontend tsc + vite build              PASS
 browser acceptance                    24 checks / 0 failures
 sandbox                                bubblewrap available

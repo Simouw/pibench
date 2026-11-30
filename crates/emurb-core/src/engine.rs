@@ -939,6 +939,7 @@ impl Engine {
                     let range = p.pwm_range.max(1);
                     p.duty = (value.min(range) as f64 / range as f64).clamp(0.0, 1.0);
                 } else {
+                    p.pwm_raw = value;
                     p.duty = (value.min(self.pwm_range) as f64 / self.pwm_range.max(1) as f64)
                         .clamp(0.0, 1.0);
                 }
@@ -961,16 +962,19 @@ impl Engine {
                 for p in self.pins.values_mut() {
                     if p.mode == pin_mode::PWM_OUTPUT {
                         p.pwm_range = range;
+                        // the hardware compares the stored counter value with
+                        // the *current* range, so the duty follows the range
+                        p.duty = (p.pwm_raw.min(range) as f64 / range as f64).clamp(0.0, 1.0);
                     }
                 }
                 self.dirty = true;
                 Ok(0)
             }
             Op::PwmSetClock { clock } => {
-                if clock <= 0 || clock > 4095 {
+                if clock == 0 || clock > 4095 {
                     return Err(format!("invalid PWM clock divisor {clock}"));
                 }
-                self.pwm_clock = clock as u32;
+                self.pwm_clock = clock;
                 self.dirty = true;
                 Ok(0)
             }
@@ -1091,6 +1095,7 @@ impl Engine {
         {
             p.mode = pin_mode::PWM_OUTPUT;
             p.pwm_range = self.pwm_range;
+            p.pwm_raw = 0;
             p.duty = 0.0;
         } else if mode == pin_mode::SOFT_PWM_OUTPUT {
             p.mode = mode;

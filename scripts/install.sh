@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PREFIX="${PREFIX:-$HOME/.local}"
 BINDIR="$PREFIX/bin"
-SHARE="$PREFIX/share/emurb"
+SHARE="$PREFIX/lib/emurb"
 
 echo "==> building virtual WiringPi"
 make -C "$ROOT/virtual-wiringpi" >/dev/null

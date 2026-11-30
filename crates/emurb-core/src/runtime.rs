@@ -42,14 +42,11 @@ pub fn wiringpi_dir() -> PathBuf {
     if let Ok(p) = std::env::var("EMURB_WIRINGPI_DIR") {
         return PathBuf::from(p);
     }
-    let dev = dev_root().join("virtual-wiringpi");
-    if dev.join("include/wiringPi.h").exists() {
-        return dev;
-    }
     if let Ok(exe) = std::env::current_exe() {
         let dir = exe.parent().unwrap_or(Path::new(".")).to_path_buf();
         for rel in [
             "../share/emurb/virtual-wiringpi",
+            "../lib/emurb/virtual-wiringpi",
             "../Resources/virtual-wiringpi",
             "virtual-wiringpi",
         ] {
@@ -58,6 +55,10 @@ pub fn wiringpi_dir() -> PathBuf {
                 return p;
             }
         }
+    }
+    let dev = dev_root().join("virtual-wiringpi");
+    if dev.join("include/wiringPi.h").exists() {
+        return dev;
     }
     PathBuf::from("/usr/share/emurb/virtual-wiringpi")
 }
@@ -296,7 +297,12 @@ fn parse_diagnostics(stderr: &str) -> Vec<BuildDiagnostic> {
     out
 }
 
-fn run_compile(session: &Session, wiringpi: &Path, sandbox: bool) -> BuildOutput {
+fn run_compile(
+    session: &Session,
+    wiringpi: &Path,
+    sandbox: bool,
+    stop: &AtomicBool,
+) -> BuildOutput {
     let started = Instant::now();
     let mut out = BuildOutput::default();
     let src = session.src();
@@ -381,7 +387,7 @@ fn run_compile(session: &Session, wiringpi: &Path, sandbox: bool) -> BuildOutput
             c.stdout(Stdio::piped())
                 .stderr(Stdio::piped())
                 .stdin(Stdio::null());
-            run_with_timeout(c, BUILD_TIMEOUT)
+            run_with_timeout(c, BUILD_TIMEOUT, stop)
         } else {
             let mut c = Command::new(compiler);
             c.args(args)
@@ -390,7 +396,7 @@ fn run_compile(session: &Session, wiringpi: &Path, sandbox: bool) -> BuildOutput
                 .stderr(Stdio::piped())
                 .stdin(Stdio::null());
             limits(&mut c);
-            run_with_timeout(c, BUILD_TIMEOUT)
+            run_with_timeout(c, BUILD_TIMEOUT, stop)
         };
         match status {
             Ok(res) => {
@@ -456,7 +462,7 @@ fn run_compile(session: &Session, wiringpi: &Path, sandbox: bool) -> BuildOutput
             c.stdout(Stdio::piped())
                 .stderr(Stdio::piped())
                 .stdin(Stdio::null());
-            run_with_timeout(c, BUILD_TIMEOUT)
+            run_with_timeout(c, BUILD_TIMEOUT, stop)
         } else {
             let mut c = Command::new("c++");
             c.args(&link_args)
@@ -464,7 +470,7 @@ fn run_compile(session: &Session, wiringpi: &Path, sandbox: bool) -> BuildOutput
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped());
             limits(&mut c);
-            run_with_timeout(c, BUILD_TIMEOUT)
+            run_with_timeout(c, BUILD_TIMEOUT, stop)
         };
         match status {
             Ok(res) => {
@@ -493,10 +499,16 @@ fn run_compile(session: &Session, wiringpi: &Path, sandbox: bool) -> BuildOutput
 fn run_with_timeout(
     mut cmd: Command,
     timeout: Duration,
+    stop: &AtomicBool,
 ) -> std::io::Result<(String, String, Option<i32>)> {
     let mut child = cmd.spawn()?;
     let start = Instant::now();
     loop {
+        if stop.load(Ordering::SeqCst) {
+            kill_group(child.id() as i32, libc::SIGKILL);
+            let _ = child.wait();
+            return Ok((String::new(), "stopped by the user".to_string(), Some(-1)));
+        }
         match child.try_wait()? {
             Some(status) => {
                 let mut so = String::new();
@@ -511,6 +523,7 @@ fn run_with_timeout(
             }
             None => {
                 if start.elapsed() > timeout {
+                    kill_group(child.id() as i32, libc::SIGKILL);
                     let _ = child.kill();
                     let _ = child.wait();
                     return Ok((
@@ -618,7 +631,12 @@ impl Runtime {
                     o.stderr = e;
                     return o;
                 }
-                run_compile(&session, &wiringpi_dir(), self.sandbox)
+                run_compile(
+                    &session,
+                    &wiringpi_dir(),
+                    self.sandbox,
+                    &AtomicBool::new(false),
+                )
             }
             Err(e) => {
                 let mut o = BuildOutput::default();
@@ -757,7 +775,7 @@ fn run_worker(
         });
         return;
     }
-    let build = run_compile(&session, &wiringpi, sandbox);
+    let build = run_compile(&session, &wiringpi, sandbox, &stop);
     let build_ok = build.ok;
     let build_for_status = build.clone();
     if !build_ok {

@@ -612,6 +612,8 @@ static int do_setup(int numbering) {
   }
   g_numbering = numbering;
   g_setup_done = 1;
+  /* real wiringPi starts millis()/micros() at setup time */
+  g_epoch_us = now_us();
   pthread_mutex_unlock(&g_conn_lock);
   return 0;
 }

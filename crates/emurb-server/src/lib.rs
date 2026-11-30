@@ -285,18 +285,23 @@ pub fn static_dir() -> PathBuf {
     if let Ok(p) = std::env::var("EMURB_STATIC_DIR") {
         return PathBuf::from(p);
     }
-    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../frontend/dist");
-    if dev.join("index.html").exists() {
-        return dev;
-    }
     if let Ok(exe) = std::env::current_exe() {
         let d = exe.parent().unwrap_or(FsPath::new(".")).to_path_buf();
-        for rel in ["../share/emurb/web", "web", "../Resources/web"] {
+        for rel in [
+            "../share/emurb/web",
+            "../lib/emurb/web",
+            "web",
+            "../Resources/web",
+        ] {
             let p = d.join(rel);
             if p.join("index.html").exists() {
                 return p;
             }
         }
+    }
+    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../frontend/dist");
+    if dev.join("index.html").exists() {
+        return dev;
     }
     dev
 }
@@ -308,14 +313,11 @@ pub fn examples_dir() -> Option<PathBuf> {
             return Some(p);
         }
     }
-    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples");
-    if dev.is_dir() {
-        return Some(dev);
-    }
     if let Ok(exe) = std::env::current_exe() {
         let d = exe.parent().unwrap_or(FsPath::new(".")).to_path_buf();
         for rel in [
             "../share/emurb/examples",
+            "../lib/emurb/examples",
             "examples",
             "../Resources/examples",
         ] {
@@ -324,6 +326,10 @@ pub fn examples_dir() -> Option<PathBuf> {
                 return Some(p);
             }
         }
+    }
+    let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    if dev.is_dir() {
+        return Some(dev);
     }
     None
 }

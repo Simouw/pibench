@@ -46,15 +46,12 @@ impl Library {
         if let Ok(p) = std::env::var("EMURB_LIBRARY") {
             return PathBuf::from(p);
         }
-        let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/components");
-        if dev.join("library.json").exists() {
-            return dev;
-        }
         if let Ok(exe) = std::env::current_exe() {
             let mut p = exe.clone();
             p.pop();
             for rel in [
                 "../share/emurb/components",
+                "../lib/emurb/components",
                 "assets/components",
                 "../Resources/components",
             ] {
@@ -63,6 +60,10 @@ impl Library {
                     return cand;
                 }
             }
+        }
+        let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/components");
+        if dev.join("library.json").exists() {
+            return dev;
         }
         PathBuf::from("/usr/share/emurb/components")
     }

@@ -76,8 +76,8 @@ export function Dock() {
           </button>
           <button
             className="btn ghost icon sm"
-            title="Collapse panel"
-            onClick={() => setHeight(150)}
+            title={height > 170 ? "Collapse panel" : "Expand panel"}
+            onClick={() => setHeight(height > 170 ? 150 : 340)}
           >
             <Icon name="chevron" size={12} />
           </button>

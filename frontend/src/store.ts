@@ -202,8 +202,10 @@ export const useStore = create<Store>((set, get) => ({
         project,
         snapshot: state,
         status,
-        zoom: project.ui?.zoom ?? 2.4,
-        pan: { x: project.ui?.pan?.[0] ?? 40, y: project.ui?.pan?.[1] ?? 40 },
+        zoom: project.ui?.zoom ?? 1.6,
+        pan: { x: project.ui?.pan?.[0] ?? 24, y: project.ui?.pan?.[1] ?? 20 },
+        dockHeight: project.ui?.editor_height ?? 310,
+        sidebarOpen: !(project.ui?.sidebar_collapsed ?? false),
         initialized: true,
       });
       get().connect();
@@ -537,6 +539,8 @@ export const useStore = create<Store>((set, get) => ({
       p.meta.name = name;
       p.ui.zoom = get().zoom;
       p.ui.pan = [get().pan.x, get().pan.y];
+      p.ui.editor_height = get().dockHeight;
+      p.ui.sidebar_collapsed = !get().sidebarOpen;
       const r = await api.saveProject(name, undefined, p);
       set({ project: p, saving: false });
       void get().refreshProjects();
@@ -564,7 +568,9 @@ export const useStore = create<Store>((set, get) => ({
         future: [],
         selection: { components: [], wires: [] },
         zoom: p.ui?.zoom ?? get().zoom,
-        pan: { x: p.ui?.pan?.[0] ?? 40, y: p.ui?.pan?.[1] ?? 40 },
+        pan: { x: p.ui?.pan?.[0] ?? 24, y: p.ui?.pan?.[1] ?? 20 },
+        dockHeight: p.ui?.editor_height ?? get().dockHeight,
+        sidebarOpen: !(p.ui?.sidebar_collapsed ?? false),
         dockTab: "code",
       });
       get().setToast({ kind: "success", message: `Opened “${p.meta.name}”` });
@@ -590,8 +596,9 @@ export const useStore = create<Store>((set, get) => ({
         history: [],
         future: [],
         selection: { components: [], wires: [] },
-        zoom: created.ui?.zoom ?? 2.4,
-        pan: { x: created.ui?.pan?.[0] ?? 40, y: created.ui?.pan?.[1] ?? 40 },
+        zoom: created.ui?.zoom ?? 1.6,
+        pan: { x: created.ui?.pan?.[0] ?? 24, y: created.ui?.pan?.[1] ?? 20 },
+        dockHeight: created.ui?.editor_height ?? 310,
         dockTab: "code",
       });
     } catch (e) {

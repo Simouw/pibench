@@ -114,10 +114,10 @@ the executable):
 ```
 $PREFIX/bin/emurb
 $PREFIX/bin/emurbd
-$PREFIX/share/emurb/components/        component SVGs + manifests
-$PREFIX/share/emurb/virtual-wiringpi/  headers + libwiringpi.a
-$PREFIX/share/emurb/examples/          example projects
-$PREFIX/share/emurb/web/               frontend build
+$PREFIX/lib/emurb/components/        component SVGs + manifests
+$PREFIX/lib/emurb/virtual-wiringpi/  headers + libwiringpi.a
+$PREFIX/lib/emurb/examples/          example projects
+$PREFIX/lib/emurb/web/               frontend build
 ```
 
 ## 5. Environment variables
@@ -146,9 +146,9 @@ cargo tauri build            # .deb under src-tauri/target/release/bundle
 The `scripts/install.sh` prefix install is the recommended way to deploy on a
 lab machine without root.  When bundling, ship `assets/components`,
 `virtual-wiringpi`, `examples` and `frontend/dist` as resources or copy them
-into `share/emurb` as the installer does.
+into `lib/emurb` as the installer does.
 
 ## 7. Uninstall
 
-Remove the binary directory entries and `$PREFIX/share/emurb`; your projects
+Remove the binary directory entries and `$PREFIX/lib/emurb`; your projects
 live in `~/.local/share/emurb` (or `$EMURB_DATA_DIR`) and are not touched.

@@ -38,7 +38,7 @@ Environment: Arch Linux, kernel 7.2.11, rustc 1.99.1, gcc 16.2.1, Chromium
 (headless), bubblewrap available.
 
 ```
-cargo test --workspace --all-targets     28 passed, 0 failed
+cargo test --workspace --all-targets     32 passed, 0 failed
 frontend typecheck + vite build          PASS
 browser acceptance tests                 28 checks, 0 failures
 ```
@@ -48,6 +48,7 @@ Rust suites:
 | Suite | Tests | What it proves |
 |---|---:|---|
 | `emurb-core` model | 1 | physical/BCM/wiringPi maps are consistent, incl. P5-only pins rejected |
+| `emurb-core` engine | 4 | PWM range→duty semantics, unsupported PWM pins, setup requirement, softPWM clamp/stop |
 | `emurb-core` solver | 9 | LED current, PWM duty, pull-up/down, L293D both directions, GPIO overcurrent, output conflict, disconnected LED, breadboard row buses, direct short |
 | `emurb-core` e2e | 3 | real C blink + button read, infinite-loop stop and GPIO reset, compiler diagnostic locations |
 | `emurb-core` motor | 4 | two motors, both directions, PWM speed, 0 % stop, numbering modes, invalid physical pin, project round-trip |
@@ -96,6 +97,14 @@ console errors.
   with file/line and red Monaco markers.
 * Stop during an infinite loop returns the status pill to “Stopped” and the GPIO
   table resets every pin to INPUT.
+* Prefix install: `PREFIX=/tmp/... ./scripts/install.sh` produced
+  `bin/emurb`, `bin/emurbd` and `lib/emurb/{components,virtual-wiringpi,examples,web}`.
+  The installed `emurbd` resolved those resources from its own prefix (not the
+  source tree), served the UI with HTTP 200, exposed 10 manifests and 5
+  examples, and reported `sandbox: true`.
+* Release build: `cargo build --release -p emurbd -p emurb-app` completed
+  successfully.
+* `emurbd --version` and `--help` return without starting a server.
 
 ## What is deliberately not automated
 

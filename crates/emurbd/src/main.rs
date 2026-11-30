@@ -2,6 +2,25 @@ use anyhow::Context;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    if std::env::args().any(|a| a == "--help" || a == "-h") {
+        println!(
+            "Emurb local laboratory server\n\n\
+             Environment:\n\
+             \x20 EMURB_PORT        HTTP port (default 7788; 0 = ephemeral)\n\
+             \x20 EMURB_AUTH        set to 'off' to disable the bearer token\n\
+             \x20 EMURB_DATA_DIR    projects and user data\n\
+             \x20 EMURB_LIBRARY     component library directory\n\
+             \x20 EMURB_WIRINGPI_DIR virtual wiringPi directory\n\
+             \x20 EMURB_EXAMPLES    example projects directory\n\
+             \x20 EMURB_STATIC_DIR  frontend dist directory\n\n\
+             The desktop application is the 'emurb' binary."
+        );
+        return Ok(());
+    }
+    if std::env::args().any(|a| a == "--version" || a == "-V") {
+        println!("emurbd {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
     let port: u16 = std::env::var("EMURB_PORT")
         .ok()
         .and_then(|p| p.parse().ok())
