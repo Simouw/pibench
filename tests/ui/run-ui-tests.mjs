@@ -73,6 +73,12 @@ try {
   check("workspace loads", title.includes("Emurb"), title);
   const partCount = await page.locator(".part").count();
   check("component library populated", partCount >= 10, `${partCount} parts`);
+  await page.locator(".search input").fill("LED");
+  await sleep(250);
+  const filtered = await page.locator(".part").count();
+  check("library search filters by keyword", filtered === 2, `${filtered} LED parts`);
+  await page.locator(".search input").fill("");
+  await sleep(200);
   const termCount = await page.locator(".term").count();
   check("40-pin header rendered", termCount >= 44, `${termCount} terminals`);
   const imgCount = await page.locator(".canvas-svg image").count();
@@ -226,6 +232,25 @@ try {
         (w.a.component === led.id && w.b.component === res.id) ||
         (w.b.component === led.id && w.a.component === res.id)
     ));
+  }
+
+  // rotate and delete the newly placed resistor
+  if (res) {
+    const rb = await page.locator(`g[data-comp-id="${res.id}"]`).boundingBox();
+    if (rb) {
+      await page.mouse.click(rb.x + rb.width / 2, rb.y + rb.height / 2);
+      await page.keyboard.press("r");
+      await sleep(350);
+      const rotated = (await api("/api/project")).components.find((c) => c.id === res.id);
+      check("rotation shortcut rotates the part", rotated && rotated.rotation === 90,
+        `rotation ${rotated?.rotation}`);
+      await page.keyboard.press("Delete");
+      await sleep(350);
+      const deleted = await api("/api/project");
+      check("delete removes the part and its wires",
+        !deleted.components.some((c) => c.id === res.id) &&
+          !deleted.wires.some((w) => w.a.component === res.id || w.b.component === res.id));
+    }
   }
 
   /* ---------------- save ---------------- */

@@ -46,7 +46,7 @@ Updated: 2026-11-30 — **V0 complete**
 
 ### Verification
 - [x] 32 Rust tests (unit + real-C end-to-end) passing.
-- [x] 24 browser acceptance checks passing.
+- [x] 31 browser acceptance checks passing.
 - [x] All 16 required acceptance scenarios mapped to automated evidence
       (`docs/TESTING.md`).
 - [x] Five ready-to-run examples validate, compile and are seeded into the app.
@@ -58,7 +58,7 @@ Updated: 2026-11-30 — **V0 complete**
 ```
 cargo test --workspace --all-targets   32 passed / 0 failed
 frontend tsc + vite build              PASS
-browser acceptance                    24 checks / 0 failures
+browser acceptance                    31 checks / 0 failures
 sandbox                                bubblewrap available
 ```
 

@@ -40,7 +40,7 @@ Environment: Arch Linux, kernel 7.2.11, rustc 1.99.1, gcc 16.2.1, Chromium
 ```
 cargo test --workspace --all-targets     32 passed, 0 failed
 frontend typecheck + vite build          PASS
-browser acceptance tests                 28 checks, 0 failures
+browser acceptance tests                 31 checks, 0 failures
 ```
 
 Rust suites:
@@ -57,12 +57,12 @@ Rust suites:
 | `emurb-server` API | 3 | project run via HTTP, save/open, byte-identical source export, token auth, bad-document rejection |
 | `emurb-server` examples | 1 | all five examples validate electrically and compile |
 
-Browser acceptance (28 checks): workspace load, library, 40-pin header and
+Browser acceptance (31 checks): workspace load, library, 40-pin header and
 artwork rendering, sandbox, compile/start, LED brightness, GPIO mode/pull/level,
 button press/release reaching the engine, GPIO table, analyzer traces, no
-unexpected problems, stop, GPIO reset, drag-and-drop placement, pin-to-pin
-wiring, undo/redo, save, compiler failure reporting, Problems panel, and zero
-console errors.
+unexpected problems, stop, GPIO reset, library search, drag-and-drop placement, pin-to-pin
+wiring, undo/redo, rotation, deletion, save, compiler failure reporting,
+Problems panel, and zero console errors.
 
 ## Required acceptance scenarios
 
