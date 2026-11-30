@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and install Emurb into a local prefix (no root required).
+# Build and install PiBench into a local prefix (no root required).
 #   ./scripts/install.sh                 # ~/.local
 #   PREFIX=/usr/local sudo ./scripts/install.sh
 set -euo pipefail
@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PREFIX="${PREFIX:-$HOME/.local}"
 BINDIR="$PREFIX/bin"
-SHARE="$PREFIX/lib/emurb"
+SHARE="$PREFIX/lib/pibench"
 
 echo "==> building virtual WiringPi"
 make -C "$ROOT/virtual-wiringpi" >/dev/null
@@ -19,13 +19,13 @@ fi
 (cd "$ROOT/frontend" && npm run build >/dev/null)
 
 echo "==> building release binaries"
-cargo build --release -p emurbd -p emurb-app -p emurb-analog
+cargo build --release -p pibenchd -p pibench-app -p pibench-analog
 
 echo "==> installing to $PREFIX"
 install -d "$BINDIR" "$SHARE/components" "$SHARE/virtual-wiringpi" "$SHARE/examples" "$SHARE/web"
-install -m755 "$ROOT/target/release/emurb-app" "$BINDIR/emurb"
-install -m755 "$ROOT/target/release/emurbd" "$BINDIR/emurbd"
-install -m755 "$ROOT/target/release/emurb-analog" "$BINDIR/emurb-analog"
+install -m755 "$ROOT/target/release/pibench-app" "$BINDIR/pibench"
+install -m755 "$ROOT/target/release/pibenchd" "$BINDIR/pibenchd"
+install -m755 "$ROOT/target/release/pibench-analog" "$BINDIR/pibench-analog"
 rm -rf "$SHARE/components" "$SHARE/examples"
 cp -r "$ROOT/assets/components" "$SHARE/components"
 cp -r "$ROOT/examples" "$SHARE/examples"
@@ -45,9 +45,9 @@ fi
 cat <<MSG
 
 Installed:
-  $BINDIR/emurb      desktop application (Tauri)
-  $BINDIR/emurbd     headless local server
+  $BINDIR/pibench      desktop application (Tauri)
+  $BINDIR/pibenchd     headless local server
 
-Run:   $BINDIR/emurb
-Or:    $BINDIR/emurbd   (opens on http://127.0.0.1:7788 with a token URL)
+Run:   $BINDIR/pibench
+Or:    $BINDIR/pibenchd   (opens on http://127.0.0.1:7788 with a token URL)
 MSG

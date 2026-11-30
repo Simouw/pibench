@@ -1,13 +1,13 @@
 # Project format
 
-Emurb projects are plain, versioned JSON.  They contain no derived electrical
+PiBench projects are plain, versioned JSON.  They contain no derived electrical
 state: nets, voltages and component states are recomputed on load.  A project is
 reproducible offline and can always be exported back to the original C sources.
 
-* Format id: `emurb-project`
+* Format id: `pibench-project`
 * Current version: `1`
-* Default location: `$XDG_DATA_HOME/emurb/current.json` and
-  `$XDG_DATA_HOME/emurb/projects/<slug>/project.json`
+* Default location: `$XDG_DATA_HOME/pibench/current.json` and
+  `$XDG_DATA_HOME/pibench/projects/<slug>/project.json`
 * Extension used by the UI: `.json` (the API accepts a full document at
   `PUT /api/project`)
 
@@ -15,7 +15,7 @@ reproducible offline and can always be exported back to the original C sources.
 
 ```json
 {
-  "format": "emurb-project",
+  "format": "pibench-project",
   "version": 1,
   "meta": {
     "name": "LED blink",

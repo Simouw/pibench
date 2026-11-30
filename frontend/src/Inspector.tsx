@@ -56,7 +56,7 @@ function ComponentInspector({
         {!man.sim && (
           <div className="unsupported">
             This part has no simulation model. It can be placed and wired, but it does not affect the
-            circuit electrically. Emurb reports this explicitly instead of pretending it works.
+            circuit electrically. PiBench reports this explicitly instead of pretending it works.
           </div>
         )}
 

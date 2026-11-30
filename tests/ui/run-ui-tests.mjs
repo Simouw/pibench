@@ -1,16 +1,16 @@
-// Browser-level acceptance tests for the Emurb workspace.
+// Browser-level acceptance tests for the PiBench workspace.
 //
-// The test drives the real UI served by a running emurbd, observes the real
+// The test drives the real UI served by a running pibenchd, observes the real
 // simulation through the public API, and exercises the editor interactions.
 //
-//   EMURB_URL=http://127.0.0.1:7799 node run-ui-tests.mjs
+//   PIBENCH_URL=http://127.0.0.1:7799 node run-ui-tests.mjs
 //
 // CHROME=/path/to/chromium can override the browser executable.
 
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 
-const BASE = (process.env.EMURB_URL || "http://127.0.0.1:7799").replace(/\/$/, "");
+const BASE = (process.env.PIBENCH_URL || "http://127.0.0.1:7799").replace(/\/$/, "");
 const CANDIDATES = [
   process.env.CHROME,
   "/home/cmo/.local/bin/chromium",
@@ -70,7 +70,7 @@ try {
 
   /* ---------------- boot / rendering ---------------- */
   const title = await page.title();
-  check("workspace loads", title.includes("Emurb"), title);
+  check("workspace loads", title.includes("PiBench"), title);
   await page.waitForSelector(".part", { timeout: 10000 });
   const partCount = await page.locator(".part").count();
   check("component library populated", partCount >= 10, `${partCount} parts`);

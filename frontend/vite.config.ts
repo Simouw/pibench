@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// The UI is served by the local Emurb server in production.  During
+// The UI is served by the local PiBench server in production.  During
 // development Vite proxies the API and the WebSocket to it, so the browser
 // sees a single origin.
 export default defineConfig({

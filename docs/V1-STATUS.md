@@ -10,7 +10,7 @@ without a test or an inspected source.
 | Milestone | Status | Evidence |
 |---|---|---|
 | 1. V0 audit and regression baseline | **complete** | V0 suite preserved; 46 Rust tests, 34 browser checks; adversarial/security tests added |
-| 2. Hybrid simulation proof of concept | **complete** | isolated `emurb-analog` worker + libngspice; RC charge/discharge matches analytic within 0.15 % |
+| 2. Hybrid simulation proof of concept | **complete** | isolated `pibench-analog` worker + libngspice; RC charge/discharge matches analytic within 0.15 % |
 | 3. Analog simulation integration | **complete for the documented subset** | capacitors, inductors (engine support), diodes/Zener, NPN, potentiometers, signal sources; GPIO sources, rails, L293D, motors, switches |
 | 4. Component SDK and catalogue expansion | **partial** | 21 parts; declarative model registry; 11 new parts with documented models; many requested devices still absent |
 | 5. Motor model improvements | **not delivered** | V0 simplified motor remains; gap documented |

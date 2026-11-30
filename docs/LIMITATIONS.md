@@ -1,6 +1,6 @@
 # Known limitations
 
-Emurb V0 is honest about what it does not do.  Nothing in this list is silently
+PiBench V0 is honest about what it does not do.  Nothing in this list is silently
 ignored: unsupported APIs and visual-only parts produce diagnostics.
 
 ## Simulation
@@ -67,7 +67,7 @@ ignored: unsupported APIs and visual-only parts produce diagnostics.
 * Arch Linux is the target and the tested platform.  Other Linux distributions
   with the same libraries should work.
 * The sandbox requires bubblewrap and unprivileged user namespaces.  Without
-  them Emurb falls back to rlimits only and reports `sandbox: false`; this is
+  them PiBench falls back to rlimits only and reports `sandbox: false`; this is
   not suitable for untrusted code.
 * The compiler and the program are limited to 2 GiB address space, 256 file
   descriptors and 64 MiB output files.  A program that needs more is killed.
@@ -79,7 +79,7 @@ ignored: unsupported APIs and visual-only parts produce diagnostics.
 
 ## Project and packaging
 
-* A `.emurb` file association / double-click open is not registered; projects
+* A `.pibench` file association / double-click open is not registered; projects
   are opened from the in-app dialog.
 * The Tauri bundle produced by `cargo tauri build` needs the resource layout
   documented in INSTALL.md; the recommended deployment is `scripts/install.sh`.
@@ -109,7 +109,7 @@ ignored: unsupported APIs and visual-only parts produce diagnostics.
   the analog netlist; capacitor voltages are retained by component id, other
   internal states are not.
 * The analog backend requires libngspice (`/usr/lib/libngspice.so`,
-  `EMURB_NGSPICE_LIB`, or `vendor/ngspice` fetched by
+  `PIBENCH_NGSPICE_LIB`, or `vendor/ngspice` fetched by
   `scripts/setup-analog.sh`).  Without it, analog parts are reported unavailable
   and digital components continue in fallback mode.
 * The V1 brief's protocol, advanced motor, full catalogue, Python/GDB,

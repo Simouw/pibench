@@ -1,0 +1,11 @@
+[package]
+name = "pibenchd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "PiBench local laboratory server"
+
+[dependencies]
+pibench-server = { path = "../pibench-server" }
+tokio.workspace = true
+anyhow.workspace = true

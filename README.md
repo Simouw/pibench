@@ -1,14 +1,27 @@
-# Emurb — a virtual Raspberry Pi electronics laboratory
+# PiBench — a virtual Raspberry Pi electronics laboratory
 
-Emurb is a local, open-source desktop application for practising Raspberry Pi
+PiBench is a local, open-source desktop application for practising Raspberry Pi
 GPIO programming with **WiringPi in C/C++**.  You wire a circuit on screen, write
 a normal WiringPi program, press **Run**, and the program is **compiled with the
 system GCC and executed as a real child process**.  Its GPIO calls travel
-through a virtual `libwiringPi` over a Unix socket into a simulation engine that
+through a virtual `libwiringPi` over a local socket into a simulation engine that
 solves the circuit and drives the components.  Nothing is inferred from the
 source code and nothing is a canned animation.
 
-![The Emurb workspace](docs/screenshots/workspace.png)
+![The PiBench workspace](docs/screenshots/workspace.png)
+
+## Download
+
+Prebuilt bundles are attached to the latest release on
+[GitHub](https://github.com/Simouw/pibench/releases) and
+[GitLab](https://gitlab.com/simolorotor/pibench/-/releases):
+
+* **Linux** — `.deb` or `.AppImage`
+* **Windows** — `.exe` (NSIS) or `.msi` installer
+* **macOS** — `.dmg`
+
+Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
+[docs/INSTALL.md](docs/INSTALL.md#0-prebuilt-bundles).
 
 ## V1 status
 
@@ -45,7 +58,7 @@ finished implementation of every V1 requirement.
                                                           │
                                        libwiringpi.so/.a  │  digitalWrite(0, 1)
                                                           ▼
-                                              Unix domain socket (JSON lines)
+                                    local socket (JSON lines, UDS/TCP)
                                                           │
                                                           ▼
     React UI ◀── WebSocket ── Rust engine: netlist → nodal analysis → LED/motor
@@ -70,7 +83,7 @@ finished implementation of every V1 requirement.
 ```bash
 sudo pacman -S --needed base-devel rust nodejs npm gcc pkgconf \
                        webkit2gtk-4.1 libsoup3 gtk3 bubblewrap
-git clone <this repository> emurb && cd emurb
+git clone <this repository> pibench && cd pibench
 ./run.sh
 ```
 
@@ -89,15 +102,15 @@ Manual build, if you prefer:
 ```bash
 make -C virtual-wiringpi
 (cd frontend && npm install && npm run build)
-cargo build --release -p emurbd -p emurb-app
-./target/release/emurb-app     # or ./target/release/emurbd
+cargo build --release -p pibenchd -p pibench-app
+./target/release/pibench-app     # or ./target/release/pibenchd
 ```
 
-Install into `~/.local` (no root), then run `emurb` from anywhere:
+Install into `~/.local` (no root), then run `pibench` from anywhere:
 
 ```bash
 ./scripts/install.sh
-~/.local/bin/emurb
+~/.local/bin/pibench
 ```
 
 Detailed instructions, environment variables and packaging notes are in
@@ -191,7 +204,7 @@ design rationale and IPC/threading model in
 Key decisions:
 
 * **Fritzing artwork is imported, not redrawn.**  A general FZP/FZPZ/SVG
-  importer (`emurb-import`) extracts connectors, positions, buses and metadata.
+  importer (`pibench-import`) extracts connectors, positions, buses and metadata.
 * **wiringPi-mock was rejected** — it is a no-op compile stub with no backend.
   The virtual library was written against the real WiringPi API (LGPL headers,
   attributed) and cannot touch host GPIO.
@@ -211,11 +224,11 @@ in [THIRD_PARTY.md](THIRD_PARTY.md).
 ## Repository layout
 
 ```
-crates/emurb-proto    shared wire types, manifests
-crates/emurb-import   Fritzing FZP/FZPZ/SVG importer + CLI
-crates/emurb-core     model, netlist, solver, GPIO engine, sandboxed runtime
-crates/emurb-server   local HTTP/WebSocket API and project store
-crates/emurbd         headless server binary
+crates/pibench-proto    shared wire types, manifests
+crates/pibench-import   Fritzing FZP/FZPZ/SVG importer + CLI
+crates/pibench-core     model, netlist, solver, GPIO engine, sandboxed runtime
+crates/pibench-server   local HTTP/WebSocket API and project store
+crates/pibenchd         headless server binary
 frontend              React + TypeScript + Monaco workspace
 src-tauri             Tauri v2 desktop shell
 virtual-wiringpi      drop-in virtual WiringPi (C)

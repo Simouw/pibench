@@ -1,8 +1,8 @@
 # Virtual WiringPi
 
 `virtual-wiringpi/` is a drop-in implementation of the WiringPi C API that
-forwards every GPIO operation to the Emurb simulation engine.  It is linked
-**instead of** the system wiringPi when a program is built inside Emurb; it does
+forwards every GPIO operation to the PiBench simulation engine.  It is linked
+**instead of** the system wiringPi when a program is built inside PiBench; it does
 not replace or modify any installed library and it never opens `/dev/gpiomem`,
 `/dev/mem` or sysfs GPIO.
 
@@ -18,7 +18,7 @@ make -C virtual-wiringpi          # build/libwiringpi.a and build/libwiringpi.so
 sudo make -C virtual-wiringpi install   # optional, /usr/local
 ```
 
-Inside Emurb the static archive is linked into the sandboxed binary, so the
+Inside PiBench the static archive is linked into the sandboxed binary, so the
 child needs no shared-library path.
 
 ## Compiling a program manually
@@ -26,10 +26,10 @@ child needs no shared-library path.
 ```bash
 gcc -O2 -Wall -I virtual-wiringpi/include main.c \
     virtual-wiringpi/build/libwiringpi.a -pthread -lm -o program
-EMURB_SOCKET=/path/to/engine.sock ./program
+PIBENCH_SOCKET=/path/to/engine.sock ./program
 ```
 
-If `EMURB_SOCKET` is not set, every setup call fails with a clear message: this
+If `PIBENCH_SOCKET` is not set, every setup call fails with a clear message: this
 library cannot drive real hardware.
 
 ## API matrix
@@ -77,7 +77,7 @@ them still build, but a call is never a silent no-op.
 
 WiringPi numbering (`wiringPiSetup`) maps 0–31 to BCM channels.  BCM 28–31
 (wiringPi 17–20) exist only on the P5 header of early boards and are **not
-available** on the simulated 40-pin header; Emurb reports them instead of
+available** on the simulated 40-pin header; PiBench reports them instead of
 driving a pin that does not exist.
 
 | phys | BCM | wPi | function | | phys | BCM | wPi | function |

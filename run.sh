@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Emurb one-command launcher.
+# PiBench one-command launcher.
 #
 #   ./run.sh              build what is needed, then open the desktop app
 #   ./run.sh --headless   start the local server and print a browser URL
@@ -89,16 +89,16 @@ else
   BIN="target/debug"
 fi
 
-say "building Emurb ($PROFILE) — the first build can take a few minutes"
-cargo build $CARGO_FLAGS -p emurb-app -p emurbd -p emurb-analog
+say "building PiBench ($PROFILE) — the first build can take a few minutes"
+cargo build $CARGO_FLAGS -p pibench-app -p pibenchd -p pibench-analog
 
-[ -x "$BIN/emurb-app" ] || die "desktop binary was not produced"
-[ -x "$BIN/emurbd" ] || die "server binary was not produced"
+[ -x "$BIN/pibench-app" ] || die "desktop binary was not produced"
+[ -x "$BIN/pibenchd" ] || die "server binary was not produced"
 
 # ---------------------------------------------------------------- launch
 if [ "$HEADLESS" = 1 ]; then
   say "starting the local laboratory server (Ctrl+C to stop)"
-  exec "$BIN/emurbd"
+  exec "$BIN/pibenchd"
 fi
 
 if [ ! -f vendor/ngspice/usr/lib/libngspice.so ] && ! ldconfig -p 2>/dev/null | grep -q libngspice; then
@@ -106,5 +106,5 @@ if [ ! -f vendor/ngspice/usr/lib/libngspice.so ] && ! ldconfig -p 2>/dev/null | 
   warn "run ./scripts/setup-analog.sh (no root) or install ngspice, then relaunch."
 fi
 
-say "starting Emurb"
-exec "$BIN/emurb-app"
+say "starting PiBench"
+exec "$BIN/pibench-app"

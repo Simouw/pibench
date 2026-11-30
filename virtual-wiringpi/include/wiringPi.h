@@ -1,20 +1,20 @@
 /*
- * wiringPi.h - virtual Raspberry Pi GPIO library for Emurb
+ * wiringPi.h - virtual Raspberry Pi GPIO library for PiBench
  *
  * API-compatible with wiringPi 3.x (https://github.com/WiringPi/WiringPi),
  * which is Copyright (c) 2012-2019 Gordon Henderson and contributors,
  * licensed under the GNU Lesser General Public License v3 or later.
  *
  * This virtual implementation intercepts every GPIO operation and forwards it
- * over a Unix domain socket to the Emurb simulation engine.  It NEVER touches
+ * over a Unix domain socket to the PiBench simulation engine.  It NEVER touches
  * the host's GPIO devices, /dev/gpiomem, /dev/mem or sysfs GPIO.
  *
  * It is intended to be linked instead of the real wiringPi when building a
- * student program inside the Emurb laboratory.  Programs built against it can
+ * student program inside the PiBench laboratory.  Programs built against it can
  * be moved unchanged to a physical Raspberry Pi and linked against the real
  * wiringPi library.
  *
- * This file is part of Emurb and is distributed under the GNU GPL v3 or later.
+ * This file is part of PiBench and is distributed under the GNU GPL v3 or later.
  */
 
 #ifndef __WIRING_PI_H__

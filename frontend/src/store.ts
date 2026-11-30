@@ -215,7 +215,7 @@ export const useStore = create<Store>((set, get) => ({
     } catch (e) {
       set({
         initialized: true,
-        toast: { kind: "error", message: `Cannot reach the Emurb server: ${e}` },
+        toast: { kind: "error", message: `Cannot reach the PiBench server: ${e}` },
       });
     }
   },
@@ -613,20 +613,20 @@ export const useStore = create<Store>((set, get) => ({
   },
 
   exportSource: () => {
-    const t = sessionStorage.getItem("emurb.token") ?? "";
+    const t = sessionStorage.getItem("pibench.token") ?? "";
     const a = document.createElement("a");
     a.href = `/api/export/source?token=${encodeURIComponent(t)}`;
-    a.download = "emurb-source.zip";
+    a.download = "pibench-source.zip";
     document.body.appendChild(a);
     a.click();
     a.remove();
   },
 
   exportReport: () => {
-    const t = sessionStorage.getItem("emurb.token") ?? "";
+    const t = sessionStorage.getItem("pibench.token") ?? "";
     const a = document.createElement("a");
     a.href = `/api/export/report?token=${encodeURIComponent(t)}`;
-    a.download = "emurb-report.zip";
+    a.download = "pibench-report.zip";
     document.body.appendChild(a);
     a.click();
     a.remove();

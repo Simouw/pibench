@@ -83,7 +83,7 @@ export function ScopePanel() {
         <div style={{ color: "var(--red)", marginBottom: 6 }}>Analog backend unavailable</div>
         {snap.analog_error}
         <div className="dim" style={{ marginTop: 8 }}>
-          Install <b>ngspice</b> (libngspice) or set <code>EMURB_NGSPICE_LIB</code>. Digital parts keep
+          Install <b>ngspice</b> (libngspice) or set <code>PIBENCH_NGSPICE_LIB</code>. Digital parts keep
           running in fallback mode.
         </div>
       </div>
@@ -129,7 +129,7 @@ export function ScopePanel() {
     const blob = new Blob([rows.join("\n") + "\n"], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "emurb-scope.csv";
+    a.download = "pibench-scope.csv";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };

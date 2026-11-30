@@ -3,7 +3,7 @@
 
 The .c files are the deliverable that students copy to a physical Raspberry Pi;
 the project.json files are the same programs packaged with a circuit so they can
-be opened directly in Emurb.  Keeping the generator in the repository makes the
+be opened directly in PiBench.  Keeping the generator in the repository makes the
 relationship auditable.
 """
 import json
@@ -38,7 +38,7 @@ def wire(wid, a, b, color="#3fb950"):
 def project(name, description, comps, wires, code_file, zoom, pan, tick=1):
     code = (EX / code_file).read_text()
     return {
-        "format": "emurb-project",
+        "format": "pibench-project",
         "version": 1,
         "meta": {
             "name": name,

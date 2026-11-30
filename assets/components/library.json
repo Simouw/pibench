@@ -1,7 +1,7 @@
 {
-  "format": "emurb-component-library",
+  "format": "pibench-component-library",
   "version": 1,
-  "generated_by": "emurb-import 0.1.0",
+  "generated_by": "pibench-import 0.1.0",
   "components": [
     {
       "id": "rpi3b",

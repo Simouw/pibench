@@ -1,11 +1,11 @@
-# Emurb virtual WiringPi
+# PiBench virtual WiringPi
 #
 # Builds a drop-in replacement for wiringPi that forwards GPIO operations to
-# the Emurb simulation engine over a Unix domain socket.
+# the PiBench simulation engine over a Unix domain socket.
 #
 # Usage in a student program:
 #   gcc -I include main.c -L build -lwiringpi_virtual -pthread -o main
-#   EMURB_SOCKET=/path/to/sock ./main
+#   PIBENCH_SOCKET=/path/to/sock ./main
 
 CC      ?= cc
 CFLAGS  ?= -O2 -g -Wall -Wextra -Wno-unused-parameter

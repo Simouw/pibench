@@ -1,5 +1,5 @@
 {
-  "format": "emurb-project",
+  "format": "pibench-project",
   "version": 1,
   "meta": {
     "name": "Dual motor control (L293D)",

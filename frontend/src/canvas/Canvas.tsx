@@ -549,7 +549,7 @@ export function Canvas() {
 
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    const part = e.dataTransfer.getData("application/x-emurb-part") || e.dataTransfer.getData("text/plain");
+    const part = e.dataTransfer.getData("application/x-pibench-part") || e.dataTransfer.getData("text/plain");
     if (!part) return;
     if (!manifests[part]) {
       setToast({ kind: "error", message: `Unknown part “${part}”` });

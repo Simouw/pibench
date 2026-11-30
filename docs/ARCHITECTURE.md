@@ -13,11 +13,11 @@
 ## Process and thread model
 
 ```
-┌──────────────────────────── emurb-app (Tauri) ────────────────────────────┐
+┌──────────────────────────── pibench-app (Tauri) ────────────────────────────┐
 │  webview  ◀── http/ws ──┐                                                 │
 │                         │                                                 │
 │  ┌──────────────────────┴──────────┐   ┌─────────────────────────────┐   │
-│  │ emurb-server (tokio)            │   │ Engine thread (std)         │   │
+│  │ pibench-server (tokio)            │   │ Engine thread (std)         │   │
 │  │  REST + WebSocket + static UI   │◀─▶│  doc, netlist, solver, pins │   │
 │  │  project store, import, export  │   │  ISR registry, analyser     │   │
 │  └──────────────┬──────────────────┘   └────────────▲────────────────┘   │
@@ -47,7 +47,7 @@
 ## Wire protocol (C ↔ engine)
 
 Transport: a Unix domain socket in the session directory, bind-mounted into the
-sandbox at `/run/emurb/run.sock`.  Newline-delimited JSON.
+sandbox at `/run/pibench/run.sock`.  Newline-delimited JSON.
 
 Request:
 
@@ -139,7 +139,7 @@ bwrap --unshare-all --die-with-parent --new-session
    the host).
 5. Parse `file:line:col: severity: message` into structured diagnostics for
    Monaco and the Problems panel.
-6. Execute under bubblewrap with `EMURB_SOCKET` pointing at the session socket.
+6. Execute under bubblewrap with `PIBENCH_SOCKET` pointing at the session socket.
 
 Compilers time out after 120 s and are killed by process group.  Programs run
 until they exit or the user stops them; stopping sends `SIGTERM`, waits 120 ms,
@@ -191,7 +191,7 @@ active nets, so a solve is sub-millisecond.
 ## Hybrid analog worker (V1)
 
 ```
-Engine thread ── JSON stdio ── emurb-analog (separate process)
+Engine thread ── JSON stdio ── pibench-analog (separate process)
      │                              │ dlopen(libngspice.so)
      │                              ▼
      │                         ngspice 47 transient

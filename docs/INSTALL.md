@@ -1,10 +1,25 @@
 # Installation
 
-Emurb targets **Arch Linux** (it also builds on any Linux with the same
-libraries).  It runs entirely locally: no account, API key, cloud service or
-network access is required at runtime.
+PiBench targets **Linux** first (Arch Linux is the tested distribution; any
+Linux with the same libraries works).  Prebuilt **Windows** and **macOS**
+bundles are produced from the same code; see the platform notes below.  It runs
+entirely locally: no account, API key, cloud service or network access is
+required at runtime.
 
-## 1. Dependencies
+## 0. Prebuilt bundles
+
+Download the latest release from GitHub or GitLab:
+
+* Linux: `PiBench_<version>_amd64.deb` or `PiBench_<version>_amd64.AppImage`
+* Windows: `PiBench_<version>_x64-setup.exe` (NSIS) or `.msi`
+* macOS: `PiBench_<version>_aarch64.dmg`
+
+On Windows, student C programs are compiled with a GCC toolchain.  Install
+[MSYS2](https://www.msys2.org/), run `pacman -S mingw-w64-x86_64-gcc`, and add
+`C:\msys64\mingw64\bin` to `PATH` (or set `PIBENCH_CC` / `PIBENCH_CXX`).
+Windows cannot use bubblewrap, so programs run without the sandbox.
+
+## 1. Dependencies (Linux source build)
 
 ```bash
 sudo pacman -S --needed \
@@ -38,7 +53,7 @@ bwrap --unshare-all --ro-bind /usr /usr --symlink usr/bin /bin \
       --dev /dev --proc /proc --tmpfs /tmp /bin/true && echo sandbox OK
 ```
 
-If this fails (for example inside a restricted container), Emurb still runs but
+If this fails (for example inside a restricted container), PiBench still runs but
 falls back to rlimits only and prints a warning.  The acceptance tests require a
 working bubblewrap.
 
@@ -48,8 +63,8 @@ The fastest path is the one-command launcher, which builds only what is
 missing and then starts the app:
 
 ```bash
-git clone <repository> emurb
-cd emurb
+git clone <repository> pibench
+cd pibench
 ./run.sh              # desktop; --headless for a browser URL, --debug for a faster first build
 ```
 
@@ -70,12 +85,12 @@ npm run build
 cd ..
 
 # 3. Rust workspace (debug is fine for development)
-cargo build -p emurbd -p emurb-app -p emurb-analog
+cargo build -p pibenchd -p pibench-app -p pibench-analog
 # or, for a faster runtime:
-cargo build --release -p emurbd -p emurb-app
+cargo build --release -p pibenchd -p pibench-app
 ```
 
-The Tauri shell loads the UI from the local Emurb server, so the frontend must
+The Tauri shell loads the UI from the local PiBench server, so the frontend must
 be built before launching (or run Vite separately, see below).
 
 ## 3. Run
@@ -83,7 +98,7 @@ be built before launching (or run Vite separately, see below).
 ### Desktop application
 
 ```bash
-./target/release/emurb-app
+./target/release/pibench-app
 ```
 
 The window opens the local workspace.  The server picks an ephemeral port and a
@@ -92,7 +107,7 @@ fresh 192-bit token, printed to the terminal.
 ### Headless server (browser or automation)
 
 ```bash
-./target/release/emurbd
+./target/release/pibenchd
 ```
 
 It prints a tokenised URL such as:
@@ -108,7 +123,7 @@ from the address bar.
 
 ```bash
 # terminal 1: backend on a fixed port, auth off for local iteration
-EMURB_PORT=7788 EMURB_AUTH=off cargo run -p emurbd
+PIBENCH_PORT=7788 PIBENCH_AUTH=off cargo run -p pibenchd
 
 # terminal 2: Vite dev server with API/WS proxying
 cd frontend && npm run dev
@@ -129,45 +144,56 @@ Layout produced by the installer (the application resolves these relative to
 the executable):
 
 ```
-$PREFIX/bin/emurb
-$PREFIX/bin/emurbd
-$PREFIX/bin/emurb-analog        isolated libngspice worker
-$PREFIX/lib/emurb/components/        component SVGs + manifests
-$PREFIX/lib/emurb/virtual-wiringpi/  headers + libwiringpi.a
-$PREFIX/lib/emurb/examples/          example projects
-$PREFIX/lib/emurb/web/               frontend build
-$PREFIX/lib/emurb/ngspice/           bundled libngspice (if fetched)
+$PREFIX/bin/pibench
+$PREFIX/bin/pibenchd
+$PREFIX/bin/pibench-analog        isolated libngspice worker
+$PREFIX/lib/pibench/components/        component SVGs + manifests
+$PREFIX/lib/pibench/virtual-wiringpi/  headers + libwiringpi.a
+$PREFIX/lib/pibench/examples/          example projects
+$PREFIX/lib/pibench/web/               frontend build
+$PREFIX/lib/pibench/ngspice/           bundled libngspice (if fetched)
 ```
 
 ## 5. Environment variables
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `EMURB_PORT` | `7788` for `emurbd`, `0` (ephemeral) for the desktop app | HTTP port |
-| `EMURB_AUTH` | on | set to `off` to disable the bearer token (development only) |
-| `EMURB_DATA_DIR` | `$XDG_DATA_HOME/emurb` | projects, current project, imports |
-| `EMURB_LIBRARY` | resolved | component library directory |
-| `EMURB_WIRINGPI_DIR` | resolved | directory with `include/` and `build/libwiringpi.a` |
-| `EMURB_EXAMPLES` | resolved | example projects |
-| `EMURB_STATIC_DIR` | resolved | frontend `dist` directory |
-| `EMURB_SANDBOX` | on | set to `off` to disable bubblewrap (not recommended) |
+| `PIBENCH_PORT` | `7788` for `pibenchd`, `0` (ephemeral) for the desktop app | HTTP port |
+| `PIBENCH_AUTH` | on | set to `off` to disable the bearer token (development only) |
+| `PIBENCH_DATA_DIR` | `$XDG_DATA_HOME/pibench` | projects, current project, imports |
+| `PIBENCH_LIBRARY` | resolved | component library directory |
+| `PIBENCH_WIRINGPI_DIR` | resolved | directory with `include/` and `build/libwiringpi.a` |
+| `PIBENCH_EXAMPLES` | resolved | example projects |
+| `PIBENCH_STATIC_DIR` | resolved | frontend `dist` directory |
+| `PIBENCH_SANDBOX` | on | set to `off` to disable bubblewrap (not recommended) |
+| `PIBENCH_CC` | `cc` (`gcc` on Windows) | C compiler for student programs |
+| `PIBENCH_CXX` | `c++` (`g++` on Windows) | C++ compiler and linker |
+| `PIBENCH_ANALOG_WORKER` | resolved | path to the isolated analog worker |
+| `PIBENCH_NGSPICE_LIB` | resolved | path to `libngspice` |
 
 ## 6. Tauri bundles
 
-The desktop binary is the primary deliverable.  An installable bundle can be
-produced with the Tauri CLI:
+The desktop binary is the primary deliverable.  Bundles are built with the
+Tauri CLI (installed as a frontend dev dependency):
 
 ```bash
-cargo install tauri-cli --version '^2'
-cargo tauri build            # .deb under src-tauri/target/release/bundle
+./scripts/build-wiringpi-static.sh
+npm --prefix frontend ci
+npm --prefix frontend run build
+./scripts/stage-sidecar.sh
+npx --prefix frontend tauri build --bundles deb,appimage   # or nsis,msi / dmg
 ```
 
-The `scripts/install.sh` prefix install is the recommended way to deploy on a
-lab machine without root.  When bundling, ship `assets/components`,
-`virtual-wiringpi`, `examples` and `frontend/dist` as resources or copy them
-into `lib/emurb` as the installer does.
+Bundles end up in `target/release/bundle/`.  The resource map in
+`src-tauri/tauri.conf.json` ships `assets/components`, `virtual-wiringpi`,
+`examples` and `frontend/dist`, and the analog worker is bundled as a sidecar.
+`scripts/install.sh` remains the recommended no-root deployment for Linux lab
+machines.
+
+Releases are published automatically for tagged pushes (`v*`) by
+`.github/workflows/release.yml`, which builds Linux, Windows and macOS bundles.
 
 ## 7. Uninstall
 
-Remove the binary directory entries and `$PREFIX/lib/emurb`; your projects
-live in `~/.local/share/emurb` (or `$EMURB_DATA_DIR`) and are not touched.
+Remove the binary directory entries and `$PREFIX/lib/pibench`; your projects
+live in `~/.local/share/pibench` (or `$PIBENCH_DATA_DIR`) and are not touched.

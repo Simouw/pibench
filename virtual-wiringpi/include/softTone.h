@@ -1,5 +1,5 @@
 /*
- * Minimal softTone.h for the Emurb virtual laboratory (unsupported in V0).
+ * Minimal softTone.h for the PiBench virtual laboratory (unsupported in V0).
  */
 #ifndef __SOFT_TONE_H__
 #define __SOFT_TONE_H__

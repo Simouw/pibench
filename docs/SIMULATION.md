@@ -2,7 +2,7 @@
 
 ## Scope: simplified, documented, not SPICE
 
-Emurb V0 is a **logic-level, quasi-static** simulator.  It is designed for
+PiBench V0 is a **logic-level, quasi-static** simulator.  It is designed for
 digital GPIO practicals: LEDs, buttons, switches, a dual H-bridge and DC motors.
 It is **not** a quantitative analog simulator.  There are no capacitors,
 inductors, transistors, op-amps, temperature effects or transient analysis.  It
@@ -11,7 +11,7 @@ does not build a SPICE engine from scratch; the future path for analog work is
 
 The important consequence: a student can trust the *logic* (which pin drives
 which net, whether an LED lights, which way a motor turns, how duty affects
-speed) but should not use Emurb to predict precise currents, rise times or
+speed) but should not use PiBench to predict precise currents, rise times or
 analog behaviour.
 
 ## Nets
@@ -213,7 +213,7 @@ None of these was embedded in V0; none was reimplemented from scratch.
 
 Circuits containing a capacitor, diode/Zener, NPN transistor, potentiometer or
 signal source are automatically solved by **ngspice 47** through the isolated
-`emurb-analog` worker; all other circuits keep the fast digital solver and never
+`pibench-analog` worker; all other circuits keep the fast digital solver and never
 pay the analog cost.
 
 ### Mapping

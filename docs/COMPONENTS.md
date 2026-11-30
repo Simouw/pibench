@@ -77,7 +77,7 @@ Coordinates are SVG user units (96 dpi pixels) in the artwork's own space.
 ### Bundled library (reproducible)
 
 ```bash
-cargo run -p emurb-import -- build \
+cargo run -p pibench-import -- build \
   vendor/fritzing-parts assets/overlays assets/components
 ```
 
@@ -89,14 +89,14 @@ writes `library.json`.
 
 ```bash
 # Fritzing part in a tree
-cargo run -p emurb-import -- fzp \
+cargo run -p pibench-import -- fzp \
   vendor/fritzing-parts/core/LED-generic-3mm.fzp vendor/fritzing-parts out
 
 # .fzpz package (zip with a .fzp + svgs)
-cargo run -p emurb-import -- fzpz ~/Downloads/part.fzpz out
+cargo run -p pibench-import -- fzpz ~/Downloads/part.fzpz out
 
 # bare SVG (connector ids matching connector*/pin*/pad* become terminals)
-cargo run -p emurb-import -- svg my-part.svg out
+cargo run -p pibench-import -- svg my-part.svg out
 ```
 
 The importer uses `usvg` to resolve nested SVG transforms and absolute bounding
@@ -112,7 +112,7 @@ reported in the import dialog and the inspector.
 
 1. Write an overlay with `sim.model` and semantic terminals.
 2. Add parameters under `sim.params`.
-3. Implement the model in `crates/emurb-core/src/circuit.rs`:
+3. Implement the model in `crates/pibench-core/src/circuit.rs`:
    * add a config struct and parse it in `Circuit::build`;
    * add its elements in `build_elements`;
    * compute its state in `solve`;
@@ -174,15 +174,15 @@ A new component with an **existing** model needs only:
 1. `assets/overlays/<name>.json` — slug, name, category, connectors, `sim.model`
    and `sim.params`, attribution;
 2. the FZP/FZPZ/SVG artwork (the importer extracts connector anchors);
-3. `cargo run -p emurb-import -- build vendor/fritzing-parts assets/overlays assets/components`.
+3. `cargo run -p pibench-import -- build vendor/fritzing-parts assets/overlays assets/components`.
 
 No Rust change is required.  Validation (`/api/project/validate` and the engine)
 checks terminals and model names.
 
 A **new simulation model** requires:
 
-1. a config struct and parser in `crates/emurb-core/src/circuit.rs`;
-2. a netlist mapping in `crates/emurb-core/src/analog.rs` (or an element in the
+1. a config struct and parser in `crates/pibench-core/src/circuit.rs`;
+2. a netlist mapping in `crates/pibench-core/src/analog.rs` (or an element in the
    digital solver) and a read-back in `solve_analog`;
 3. an inspector branch and, if animated, an overlay in `Canvas.tsx`;
 4. a solver/analog test and a datasheet/reference note in the manifest

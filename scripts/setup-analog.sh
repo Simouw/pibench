@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fetch libngspice for Emurb's hybrid analog mode on Arch Linux (no root).
+# Fetch libngspice for PiBench's hybrid analog mode on Arch Linux (no root).
 #
 #   ./scripts/setup-analog.sh
 #
@@ -18,7 +18,7 @@ if ! command -v curl >/dev/null || ! command -v tar >/dev/null; then
   exit 1
 fi
 mkdir -p "$DEST"
-TMP="$(mktemp -d /tmp/emurb-ngspice.XXXXXX)"
+TMP="$(mktemp -d /tmp/pibench-ngspice.XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT
 echo "==> downloading the Arch ngspice package (once, for offline use afterwards)"
 curl -fL https://archlinux.org/packages/extra/x86_64/ngspice/download/ -o "$TMP/ngspice.pkg.tar.zst"

@@ -1,5 +1,5 @@
 /*
- * Minimal wiringPiSPI.h for the Emurb virtual laboratory (unsupported in V0).
+ * Minimal wiringPiSPI.h for the PiBench virtual laboratory (unsupported in V0).
  */
 #ifndef __WIRING_PI_SPI_H__
 #define __WIRING_PI_SPI_H__

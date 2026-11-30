@@ -49,7 +49,7 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
         />
       </div>
       <div className="dim" style={{ fontSize: 11, marginTop: 10 }}>
-        Saved locally in the Emurb data directory. Projects are plain JSON and work offline.
+        Saved locally in the PiBench data directory. Projects are plain JSON and work offline.
       </div>
     </Modal>
   );
@@ -165,7 +165,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (project) document.title = `${project.meta.name || "Untitled"} — Emurb`;
+    if (project) document.title = `${project.meta.name || "Untitled"} — PiBench`;
   }, [project?.meta.name]);
 
   useEffect(() => {
@@ -216,7 +216,7 @@ export default function App() {
       <div style={{ display: "grid", placeItems: "center", height: "100%" }}>
         <div style={{ textAlign: "center", color: "var(--muted)" }}>
           <div style={{ fontSize: 15, letterSpacing: "0.16em", fontWeight: 700, color: "var(--text)" }}>
-            EMURB
+            PIBENCH
           </div>
           <div style={{ marginTop: 8 }}>Starting the local laboratory…</div>
         </div>
@@ -242,7 +242,7 @@ export default function App() {
             fontSize: 11,
           }}
         >
-          The local simulation service is not connected. Retrying… check that the Emurb server is
+          The local simulation service is not connected. Retrying… check that the PiBench server is
           running.
         </div>
       )}

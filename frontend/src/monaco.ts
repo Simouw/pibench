@@ -9,7 +9,7 @@ import { loader } from "@monaco-editor/react";
 
 loader.config({ monaco });
 
-monaco.editor.defineTheme("emurb", {
+monaco.editor.defineTheme("pibench", {
   base: "vs-dark",
   inherit: true,
   rules: [
@@ -42,7 +42,7 @@ monaco.editor.defineTheme("emurb", {
   },
 });
 
-const KEY = "emurb.monaco.view";
+const KEY = "pibench.monaco.view";
 
 export function installMonaco() {
   // nothing: importing this module installs the worker + theme

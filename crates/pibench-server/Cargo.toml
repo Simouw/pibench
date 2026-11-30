@@ -1,0 +1,24 @@
+[package]
+name = "pibench-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Local HTTP/WebSocket API for the PiBench laboratory"
+
+[dependencies]
+pibench-proto = { path = "../pibench-proto" }
+pibench-core = { path = "../pibench-core" }
+pibench-import = { path = "../pibench-import" }
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+tokio.workspace = true
+tower-http.workspace = true
+parking_lot.workspace = true
+zip.workspace = true
+rustc-hash.workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+reqwest = { version = "0.12", features = ["json", "blocking"] }

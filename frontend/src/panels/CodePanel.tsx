@@ -38,7 +38,7 @@ export function CodePanel() {
           endLineNumber: Math.max(1, d.line || 1),
           endColumn: Math.max(2, (d.column || 1) + 1),
         }));
-      monaco.editor.setModelMarkers(model, "emurb", markers);
+      monaco.editor.setModelMarkers(model, "pibench", markers);
     }
   }, [diags, active]);
 
@@ -120,7 +120,7 @@ export function CodePanel() {
           height="100%"
           path={active}
           language="cpp"
-          theme="emurb"
+          theme="pibench"
           value={code}
           onMount={onMount}
           onChange={(v) => setCode(active, v ?? "")}

@@ -47,7 +47,7 @@ export function TopBar({
   return (
     <header className="topbar">
       <div className="brand">
-        <span className="brand-name">EMURB</span>
+        <span className="brand-name">PIBENCH</span>
         <span className="brand-sub">virtual electronics lab</span>
       </div>
       <div className="topbar-sep" />

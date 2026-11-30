@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x86_64
+            platform: ubuntu-24.04
+            bundles: deb,appimage
+          - name: Windows x86_64
+            platform: windows-latest
+            bundles: nsis,msi
+          - name: macOS universal
+            platform: macos-latest
+            bundles: dmg
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev patchelf build-essential curl wget file libxdo-dev \
+            libssl-dev bubblewrap
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+
+      - name: Install virtual WiringPi (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: ./scripts/build-wiringpi-static.sh
+
+      - name: Set up MSYS2 MinGW-w64
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc
+          path-type: inherit
+
+      - name: Install virtual WiringPi (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: ./scripts/build-wiringpi-windows.sh
+
+      - name: Build frontend
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run build
+
+      - name: Stage analog worker sidecar
+        shell: bash
+        run: ./scripts/stage-sidecar.sh
+
+      - name: Build and publish bundles
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "PiBench ${{ github.ref_name }}"
+          releaseBody: |
+            PiBench ${{ github.ref_name }} — virtual Raspberry Pi electronics laboratory.
+
+            Linux: `.deb` and `.AppImage`.
+            Windows: `.msi` and NSIS `.exe` installer.
+            macOS: `.dmg`.
+
+            Windows builds need a C compiler for student programs. Install
+            MSYS2 and add `C:\msys64\mingw64\bin` to `PATH`, or point
+            `PIBENCH_CC`/`PIBENCH_CXX` at a GCC installation.
+          releaseDraft: false
+          prerelease: false
+          args: --bundles ${{ matrix.bundles }}

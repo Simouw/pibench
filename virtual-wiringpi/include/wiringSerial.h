@@ -1,5 +1,5 @@
 /*
- * Minimal wiringSerial.h for the Emurb virtual laboratory (unsupported in V0).
+ * Minimal wiringSerial.h for the PiBench virtual laboratory (unsupported in V0).
  */
 #ifndef __WIRING_PI_SERIAL_H__
 #define __WIRING_PI_SERIAL_H__

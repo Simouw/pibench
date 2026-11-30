@@ -7,7 +7,7 @@ level.
 
 ## Summary of decisions
 
-| Project | Role in Emurb | Verdict |
+| Project | Role in PiBench | Verdict |
 |---|---|---|
 | Fritzing parts | Component artwork + connector/bus metadata | **Adopted** via importer (CC BY-SA 3.0 assets) |
 | Fritzing app | Reference for part semantics | Not embedded (GPL, Qt desktop app) |
@@ -30,8 +30,8 @@ embedded is recorded.
 | Project | Build action | Result |
 |---|---|---|
 | wokwi-elements | `npm install && npm run build` | **built** — `dist/esm`, CJS and the minified web-component bundle |
-| monaco-editor | built into the Emurb frontend | **built** — production Vite bundle |
-| fritzing-parts | consumed by `emurb-import build` | **built** — 10 manifests, 840 breadboard connectors, 136 buses |
+| monaco-editor | built into the PiBench frontend | **built** — production Vite bundle |
+| fritzing-parts | consumed by `pibench-import build` | **built** — 10 manifests, 840 breadboard connectors, 136 buses |
 | WiringPi | `make` in `virtual-wiringpi` against its API/tables | **built** — static and shared virtual library |
 | wiringPi-mock | CMake project inspected | not built: every function is an empty stub, nothing to reuse |
 | circuitjs1 | prebuilt `war/` inspected; GWT/Java build not run | not built: full simulator with its own netlist/UI |
@@ -79,12 +79,12 @@ Inspected: `core/*.fzp` (1797 parts), `svg/core/breadboard/*.svg`, the
   together, which is physically correct and is imported as internal nets.
 * The L293D part exposes all 16 pins and a ground bus for pins 4/5/12/13.
 * Licence: all Fritzing part graphics and documentation are CC BY-SA 3.0.
-  Emurb ships the original artwork unmodified inside `assets/components/*` and
+  PiBench ships the original artwork unmodified inside `assets/components/*` and
   attributes each part in its manifest and in `THIRD_PARTY.md`.  The
   application code is GPL-3.0-or-later; the assets remain CC BY-SA 3.0.
 
 Reuse decision: **import, do not redraw**. The importer is a real, general
-implementation (`emurb-import`) usable from the CLI and from the application.
+implementation (`pibench-import`) usable from the CLI and from the application.
 
 ## Fritzing app
 
@@ -143,9 +143,9 @@ the pin tables (`pinToGpioR2`, `physToGpioR2`), `delay/millis/micros`,
 * The header API is reused (with attribution) so student programs compile
   unchanged; the implementation is replaced by a socket-backed backend.
 * Pin numbering tables are reproduced as factual data in
-  `crates/emurb-core/src/model.rs` and the C library.
+  `crates/pibench-core/src/model.rs` and the C library.
 * Important quirk honoured: wiringPi numbers 17–20 map to BCM 28–31, which are
-  P5-only pins and are **not** on the 40-pin header; Emurb reports them as
+  P5-only pins and are **not** on the 40-pin header; PiBench reports them as
   unavailable instead of silently driving a nonexistent pin.
 
 ## CircuitJS1

@@ -1,12 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/emurb-proto",
-    "crates/emurb-import",
-    "crates/emurb-core",
-    "crates/emurb-analog",
-    "crates/emurb-server",
-    "crates/emurbd",
+    "crates/pibench-proto",
+    "crates/pibench-import",
+    "crates/pibench-core",
+    "crates/pibench-analog",
+    "crates/pibench-server",
+    "crates/pibenchd",
     "src-tauri",
 ]
 

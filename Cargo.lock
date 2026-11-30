@@ -883,99 +883,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4ef6b89e5b37196644d8796de5268852ff179b44e96276cf4290264843743bb7"
 
 [[package]]
-name = "emurb-analog"
-version = "0.1.0"
-dependencies = [
- "libloading 0.8.9",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "emurb-app"
-version = "0.1.0"
-dependencies = [
- "emurb-server",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tokio",
- "url",
-]
-
-[[package]]
-name = "emurb-core"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "arc-swap",
- "crossbeam-channel",
- "emurb-import",
- "emurb-proto",
- "libc",
- "parking_lot",
- "rustc-hash",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "zip",
-]
-
-[[package]]
-name = "emurb-import"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "emurb-proto",
- "roxmltree 0.20.0",
- "serde",
- "serde_json",
- "tempfile",
- "usvg",
- "zip",
-]
-
-[[package]]
-name = "emurb-proto"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "emurb-server"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "axum",
- "emurb-core",
- "emurb-import",
- "emurb-proto",
- "parking_lot",
- "reqwest 0.12.28",
- "rustc-hash",
- "serde",
- "serde_json",
- "tempfile",
- "tokio",
- "tower-http",
- "zip",
-]
-
-[[package]]
-name = "emurbd"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "emurb-server",
- "tokio",
-]
-
-[[package]]
 name = "encoding_rs"
 version = "0.8.44"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2831,6 +2738,99 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c6fd9027e2d9319be6349febd1db4e8d02aa544921200c9b777720ac34a3aa89"
 dependencies = [
  "siphasher",
+]
+
+[[package]]
+name = "pibench-analog"
+version = "0.1.0"
+dependencies = [
+ "libloading 0.8.9",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "pibench-app"
+version = "0.1.0"
+dependencies = [
+ "pibench-server",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tokio",
+ "url",
+]
+
+[[package]]
+name = "pibench-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "arc-swap",
+ "crossbeam-channel",
+ "libc",
+ "parking_lot",
+ "pibench-import",
+ "pibench-proto",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "zip",
+]
+
+[[package]]
+name = "pibench-import"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "pibench-proto",
+ "roxmltree 0.20.0",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "usvg",
+ "zip",
+]
+
+[[package]]
+name = "pibench-proto"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "pibench-server"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "parking_lot",
+ "pibench-core",
+ "pibench-import",
+ "pibench-proto",
+ "reqwest 0.12.28",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tower-http",
+ "zip",
+]
+
+[[package]]
+name = "pibenchd"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "pibench-server",
+ "tokio",
 ]
 
 [[package]]

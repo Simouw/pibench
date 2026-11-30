@@ -1,8 +1,9 @@
 /*
- * wiringpi_virtual.c - virtual wiringPi implementation for Emurb
+ * wiringpi_virtual.c - virtual wiringPi implementation for PiBench
  *
- * Forwards GPIO operations over a Unix domain socket to the Emurb simulation
- * engine.  No host GPIO device is ever opened.  See ../README.md.
+ * Forwards GPIO operations over a Unix domain socket (Linux/macOS) or a
+ * loopback TCP connection (Windows) to the PiBench simulation engine.  No host
+ * GPIO device is ever opened.  See ../README.md.
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -13,7 +14,6 @@
 #include "softPwm.h"
 
 #include <errno.h>
-#include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
 #include <stdarg.h>
@@ -21,12 +21,39 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
+
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+/* windows.h declares a struct named INPUT, which clashes with wiringPi's
+ * numbering enum.  Rename it just for the system headers. */
+#define INPUT PIBENCH_WIN_INPUT
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+#undef INPUT
+#define close closesocket
+#define MSG_NOSIGNAL 0
+#define IO_LEN(x) ((int)(x))
+typedef SOCKET fd_t;
+#define FD_INVALID INVALID_SOCKET
+#define FD_IS_INVALID(fd) ((fd) == INVALID_SOCKET)
+#define SOCK_EINTR WSAEINTR
+#define sock_errno() WSAGetLastError()
+#else
+#include <fcntl.h>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <sys/types.h>
 #include <sys/un.h>
-#include <time.h>
 #include <unistd.h>
+#define IO_LEN(x) (x)
+typedef int fd_t;
+#define FD_INVALID (-1)
+#define FD_IS_INVALID(fd) ((fd) < 0)
+#define SOCK_EINTR EINTR
+#define sock_errno() errno
+#endif
 
 #define JSMN_STATIC
 #include "../third_party/jsmn.h"
@@ -45,7 +72,7 @@ static pthread_mutex_t g_write_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t g_pend_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_pend_cv = PTHREAD_COND_INITIALIZER;
 
-static int g_fd = -1;
+static fd_t g_fd = FD_INVALID;
 static int g_connected = 0;
 static int g_hello_sent = 0;
 static int g_setup_done = 0;
@@ -71,10 +98,61 @@ static pending_t g_pend[PEND_SLOTS];
 /* small helpers                                                       */
 /* ------------------------------------------------------------------ */
 
+#ifdef _WIN32
+#ifndef CLOCK_REALTIME
+#define CLOCK_REALTIME 0
+#endif
+#ifndef CLOCK_MONOTONIC
+#define CLOCK_MONOTONIC 1
+#endif
+static void pibench_clock_gettime(int clk, struct timespec *ts) {
+  if (clk == CLOCK_REALTIME) {
+    FILETIME ft;
+    ULARGE_INTEGER u;
+    GetSystemTimePreciseAsFileTime(&ft);
+    u.LowPart = ft.dwLowDateTime;
+    u.HighPart = ft.dwHighDateTime;
+    u.QuadPart -= 116444736000000000ULL; /* 1601 -> 1970 */
+    ts->tv_sec = (time_t)(u.QuadPart / 10000000ULL);
+    ts->tv_nsec = (long)((u.QuadPart % 10000000ULL) * 100ULL);
+  } else {
+    static LARGE_INTEGER freq;
+    LARGE_INTEGER counter;
+    if (freq.QuadPart == 0)
+      QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&counter);
+    ts->tv_sec = (time_t)(counter.QuadPart / freq.QuadPart);
+    ts->tv_nsec = (long)(((counter.QuadPart % freq.QuadPart) * 1000000000LL) /
+                         freq.QuadPart);
+  }
+}
+#define clock_gettime pibench_clock_gettime
+#endif
+
 static uint64_t now_us(void) {
   struct timespec ts;
   clock_gettime(CLOCK_MONOTONIC, &ts);
   return (uint64_t)ts.tv_sec * 1000000ull + (uint64_t)ts.tv_nsec / 1000ull;
+}
+
+static void os_sleep_ns(long ns) {
+  if (ns <= 0)
+    return;
+#ifdef _WIN32
+  if (ns >= 1000000L) {
+    Sleep((DWORD)(ns / 1000000L));
+  } else {
+    uint64_t end = now_us() + (uint64_t)(ns / 1000L);
+    while (now_us() < end) {
+    }
+  }
+#else
+  struct timespec sleeper, dummy;
+  sleeper.tv_sec = (time_t)(ns / 1000000000L);
+  sleeper.tv_nsec = (long)(ns % 1000000000L);
+  while (nanosleep(&sleeper, &dummy) == -1 && errno == EINTR)
+    sleeper = dummy;
+#endif
 }
 
 static uint64_t g_epoch_us;
@@ -104,9 +182,9 @@ static void json_escape(const char *in, char *out, size_t outlen) {
 static int write_all(const char *buf, size_t len) {
   size_t off = 0;
   while (off < len) {
-    ssize_t n = send(g_fd, buf + off, len - off, MSG_NOSIGNAL);
+    long long n = send(g_fd, buf + off, IO_LEN(len - off), MSG_NOSIGNAL);
     if (n < 0) {
-      if (errno == EINTR)
+      if (sock_errno() == SOCK_EINTR)
         continue;
       return -1;
     }
@@ -217,7 +295,7 @@ static void irq_enqueue(uint32_t slot, int pin, int value, int edge,
   if (next == g_irq_tail) {
     if (!g_irq_dropped) {
       fprintf(stderr,
-              "emurb-wiringpi: interrupt queue overflow; dropping events\n");
+              "pibench-wiringpi: interrupt queue overflow; dropping events\n");
     }
     g_irq_dropped = 1;
   } else {
@@ -347,12 +425,12 @@ static void *reader_thread(void *arg) {
     return NULL;
 
   for (;;) {
-    int fd = g_fd;
-    if (fd < 0)
+    fd_t fd = g_fd;
+    if (FD_IS_INVALID(fd))
       break;
-    ssize_t n = recv(fd, buf + len, (1 << 20) - 1 - len, 0);
+    long long n = recv(fd, buf + len, IO_LEN((1 << 20) - 1 - len), 0);
     if (n < 0) {
-      if (errno == EINTR)
+      if (sock_errno() == SOCK_EINTR)
         continue;
       break;
     }
@@ -402,12 +480,53 @@ static void *reader_thread(void *arg) {
 /* ------------------------------------------------------------------ */
 
 static int connect_engine(void) {
-  const char *path = getenv("EMURB_SOCKET");
+#ifdef _WIN32
+  const char *port = getenv("PIBENCH_TCP_PORT");
+  if (!port || !*port) {
+    fprintf(stderr,
+            "pibench-wiringpi: PIBENCH_TCP_PORT is not set.\n"
+            "  This is the PiBench *virtual* wiringPi library. Run the program\n"
+            "  from the PiBench laboratory; it cannot drive real Raspberry Pi GPIO.\n");
+    return -1;
+  }
+  static int wsa_ready = 0;
+  if (!wsa_ready) {
+    WSADATA wsa;
+    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
+      fprintf(stderr, "pibench-wiringpi: WSAStartup failed\n");
+      return -1;
+    }
+    wsa_ready = 1;
+  }
+  struct addrinfo hints, *res = NULL;
+  memset(&hints, 0, sizeof hints);
+  hints.ai_family = AF_INET;
+  hints.ai_socktype = SOCK_STREAM;
+  if (getaddrinfo("127.0.0.1", port, &hints, &res) != 0 || !res) {
+    fprintf(stderr, "pibench-wiringpi: cannot resolve 127.0.0.1:%s\n", port);
+    return -1;
+  }
+  fd_t fd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
+  if (FD_IS_INVALID(fd)) {
+    fprintf(stderr, "pibench-wiringpi: socket(): %d\n", sock_errno());
+    freeaddrinfo(res);
+    return -1;
+  }
+  if (connect(fd, res->ai_addr, (int)res->ai_addrlen) != 0) {
+    fprintf(stderr, "pibench-wiringpi: cannot connect to 127.0.0.1:%s: %d\n",
+            port, sock_errno());
+    close(fd);
+    freeaddrinfo(res);
+    return -1;
+  }
+  freeaddrinfo(res);
+#else
+  const char *path = getenv("PIBENCH_SOCKET");
   if (!path || !*path) {
     fprintf(stderr,
-            "emurb-wiringpi: EMURB_SOCKET is not set.\n"
-            "  This is the Emurb *virtual* wiringPi library. Run the program\n"
-            "  from the Emurb laboratory, or set EMURB_SOCKET to a simulation\n"
+            "pibench-wiringpi: PIBENCH_SOCKET is not set.\n"
+            "  This is the PiBench *virtual* wiringPi library. Run the program\n"
+            "  from the PiBench laboratory, or set PIBENCH_SOCKET to a simulation\n"
             "  engine socket. It cannot drive real Raspberry Pi GPIO.\n");
     return -1;
   }
@@ -415,22 +534,23 @@ static int connect_engine(void) {
   memset(&sa, 0, sizeof sa);
   sa.sun_family = AF_UNIX;
   if (strlen(path) >= sizeof sa.sun_path) {
-    fprintf(stderr, "emurb-wiringpi: socket path too long: %s\n", path);
+    fprintf(stderr, "pibench-wiringpi: socket path too long: %s\n", path);
     return -1;
   }
   strcpy(sa.sun_path, path);
 
-  int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
-  if (fd < 0) {
-    fprintf(stderr, "emurb-wiringpi: socket(): %s\n", strerror(errno));
+  fd_t fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+  if (FD_IS_INVALID(fd)) {
+    fprintf(stderr, "pibench-wiringpi: socket(): %s\n", strerror(errno));
     return -1;
   }
   if (connect(fd, (struct sockaddr *)&sa, sizeof sa) != 0) {
-    fprintf(stderr, "emurb-wiringpi: cannot connect to %s: %s\n", path,
+    fprintf(stderr, "pibench-wiringpi: cannot connect to %s: %s\n", path,
             strerror(errno));
     close(fd);
     return -1;
   }
+#endif
   g_fd = fd;
   g_connected = 1;
   if (!g_irq_thread_started) {
@@ -531,14 +651,14 @@ static int rpc(const char *body, long *out, char *errbuf, size_t errlen) {
 static void rpc_void(const char *body) {
   char err[256];
   if (rpc(body, NULL, err, sizeof err) != 0 && err[0]) {
-    fprintf(stderr, "emurb-wiringpi: %s\n", err);
+    fprintf(stderr, "pibench-wiringpi: %s\n", err);
   }
 }
 
 static int rpc_checked(const char *body, long *out, const char *what) {
   char err[512];
   if (rpc(body, out, err, sizeof err) != 0) {
-    fprintf(stderr, "emurb-wiringpi: %s: %s\n", what, err);
+    fprintf(stderr, "pibench-wiringpi: %s: %s\n", what, err);
     return -1;
   }
   return 0;
@@ -562,7 +682,7 @@ static void vdiag(const char *fmt, ...) {
   va_start(ap, fmt);
   vsnprintf(msg, sizeof msg, fmt, ap);
   va_end(ap);
-  fprintf(stderr, "emurb-wiringpi: %s\n", msg);
+  fprintf(stderr, "pibench-wiringpi: %s\n", msg);
   vdiag_send("warn", msg);
 }
 
@@ -804,7 +924,7 @@ static int isr_register(int pin, int edge, void (*fn)(void),
   long bcm = -1;
   char err[512];
   if (rpc(body, &bcm, err, sizeof err) != 0) {
-    fprintf(stderr, "emurb-wiringpi: wiringPiISR: %s\n", err);
+    fprintf(stderr, "pibench-wiringpi: wiringPiISR: %s\n", err);
     pthread_mutex_lock(&g_isr_lock);
     g_isr[idx].used = 0;
     pthread_mutex_unlock(&g_isr_lock);
@@ -851,11 +971,7 @@ int wiringPiISRStop(int pin) {
 /* ------------------------------------------------------------------ */
 
 void delay(unsigned int ms) {
-  struct timespec sleeper, dummy;
-  sleeper.tv_sec = (time_t)(ms / 1000);
-  sleeper.tv_nsec = (long)(ms % 1000) * 1000000L;
-  while (nanosleep(&sleeper, &dummy) == -1 && errno == EINTR)
-    sleeper = dummy;
+  os_sleep_ns((long)ms * 1000000L);
 }
 
 void delayMicrosecondsHard(unsigned int us) {
@@ -871,11 +987,7 @@ void delayMicroseconds(unsigned int us) {
     delayMicrosecondsHard(us);
     return;
   }
-  struct timespec sleeper;
-  sleeper.tv_sec = us / 1000000;
-  sleeper.tv_nsec = (long)(us % 1000000) * 1000L;
-  while (nanosleep(&sleeper, NULL) == -1 && errno == EINTR) {
-  }
+  os_sleep_ns((long)us * 1000L);
 }
 
 unsigned int millis(void) { return (unsigned int)((now_us() - g_epoch_us) / 1000ull); }
@@ -1129,7 +1241,7 @@ int softPwmCreate(int pin, int initialValue, int pwmRange) {
            pin, initialValue, pwmRange);
   char err[256];
   if (rpc(body, NULL, err, sizeof err) != 0) {
-    fprintf(stderr, "emurb-wiringpi: softPwmCreate: %s\n", err);
+    fprintf(stderr, "pibench-wiringpi: softPwmCreate: %s\n", err);
     pthread_mutex_lock(&sp_lock);
     sp_range[pin] = 0;
     pthread_mutex_unlock(&sp_lock);
@@ -1178,18 +1290,20 @@ void softPwmStop(int pin) {
 /* constructor                                                         */
 /* ------------------------------------------------------------------ */
 
-__attribute__((constructor)) static void emurb_wiringpi_init(void) {
+__attribute__((constructor)) static void pibench_wiringpi_init(void) {
+#ifndef _WIN32
   signal(SIGPIPE, SIG_IGN);
+#endif
   g_epoch_us = now_us();
 }
 
-__attribute__((destructor)) static void emurb_wiringpi_fini(void) {
+__attribute__((destructor)) static void pibench_wiringpi_fini(void) {
   if (g_connected) {
     char body[] = "\"op\":\"bye\"";
     char err[64];
     rpc(body, NULL, err, sizeof err);
     g_connected = 0;
-    if (g_fd >= 0)
+    if (!FD_IS_INVALID(g_fd))
       close(g_fd);
   }
 }

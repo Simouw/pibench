@@ -1,4 +1,4 @@
-# Emurb progress tracker
+# PiBench progress tracker
 
 Updated: 2026-11-30 — **V1 intermediate release**
 
@@ -9,7 +9,7 @@ full V1 brief; the authoritative gap report is `docs/V1-STATUS.md`.
 
 ## V1 delivered (verified)
 
-- [x] Isolated libngspice worker (`emurb-analog`), segmented transient co-simulation.
+- [x] Isolated libngspice worker (`pibench-analog`), segmented transient co-simulation.
 - [x] RC accuracy 0.15 % vs analytic; diode, potentiometer and signal-source validation.
 - [x] Analog components: ceramic/electrolytic capacitors, 1N4001, 3.6 V Zener,
       2N3904 NPN, 10 k trimmer, sine/square/triangle signal sources.

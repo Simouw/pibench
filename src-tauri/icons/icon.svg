@@ -12,5 +12,5 @@
   <circle cx="392" cy="110" r="44" fill="#ff5a4e" opacity="0.22"/>
   <circle cx="392" cy="110" r="24" fill="#ff5a4e"/>
   <circle cx="392" cy="110" r="11" fill="#ffd7d3"/>
-  <text x="256" y="470" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="54" font-weight="700" letter-spacing="10" fill="#8d97a5">EMURB</text>
+  <text x="256" y="470" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="54" font-weight="700" letter-spacing="10" fill="#8d97a5">PIBENCH</text>
 </svg>

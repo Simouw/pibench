@@ -98,7 +98,7 @@ export function LibraryPanel() {
                     : `${m.name}\n${m.description}\n\nVisual-only part: it can be wired but has no simulation model.`
                 }
                 onDragStart={(e) => {
-                  e.dataTransfer.setData("application/x-emurb-part", m.id);
+                  e.dataTransfer.setData("application/x-pibench-part", m.id);
                   e.dataTransfer.setData("text/plain", m.id);
                   e.dataTransfer.effectAllowed = "copy";
                 }}

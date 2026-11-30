@@ -1,6 +1,6 @@
 # virtual-wiringpi
 
-A drop-in WiringPi implementation that sends GPIO operations to the Emurb
+A drop-in WiringPi implementation that sends GPIO operations to the PiBench
 simulation engine over a Unix domain socket.  It never touches host GPIO
 devices and never replaces a system wiringPi installation.
 
@@ -15,7 +15,7 @@ Manual use:
 
 ```bash
 gcc -I include main.c build/libwiringpi.a -pthread -lm -o program
-EMURB_SOCKET=/run/emurb/run.sock ./program
+PIBENCH_SOCKET=/run/pibench/run.sock ./program
 ```
 
 See `../docs/WIRINGPI.md` for the API matrix and numbering tables.

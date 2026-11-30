@@ -13,23 +13,23 @@ or from the browser-level suite.  Nothing is validated by screenshots alone.
 cargo test --workspace
 
 # a single area, with traces
-cargo test -p emurb-core --test motor -- --nocapture
-cargo test -p emurb-core --test advanced -- --nocapture
-cargo test -p emurb-core --test e2e -- --nocapture
-cargo test -p emurb-server --test api -- --nocapture
-cargo test -p emurb-server --test examples -- --nocapture
-cargo test -p emurb-import --test import -- --nocapture
+cargo test -p pibench-core --test motor -- --nocapture
+cargo test -p pibench-core --test advanced -- --nocapture
+cargo test -p pibench-core --test e2e -- --nocapture
+cargo test -p pibench-server --test api -- --nocapture
+cargo test -p pibench-server --test examples -- --nocapture
+cargo test -p pibench-import --test import -- --nocapture
 ```
 
 The end-to-end suites require `bubblewrap` and `gcc`; they assert that the
 sandbox is available rather than silently running unsandboxed.
 
-The browser suite is driven by Playwright against a live `emurbd`:
+The browser suite is driven by Playwright against a live `pibenchd`:
 
 ```bash
-EMURB_PORT=7799 EMURB_AUTH=off cargo run -p emurbd &
+PIBENCH_PORT=7799 PIBENCH_AUTH=off cargo run -p pibenchd &
 cd tests/ui && npm install
-EMURB_URL=http://127.0.0.1:7799 node run-ui-tests.mjs
+PIBENCH_URL=http://127.0.0.1:7799 node run-ui-tests.mjs
 ```
 
 ## Results — 30 November 2026
@@ -47,17 +47,17 @@ Rust suites:
 
 | Suite | Tests | What it proves |
 |---|---:|---|
-| `emurb-core` model | 1 | physical/BCM/wiringPi maps are consistent, incl. P5-only pins rejected |
-| `emurb-core` engine | 4 | PWM range→duty semantics, unsupported PWM pins, setup requirement, softPWM clamp/stop |
-| `emurb-core` solver | 10 | LED current, PWM duty, pull-up/down, L293D both directions, GPIO overcurrent, output conflict, disconnected LED, breadboard row buses, direct short, Pi 3B/Zero header |
-| `emurb-core` e2e | 3 | real C blink + button read, infinite-loop stop and GPIO reset, compiler diagnostic locations |
-| `emurb-core` motor | 4 | two motors, both directions, PWM speed, 0 % stop, numbering modes, invalid physical pin, project round-trip |
-| `emurb-core` advanced | 3 | hardware PWM brightness/frequency, ISR callback on button edges, restart without stale GPIO |
-| `emurb-core` analog | 6 | ngspice RC vs analytic, capacitor charge/discharge from C, diode rectification, potentiometer divider, signal generator, scope/cap state |
-| `emurb-core` adversarial | 7 | sandbox host/network isolation, multithreaded GPIO, 2500 rapid writes, live circuit edit, 150-resistor netlist, engine/solver throughput |
-| `emurb-import` | 4 | FZP with transforms/buses, FZPZ archive, bare SVG, manifest overlay |
-| `emurb-server` API | 3 | project run via HTTP, save/open, byte-identical source export, token auth, bad-document rejection |
-| `emurb-server` examples | 1 | all six examples validate electrically and compile |
+| `pibench-core` model | 1 | physical/BCM/wiringPi maps are consistent, incl. P5-only pins rejected |
+| `pibench-core` engine | 4 | PWM range→duty semantics, unsupported PWM pins, setup requirement, softPWM clamp/stop |
+| `pibench-core` solver | 10 | LED current, PWM duty, pull-up/down, L293D both directions, GPIO overcurrent, output conflict, disconnected LED, breadboard row buses, direct short, Pi 3B/Zero header |
+| `pibench-core` e2e | 3 | real C blink + button read, infinite-loop stop and GPIO reset, compiler diagnostic locations |
+| `pibench-core` motor | 4 | two motors, both directions, PWM speed, 0 % stop, numbering modes, invalid physical pin, project round-trip |
+| `pibench-core` advanced | 3 | hardware PWM brightness/frequency, ISR callback on button edges, restart without stale GPIO |
+| `pibench-core` analog | 6 | ngspice RC vs analytic, capacitor charge/discharge from C, diode rectification, potentiometer divider, signal generator, scope/cap state |
+| `pibench-core` adversarial | 7 | sandbox host/network isolation, multithreaded GPIO, 2500 rapid writes, live circuit edit, 150-resistor netlist, engine/solver throughput |
+| `pibench-import` | 4 | FZP with transforms/buses, FZPZ archive, bare SVG, manifest overlay |
+| `pibench-server` API | 3 | project run via HTTP, save/open, byte-identical source export, token auth, bad-document rejection |
+| `pibench-server` examples | 1 | all six examples validate electrically and compile |
 
 Browser acceptance (34 checks): workspace load, library, 40-pin header and
 artwork rendering, sandbox, compile/start, LED brightness, GPIO mode/pull/level,
@@ -115,13 +115,13 @@ allowing the isolated `/tmp`.
 * Stop during an infinite loop returns the status pill to “Stopped” and the GPIO
   table resets every pin to INPUT.
 * Prefix install: `PREFIX=/tmp/... ./scripts/install.sh` produced
-  `bin/emurb`, `bin/emurbd` and `lib/emurb/{components,virtual-wiringpi,examples,web}`.
-  The installed `emurbd` resolved those resources from its own prefix (not the
+  `bin/pibench`, `bin/pibenchd` and `lib/pibench/{components,virtual-wiringpi,examples,web}`.
+  The installed `pibenchd` resolved those resources from its own prefix (not the
   source tree), served the UI with HTTP 200, exposed 10 manifests and 5
   examples, and reported `sandbox: true`.
-* Release build: `cargo build --release -p emurbd -p emurb-app` completed
+* Release build: `cargo build --release -p pibenchd -p pibench-app` completed
   successfully.
-* `emurbd --version` and `--help` return without starting a server.
+* `pibenchd --version` and `--help` return without starting a server.
 
 ## What is deliberately not automated
 

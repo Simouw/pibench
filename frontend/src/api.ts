@@ -7,7 +7,7 @@ import type {
   Snapshot,
 } from "./types";
 
-const TOKEN_KEY = "emurb.token";
+const TOKEN_KEY = "pibench.token";
 
 export function readToken(): string {
   const fromUrl = new URLSearchParams(window.location.search).get("token");

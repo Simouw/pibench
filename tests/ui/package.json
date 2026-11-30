@@ -1,9 +1,9 @@
 {
-  "name": "emurb-ui-tests",
+  "name": "pibench-ui-tests",
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "description": "Browser-level acceptance tests for the Emurb workspace",
+  "description": "Browser-level acceptance tests for the PiBench workspace",
   "scripts": {
     "test": "node run-ui-tests.mjs"
   },

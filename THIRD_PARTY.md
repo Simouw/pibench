@@ -1,7 +1,7 @@
 # Third-party software and assets
 
-Emurb is GPL-3.0-or-later.  This file lists every third-party component that is
-bundled, linked, or invoked, with its licence and what Emurb uses it for.
+PiBench is GPL-3.0-or-later.  This file lists every third-party component that is
+bundled, linked, or invoked, with its licence and what PiBench uses it for.
 
 ## Bundled assets
 
@@ -17,7 +17,7 @@ bundled, linked, or invoked, with its licence and what Emurb uses it for.
 The following parts are used.  Their `component.json` files repeat this
 information and are shown in the inspector:
 
-| Emurb part | Fritzing file | Author / notes |
+| PiBench part | Fritzing file | Author / notes |
 |---|---|---|
 | Raspberry Pi 4B | `raspberry-pi-4B_1.fzp` | Anudit Nagar, vanepp, arnab.blue |
 | Breadboard | `breadboard.fzp` | Dirk van Oosterbosch |
@@ -33,14 +33,14 @@ information and are shown in the inspector:
 ### Licence compatibility note
 
 CC BY-SA 3.0 is a share-alike licence for the **artwork**, not for the
-application source.  Emurb keeps the artwork in a separate asset directory,
+application source.  PiBench keeps the artwork in a separate asset directory,
 does not modify it, attributes every part, and distributes it under CC BY-SA
 3.0.  The GPL-3.0 application code and the CC BY-SA assets are an aggregate, not
 a combined work.  If you redistribute the application you must preserve the
 attribution and the CC BY-SA terms for the assets.
 
 The WiringPi headers are LGPL-3.0-or-later; they are included as headers, not
-linked into Emurb, and their notices are retained.  The virtual implementation
+linked into PiBench, and their notices are retained.  The virtual implementation
 is original GPL-3.0-or-later code.
 
 ## Analog engine
@@ -52,7 +52,7 @@ is original GPL-3.0-or-later code.
 
 `vendor/ngspice` is not committed: `scripts/setup-analog.sh` fetches the official
 Arch package, or the user installs `ngspice` system-wide.  The worker links the
-library at runtime; no ngspice source is modified or claimed as Emurb code.
+library at runtime; no ngspice source is modified or claimed as PiBench code.
 
 ## Rust dependencies
 
@@ -96,9 +96,9 @@ MPL source files were modified.
 | `gcc` / `g++` (GCC) | GPL-3.0-or-later with runtime exception | compiles and links student code |
 | `cc` / `c++` | system symlinks to the compiler | same |
 
-The GPL of GCC does not affect Emurb: Emurb only invokes the compiler as a tool
+The GPL of GCC does not affect PiBench: PiBench only invokes the compiler as a tool
 and does not link GCC into the application.  The compiled student program links
-Emurb's GPL-3.0 virtual WiringPi library; that is consistent with the GPL and
+PiBench's GPL-3.0 virtual WiringPi library; that is consistent with the GPL and
 with the LGPL-compatible API.
 
 ## Projects evaluated but not bundled
@@ -118,7 +118,7 @@ See [RESEARCH.md](RESEARCH.md) for the audit evidence.
 ## Regenerating the bundled library
 
 ```bash
-cargo run -p emurb-import -- build \
+cargo run -p pibench-import -- build \
   vendor/fritzing-parts assets/overlays assets/components
 ```
 

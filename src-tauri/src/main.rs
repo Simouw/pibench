@@ -1,6 +1,6 @@
-//! Emurb desktop shell.
+//! PiBench desktop shell.
 //!
-//! The window hosts the local Emurb server, which serves both the UI and the
+//! The window hosts the local PiBench server, which serves both the UI and the
 //! simulation API on 127.0.0.1 with a per-launch bearer token.  Keeping the UI
 //! behind a normal localhost origin means the exact same application can be
 //! driven by a browser for automated end-to-end tests, and the window itself
@@ -8,7 +8,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use emurb_server::ServerHandle;
+use pibench_server::ServerHandle;
 use std::sync::Mutex;
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
 
@@ -17,20 +17,20 @@ struct AppState {
 }
 
 fn main() {
-    // The emurbd binary is the headless entry point; the desktop app starts
+    // The pibenchd binary is the headless entry point; the desktop app starts
     // the same server in-process on an ephemeral port.
-    let port = std::env::var("EMURB_PORT")
+    let port = std::env::var("PIBENCH_PORT")
         .ok()
         .and_then(|p| p.parse().ok())
         .unwrap_or(0);
-    let auth = std::env::var("EMURB_AUTH")
+    let auth = std::env::var("PIBENCH_AUTH")
         .map(|v| v != "off")
         .unwrap_or(true);
 
-    let handle = tauri::async_runtime::block_on(emurb_server::start(port, auth))
-        .expect("failed to start the local Emurb server");
-    let url = emurb_server::launch_url(handle.addr, &handle.token);
-    println!("Emurb server: {url}");
+    let handle = tauri::async_runtime::block_on(pibench_server::start(port, auth))
+        .expect("failed to start the local PiBench server");
+    let url = pibench_server::launch_url(handle.addr, &handle.token);
+    println!("PiBench server: {url}");
     println!("Component library: {}", handle.state.library.dir.display());
     let sandbox = handle.state.runtime.sandbox_enabled();
     println!(
@@ -51,7 +51,7 @@ fn main() {
         .setup(move |app| {
             let parsed: url::Url = url.parse()?;
             WebviewWindowBuilder::new(app, "workspace", WebviewUrl::External(parsed))
-                .title("Emurb — Virtual Electronics Laboratory")
+                .title("PiBench — Virtual Electronics Laboratory")
                 .inner_size(1500.0, 950.0)
                 .min_inner_size(1080.0, 680.0)
                 .build()?;
@@ -68,5 +68,5 @@ fn main() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("error while running Emurb");
+        .expect("error while running PiBench");
 }

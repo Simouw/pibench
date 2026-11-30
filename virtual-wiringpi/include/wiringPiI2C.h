@@ -1,5 +1,5 @@
 /*
- * Minimal wiringPiI2C.h for the Emurb virtual laboratory.
+ * Minimal wiringPiI2C.h for the PiBench virtual laboratory.
  * The I2C subsystem is not simulated in V0; calls produce runtime diagnostics.
  */
 #ifndef __WIRING_PI_I2C_H__
