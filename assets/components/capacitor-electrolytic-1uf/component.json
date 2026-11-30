@@ -1,0 +1,61 @@
+{
+  "id": "capacitor-electrolytic-1uf",
+  "name": "Electrolytic capacitor (1 uF)",
+  "category": "Capacitors",
+  "keywords": [
+    "capacitor",
+    "cap",
+    "electrolytic",
+    "1uf",
+    "analog",
+    "rc"
+  ],
+  "description": "1 uF electrolytic capacitor. Polarity is marked on the artwork; the simplified model does not enforce reverse-voltage damage. Editable capacitance.",
+  "image": "capacitor-electrolytic-1uf/part.svg",
+  "width": 18.8985595703125,
+  "height": 46.335357666015625,
+  "body": [
+    9.44927978515625,
+    23.167678833007812
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "-",
+      "name": "- side",
+      "x": 4.694399833679199,
+      "y": 43.86240005493164,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "+",
+      "name": "+ side",
+      "x": 14.29439926147461,
+      "y": 43.86240005493164,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "capacitor",
+    "params": {
+      "farads": 1e-6,
+      "polarized": true,
+      "voltage": 16
+    }
+  },
+  "properties": {
+    "capacitance": "1 uF",
+    "family": "Capacitor [unidirectional]",
+    "package": "100 mil [THT, electrolytic]",
+    "voltage": ""
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "capacitor_electrolytic_small.fzp",
+    "author": "Brendan Howell",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

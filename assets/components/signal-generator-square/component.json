@@ -1,0 +1,66 @@
+{
+  "id": "signal-generator-square",
+  "name": "Signal generator (square)",
+  "category": "Signal generators",
+  "keywords": [
+    "signal generator",
+    "waveform",
+    "square",
+    "function generator",
+    "analog"
+  ],
+  "description": "Signal generator (square). The waveform is sampled by the engine at the analog step rate and drives a SPICE voltage source. Frequency, amplitude, offset and duty are editable.",
+  "image": "signal-generator-square/part.svg",
+  "width": 417.88800048828125,
+  "height": 173.75999450683594,
+  "body": [
+    208.94400024414062,
+    86.87999725341797
+  ],
+  "terminals": [
+    {
+      "id": "pos",
+      "label": "V+",
+      "name": "Positive Supply Voltage",
+      "x": 341.64544677734375,
+      "y": 144.74835205078125,
+      "kind": "pin"
+    },
+    {
+      "id": "neg",
+      "label": "V-",
+      "name": "Negative Supply Voltage",
+      "x": 376.4656982421875,
+      "y": 144.64553833007812,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "signal-generator",
+    "params": {
+      "amplitude": 2.0,
+      "duty": 0.5,
+      "frequency": 10.0,
+      "offset": 0.0,
+      "waveform": "square"
+    }
+  },
+  "properties": {
+    "delay time": "0s",
+    "family": "voltage source",
+    "initial voltage": "0V",
+    "internal resistance": "0.1Ω",
+    "number of pulses": "0",
+    "period": "100ms",
+    "pulsed voltage": "5V",
+    "type": "square pulse"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "power_supply_square_1.fzp",
+    "author": "Brendan Howell (modified by vanepp Apr 2023 and A. Faina)",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

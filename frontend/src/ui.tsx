@@ -29,7 +29,8 @@ export type IconName =
   | "chevron"
   | "upload"
   | "pin"
-  | "layers";
+  | "layers"
+  | "gauge";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   play: <path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none" />,
@@ -154,6 +155,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <>
       <path d="M12 3l9 5-9 5-9-5z" />
       <path d="M3 12.5l9 5 9-5M3 16.5l9 5 9-5" />
+    </>
+  ),
+  gauge: (
+    <>
+      <path d="M4 17a8 8 0 1116 0" />
+      <path d="M12 17l4-5" />
+      <path d="M6 17h12" />
     </>
   ),
 };

@@ -117,6 +117,37 @@ function StateOverlay({ inst, man }: { inst: Instance; man: ComponentManifest })
   const cx = man.body?.[0] ?? man.width / 2;
   const cy = man.body?.[1] ?? man.height / 2;
 
+  if (model === "capacitor" && state.capacitor) {
+    return (
+      <g transform={`translate(${inst.x} ${inst.y})`} pointerEvents="none">
+        <text x={cx} y={man.height + 7} textAnchor="middle" className="badge" style={{ fill: "#8fd8ff" }}>
+          {state.capacitor.voltage.toFixed(2)} V
+        </text>
+      </g>
+    );
+  }
+
+  if (model === "potentiometer" && state.pot) {
+    return (
+      <g transform={`translate(${inst.x} ${inst.y})`} pointerEvents="none">
+        <text x={cx} y={man.height + 7} textAnchor="middle" className="badge">
+          {Math.round(state.pot.position * 100)}%
+        </text>
+      </g>
+    );
+  }
+
+  if (model === "signal-generator") {
+    const w = String(man.sim?.params?.waveform ?? "");
+    return (
+      <g transform={`translate(${inst.x} ${inst.y})`} pointerEvents="none">
+        <text x={cx} y={man.height + 7} textAnchor="middle" className="badge" style={{ fill: "#f0c98a" }}>
+          {w}
+        </text>
+      </g>
+    );
+  }
+
   if (model === "led" && state.led) {
     const b = state.led.brightness;
     const color = ledColor(man);
@@ -632,6 +663,11 @@ export function Canvas() {
           </span>
         )}
         {snapshot?.running && <span className="hud-chip">live</span>}
+        {snapshot?.analog && (
+          <span className="hud-chip" title="The analog network is solved by ngspice">
+            ngspice{snapshot.analog_available ? "" : " · unavailable"}
+          </span>
+        )}
         <div className="hud-chip" style={{ gap: 3, padding: "0 4px" }} title="Wire colour">
           {["#3fb950", "#e5534b", "#4c8dff", "#f2b544", "#b79cff", "#9aa4b1"].map((c) => (
             <button

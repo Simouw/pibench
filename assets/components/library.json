@@ -4,6 +4,23 @@
   "generated_by": "emurb-import 0.1.0",
   "components": [
     {
+      "id": "rpi3b",
+      "name": "Raspberry Pi 3 Model B",
+      "category": "Boards",
+      "keywords": [
+        "raspberry",
+        "pi",
+        "rpi",
+        "3b",
+        "board",
+        "gpio",
+        "40-pin"
+      ],
+      "image": "rpi3b/part.svg",
+      "simulatable": true,
+      "path": "rpi3b/component.json"
+    },
+    {
       "id": "rpi4b",
       "name": "Raspberry Pi 4 Model B",
       "category": "Boards",
@@ -21,6 +38,23 @@
       "path": "rpi4b/component.json"
     },
     {
+      "id": "rpi-zero",
+      "name": "Raspberry Pi Zero",
+      "category": "Boards",
+      "keywords": [
+        "raspberry",
+        "pi",
+        "zero",
+        "rpi",
+        "board",
+        "gpio",
+        "40-pin"
+      ],
+      "image": "rpi-zero/part.svg",
+      "simulatable": true,
+      "path": "rpi-zero/component.json"
+    },
+    {
       "id": "breadboard-full",
       "name": "Breadboard (full size, 830 tie points)",
       "category": "Breadboards",
@@ -33,6 +67,67 @@
       "image": "breadboard-full/part.svg",
       "simulatable": true,
       "path": "breadboard-full/component.json"
+    },
+    {
+      "id": "capacitor-ceramic-100nf",
+      "name": "Ceramic capacitor (100 nF)",
+      "category": "Capacitors",
+      "keywords": [
+        "capacitor",
+        "cap",
+        "ceramic",
+        "100nf",
+        "analog",
+        "rc"
+      ],
+      "image": "capacitor-ceramic-100nf/part.svg",
+      "simulatable": true,
+      "path": "capacitor-ceramic-100nf/component.json"
+    },
+    {
+      "id": "capacitor-electrolytic-1uf",
+      "name": "Electrolytic capacitor (1 uF)",
+      "category": "Capacitors",
+      "keywords": [
+        "capacitor",
+        "cap",
+        "electrolytic",
+        "1uf",
+        "analog",
+        "rc"
+      ],
+      "image": "capacitor-electrolytic-1uf/part.svg",
+      "simulatable": true,
+      "path": "capacitor-electrolytic-1uf/component.json"
+    },
+    {
+      "id": "diode-1n4001",
+      "name": "Diode 1N4001",
+      "category": "Diodes",
+      "keywords": [
+        "diode",
+        "rectifier",
+        "1n4001",
+        "analog"
+      ],
+      "image": "diode-1n4001/part.svg",
+      "simulatable": true,
+      "path": "diode-1n4001/component.json"
+    },
+    {
+      "id": "diode-zener-3v6",
+      "name": "Zener diode 3.6 V",
+      "category": "Diodes",
+      "keywords": [
+        "diode",
+        "zener",
+        "3.6v",
+        "clamp",
+        "analog"
+      ],
+      "image": "diode-zener-3v6/part.svg",
+      "simulatable": true,
+      "path": "diode-zener-3v6/component.json"
     },
     {
       "id": "pushbutton",
@@ -141,6 +236,21 @@
       "path": "resistor/component.json"
     },
     {
+      "id": "potentiometer-10k",
+      "name": "Trimmer potentiometer (10 kOhm)",
+      "category": "Potentiometers",
+      "keywords": [
+        "potentiometer",
+        "pot",
+        "trimmer",
+        "variable resistor",
+        "analog"
+      ],
+      "image": "potentiometer-10k/part.svg",
+      "simulatable": true,
+      "path": "potentiometer-10k/component.json"
+    },
+    {
       "id": "battery-4xaaa",
       "name": "Battery holder (4x AAA, 6 V)",
       "category": "Power",
@@ -154,6 +264,66 @@
       "image": "battery-4xaaa/part.svg",
       "simulatable": true,
       "path": "battery-4xaaa/component.json"
+    },
+    {
+      "id": "signal-generator-sine",
+      "name": "Signal generator (sine)",
+      "category": "Signal generators",
+      "keywords": [
+        "signal generator",
+        "waveform",
+        "sine",
+        "function generator",
+        "analog"
+      ],
+      "image": "signal-generator-sine/part.svg",
+      "simulatable": true,
+      "path": "signal-generator-sine/component.json"
+    },
+    {
+      "id": "signal-generator-square",
+      "name": "Signal generator (square)",
+      "category": "Signal generators",
+      "keywords": [
+        "signal generator",
+        "waveform",
+        "square",
+        "function generator",
+        "analog"
+      ],
+      "image": "signal-generator-square/part.svg",
+      "simulatable": true,
+      "path": "signal-generator-square/component.json"
+    },
+    {
+      "id": "signal-generator-triangle",
+      "name": "Signal generator (triangle)",
+      "category": "Signal generators",
+      "keywords": [
+        "signal generator",
+        "waveform",
+        "triangle",
+        "function generator",
+        "analog"
+      ],
+      "image": "signal-generator-triangle/part.svg",
+      "simulatable": true,
+      "path": "signal-generator-triangle/component.json"
+    },
+    {
+      "id": "transistor-2n3904",
+      "name": "NPN transistor 2N3904",
+      "category": "Transistors",
+      "keywords": [
+        "transistor",
+        "npn",
+        "2n3904",
+        "switch",
+        "analog"
+      ],
+      "image": "transistor-2n3904/part.svg",
+      "simulatable": true,
+      "path": "transistor-2n3904/component.json"
     }
   ]
 }

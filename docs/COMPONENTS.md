@@ -136,3 +136,57 @@ offline.  Licence: **CC BY-SA 3.0** (see [THIRD_PARTY.md](../THIRD_PARTY.md)).
   them (this is electrical, not cosmetic).
 * The Pi 4B part includes seven test points that are hidden in V0; only the
   40-pin header is exposed.
+
+
+## V1 additions
+
+| Part id | Model | Terminals | Parameters | Class |
+|---|---|---|---|---|
+| `capacitor-ceramic-100nf` | `capacitor` | a, b | farads (100 nF default) | analog |
+| `capacitor-electrolytic-1uf` | `capacitor` | a (−), b (+) | farads (1 µF), polarized flag | analog |
+| `diode-1n4001` | `diode` | anode, cathode | Fritzing `DI_1N4001` SPICE model | analog |
+| `diode-zener-3v6` | `diode` | anode, cathode | simplified `DZ3V6` model, BV=3.6 V | analog |
+| `transistor-2n3904` | `npn` | collector, base, emitter | standard 2N3904 model | analog |
+| `potentiometer-10k` | `potentiometer` | a, wiper, b | ohms, live position 0..1 | analog |
+| `signal-generator-sine` | `signal-generator` | pos, neg | waveform, amplitude, frequency, offset, duty | analog |
+| `signal-generator-square` | `signal-generator` | pos, neg | as above, square default | analog |
+| `signal-generator-triangle` | `signal-generator` | pos, neg | as above, triangle default | analog |
+| `rpi3b` | `board` | phys1…phys40 | verified 40-pin map | digital |
+| `rpi-zero` | `board` | phys1…phys40 | verified 40-pin map | digital |
+
+`sim.model` selects the engine: `board`, `breadboard`, `resistor`, `led`,
+`button`, `switch`, `motor`, `l293d`, `battery` are digital; `capacitor`,
+`diode`, `npn`, `potentiometer`, `signal-generator` select the ngspice hybrid
+path; a manifest without `sim` is visual-only and is reported as such.
+
+### SPICE model reuse
+
+The 1N4001 and Zener manifests carry the model text extracted from the Fritzing
+part's `<spice>` block (the Zener uses a simplified single-diode breakdown
+model).  LED models are generated from the documented Vf/Ron parameters.  This
+keeps the model source with the component and avoids hardcoding device names in
+the engine.
+
+### Component SDK / registration
+
+A new component with an **existing** model needs only:
+
+1. `assets/overlays/<name>.json` — slug, name, category, connectors, `sim.model`
+   and `sim.params`, attribution;
+2. the FZP/FZPZ/SVG artwork (the importer extracts connector anchors);
+3. `cargo run -p emurb-import -- build vendor/fritzing-parts assets/overlays assets/components`.
+
+No Rust change is required.  Validation (`/api/project/validate` and the engine)
+checks terminals and model names.
+
+A **new simulation model** requires:
+
+1. a config struct and parser in `crates/emurb-core/src/circuit.rs`;
+2. a netlist mapping in `crates/emurb-core/src/analog.rs` (or an element in the
+   digital solver) and a read-back in `solve_analog`;
+3. an inspector branch and, if animated, an overlay in `Canvas.tsx`;
+4. a solver/analog test and a datasheet/reference note in the manifest
+   description.
+
+The registry is intentionally declarative for existing models and code-reviewed
+for new physics; a plugin ABI is not provided in V1.

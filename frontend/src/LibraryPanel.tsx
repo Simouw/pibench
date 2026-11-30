@@ -8,7 +8,12 @@ const CATEGORY_ORDER = [
   "Input",
   "Output",
   "Passives",
+  "Capacitors",
+  "Diodes",
+  "Transistors",
+  "Potentiometers",
   "Motors",
+  "Signal generators",
   "Motor drivers",
   "Power",
   "ICs",
@@ -22,13 +27,15 @@ export function LibraryPanel() {
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const words = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
     const list = Object.values(manifests).filter((m) => {
       if (!q) return true;
+      // word-prefix search: "led" matches the LED parts, not "sampled"
       return (
         m.name.toLowerCase().includes(q) ||
         m.category.toLowerCase().includes(q) ||
-        m.keywords.some((k) => k.toLowerCase().includes(q)) ||
-        m.description.toLowerCase().includes(q)
+        m.keywords.some((k) => words(k).some((w) => w.startsWith(q))) ||
+        words(m.description).some((w) => w.startsWith(q))
       );
     });
     const map = new Map<string, typeof list>();

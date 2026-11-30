@@ -164,6 +164,27 @@ write(
 )
 
 write(
+    "06-rc-charge",
+    project(
+        "RC charge and discharge",
+        "A 1 kOhm / 10 uF RC network driven by GPIO 17. The capacitor voltage is solved by ngspice; the Scope tab shows the analog traces.",
+        [
+            PI(),
+            inst("R1", "resistor", 400, 92, {"ohms": 1000}),
+            inst("C1", "capacitor-ceramic-100nf", 500, 86, {"farads": 10e-6}),
+        ],
+        [
+            wire("w1", ("Pi", "phys11"), ("R1", "a"), "#e5534b"),
+            wire("w2", ("R1", "b"), ("C1", "a"), "#57c4ff"),
+            wire("w3", ("C1", "b"), ("Pi", "phys6"), "#4b5563"),
+        ],
+        "06-rc-charge/main.c",
+        1.7,
+        [24, 20],
+    ),
+)
+
+write(
     "05-breadboard-led",
     project(
         "Breadboard LED",

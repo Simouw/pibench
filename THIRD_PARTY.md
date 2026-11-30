@@ -43,6 +43,17 @@ The WiringPi headers are LGPL-3.0-or-later; they are included as headers, not
 linked into Emurb, and their notices are retained.  The virtual implementation
 is original GPL-3.0-or-later code.
 
+## Analog engine
+
+| Component | Licence | Use |
+|---|---|---|
+| ngspice / libngspice 47 | **BSD-3-Clause** (Arch package metadata; upstream COPYING is heterogeneous and BSD-compatible) | segmented transient co-simulation, loaded at runtime by the isolated worker |
+| `libloading` | MIT | runtime loading of libngspice, so the app still runs without it |
+
+`vendor/ngspice` is not committed: `scripts/setup-analog.sh` fetches the official
+Arch package, or the user installs `ngspice` system-wide.  The worker links the
+library at runtime; no ngspice source is modified or claimed as Emurb code.
+
 ## Rust dependencies
 
 | Crate | Licence | Use |

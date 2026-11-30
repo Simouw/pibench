@@ -1,0 +1,26 @@
+{
+  "part": "diode_1N4001_300mil.fzp",
+  "source_dir": "core",
+  "slug": "diode-1n4001",
+  "name": "Diode 1N4001",
+  "category": "Diodes",
+  "keywords": ["diode", "rectifier", "1n4001", "analog"],
+  "description": "1N4001 rectifier diode. The SPICE model is the one embedded in the Fritzing part.",
+  "terminals": {
+    "connector1": { "id": "anode", "label": "A" },
+    "connector0": { "id": "cathode", "label": "K" }
+  },
+  "sim": {
+    "model": "diode",
+    "params": {
+      "model_name": "DI_1N4001",
+      "spice_model": ".model DI_1N4001 D ( IS=76.9p RS=42.0m BV=50.0 IBV=5.00u CJO=39.8p M=0.333 N=1.45 TT=4.32u )"
+    }
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "diode_1N4001_300mil.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

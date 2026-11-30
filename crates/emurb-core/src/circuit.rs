@@ -121,6 +121,57 @@ pub struct BatteryCfg {
     pub volts: f64,
     pub series: f64,
 }
+#[derive(Debug, Clone)]
+pub struct CapacitorCfg {
+    pub component: String,
+    pub a: u32,
+    pub b: u32,
+    pub farads: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct DiodeCfg {
+    pub component: String,
+    pub anode: u32,
+    pub cathode: u32,
+    pub model_name: String,
+    pub spice_model: String,
+    pub is_led: bool,
+    pub vf: f64,
+    pub ron: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct NpnCfg {
+    pub component: String,
+    pub collector: u32,
+    pub base: u32,
+    pub emitter: u32,
+    pub model_name: String,
+    pub spice_model: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct PotCfg {
+    pub component: String,
+    pub a: u32,
+    pub w: u32,
+    pub b: u32,
+    pub ohms: f64,
+    pub position: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct SignalCfg {
+    pub component: String,
+    pub pos: u32,
+    pub neg: u32,
+    pub waveform: String,
+    pub amplitude: f64,
+    pub frequency: f64,
+    pub offset: f64,
+    pub duty: f64,
+}
 
 pub struct Circuit {
     pub netlist: Netlist,
@@ -131,7 +182,52 @@ pub struct Circuit {
     pub motors: Vec<MotorCfg>,
     pub drivers: Vec<DriverCfg>,
     pub batteries: Vec<BatteryCfg>,
+    pub capacitors: Vec<CapacitorCfg>,
+    pub diodes: Vec<DiodeCfg>,
+    pub npns: Vec<NpnCfg>,
+    pub pots: Vec<PotCfg>,
+    pub signals: Vec<SignalCfg>,
     pub diagnostics: Vec<Diagnostic>,
+}
+
+impl Circuit {
+    /// True when the circuit contains a device that the digital solver does
+    /// not model and that requires the ngspice analog path.
+    pub fn is_analog(&self) -> bool {
+        !self.capacitors.is_empty()
+            || !self.diodes.is_empty()
+            || !self.npns.is_empty()
+            || !self.pots.is_empty()
+            || !self.signals.is_empty()
+    }
+}
+
+fn str_param(man: &ComponentManifest, key: &str, default: &str) -> String {
+    man.sim
+        .as_ref()
+        .and_then(|s| s.params.get(key))
+        .and_then(|v| v.as_str())
+        .unwrap_or(default)
+        .to_string()
+}
+
+fn str_prop(
+    inst: &crate::model::Instance,
+    man: &ComponentManifest,
+    key: &str,
+    default: &str,
+) -> String {
+    inst.props
+        .get(key)
+        .and_then(|v| v.as_str())
+        .map(|s| s.to_string())
+        .unwrap_or_else(|| str_param(man, key, default))
+}
+
+fn sanitize_id(s: &str) -> String {
+    s.chars()
+        .map(|c| if c.is_ascii_alphanumeric() { c } else { '_' })
+        .collect()
 }
 
 fn num_param(man: &ComponentManifest, key: &str, default: f64) -> f64 {
@@ -155,6 +251,11 @@ impl Circuit {
         let mut motors = Vec::new();
         let mut drivers = Vec::new();
         let mut batteries = Vec::new();
+        let mut capacitors = Vec::new();
+        let mut diodes = Vec::new();
+        let mut npns = Vec::new();
+        let mut pots = Vec::new();
+        let mut signals = Vec::new();
         let mut per_instance: Vec<Option<Arc<ComponentManifest>>> =
             vec![None; project.components.len()];
 
@@ -284,6 +385,144 @@ impl Circuit {
                         format!("battery '{}' is missing terminals", inst.id),
                     )),
                 },
+                "capacitor" => match (net("a"), net("b")) {
+                    (Some(a), Some(b)) => {
+                        let farads = inst
+                            .props
+                            .get("farads")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "farads", 1e-7))
+                            .clamp(1e-12, 10.0);
+                        capacitors.push(CapacitorCfg {
+                            component: inst.id.clone(),
+                            a,
+                            b,
+                            farads,
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "capacitor-terminals",
+                        format!("capacitor '{}' is missing terminals a/b", inst.id),
+                    )),
+                },
+                "diode" => match (net("anode"), net("cathode")) {
+                    (Some(anode), Some(cathode)) => {
+                        let model_name = str_prop(
+                            inst,
+                            &man,
+                            "model_name",
+                            &format!("D{}", sanitize_id(&inst.id)),
+                        );
+                        let spice_model = str_prop(inst, &man, "spice_model", "");
+                        diodes.push(DiodeCfg {
+                            component: inst.id.clone(),
+                            anode,
+                            cathode,
+                            model_name,
+                            spice_model,
+                            is_led: false,
+                            vf: num_param(&man, "vf", 0.7),
+                            ron: num_param(&man, "ron", 0.1),
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "diode-terminals",
+                        format!("diode '{}' is missing anode/cathode", inst.id),
+                    )),
+                },
+                "npn" => match (net("collector"), net("base"), net("emitter")) {
+                    (Some(c), Some(b), Some(e)) => {
+                        let model_name = str_prop(
+                            inst,
+                            &man,
+                            "model_name",
+                            &format!("Q{}", sanitize_id(&inst.id)),
+                        );
+                        let spice_model = str_prop(inst, &man, "spice_model", "");
+                        npns.push(NpnCfg {
+                            component: inst.id.clone(),
+                            collector: c,
+                            base: b,
+                            emitter: e,
+                            model_name,
+                            spice_model,
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "npn-terminals",
+                        format!("transistor '{}' is missing collector/base/emitter", inst.id),
+                    )),
+                },
+                "potentiometer" => match (net("a"), net("w"), net("b")) {
+                    (Some(a), Some(w), Some(b)) => {
+                        let ohms = inst
+                            .props
+                            .get("ohms")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "ohms", 10_000.0))
+                            .clamp(1.0, 10_000_000.0);
+                        let position = inst
+                            .props
+                            .get("position")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "position", 0.5))
+                            .clamp(0.0, 1.0);
+                        pots.push(PotCfg {
+                            component: inst.id.clone(),
+                            a,
+                            w,
+                            b,
+                            ohms,
+                            position,
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "pot-terminals",
+                        format!("potentiometer '{}' is missing a/wiper/b", inst.id),
+                    )),
+                },
+                "signal-generator" => match (net("pos"), net("neg")) {
+                    (Some(pos), Some(neg)) => {
+                        let waveform = str_prop(inst, &man, "waveform", "sine")
+                            .to_ascii_lowercase();
+                        let amplitude = inst
+                            .props
+                            .get("amplitude")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "amplitude", 2.0));
+                        let frequency = inst
+                            .props
+                            .get("frequency")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "frequency", 10.0))
+                            .clamp(0.001, 1_000_000.0);
+                        let offset = inst
+                            .props
+                            .get("offset")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "offset", 0.0));
+                        let duty = inst
+                            .props
+                            .get("duty")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "duty", 0.5))
+                            .clamp(0.001, 0.999);
+                        signals.push(SignalCfg {
+                            component: inst.id.clone(),
+                            pos,
+                            neg,
+                            waveform,
+                            amplitude,
+                            frequency,
+                            offset,
+                            duty,
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "signal-terminals",
+                        format!("signal generator '{}' is missing pos/neg", inst.id),
+                    )),
+                },
                 "board" | "breadboard" => {}
                 other => diagnostics.push(Diagnostic::warning(
                     "unknown-model",
@@ -358,6 +597,11 @@ impl Circuit {
             motors,
             drivers,
             batteries,
+            capacitors,
+            diodes,
+            npns,
+            pots,
+            signals,
             diagnostics,
         }
     }
@@ -371,6 +615,8 @@ impl Circuit {
 pub struct LiveState {
     pub buttons: FxHashMap<String, bool>,
     pub switches: FxHashMap<String, u8>,
+    /// runtime potentiometer positions (0..1), overriding the document property
+    pub pots: FxHashMap<String, f64>,
 }
 
 #[derive(Debug, Clone)]
@@ -435,6 +681,12 @@ pub struct Solved {
     pub pin_duty: FxHashMap<i32, f64>,
     /// human-readable sources driving each net (for the inspector)
     pub net_drivers: FxHashMap<u32, Vec<String>>,
+    /// capacitor voltages (component id -> volts), analog mode only
+    pub caps: FxHashMap<String, f64>,
+    /// diode/LED branch currents (component id -> amps), analog mode only
+    pub diodes: FxHashMap<String, f64>,
+    /// true when the result came from ngspice
+    pub analog: bool,
 }
 
 /* ------------------------------------------------------------------ */

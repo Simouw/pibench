@@ -1,0 +1,21 @@
+{
+  "part": "capacitor_electrolytic_small.fzp",
+  "source_dir": "core",
+  "slug": "capacitor-electrolytic-1uf",
+  "name": "Electrolytic capacitor (1 uF)",
+  "category": "Capacitors",
+  "keywords": ["capacitor", "cap", "electrolytic", "1uf", "analog", "rc"],
+  "description": "1 uF electrolytic capacitor. Polarity is marked on the artwork; the simplified model does not enforce reverse-voltage damage. Editable capacitance.",
+  "terminals": {
+    "connector0": { "id": "a", "label": "-" },
+    "connector1": { "id": "b", "label": "+" }
+  },
+  "sim": { "model": "capacitor", "params": { "farads": 1e-6, "voltage": 16, "polarized": true } },
+  "properties": { "capacitance": "1 uF" },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "capacitor_electrolytic_small.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

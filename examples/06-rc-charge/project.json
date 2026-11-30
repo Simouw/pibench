@@ -1,0 +1,106 @@
+{
+  "format": "emurb-project",
+  "version": 1,
+  "meta": {
+    "name": "RC charge and discharge",
+    "description": "A 1 kOhm / 10 uF RC network driven by GPIO 17. The capacitor voltage is solved by ngspice; the Scope tab shows the analog traces.",
+    "created": "2026-11-30T00:00:00Z",
+    "modified": "2026-11-30T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 400,
+      "y": 92,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 1000
+      }
+    },
+    {
+      "id": "C1",
+      "part": "capacitor-ceramic-100nf",
+      "x": 500,
+      "y": 86,
+      "rotation": 0,
+      "label": "C1",
+      "props": {
+        "farads": 1e-05
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "C1",
+        "terminal": "a"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "C1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "/*\n * Example 6 - RC charge and discharge\n *\n * Circuit:\n *   GPIO 17 (physical 11) -> 1 kOhm -> node A -> 10 uF -> GND\n *\n * The capacitor voltage is solved by ngspice; the program only drives the\n * GPIO.  The Scope tab shows the analog traces (node A, the GPIO and the\n * resistor terminals).  With R = 1 kOhm and C = 10 uF, tau = 10 ms.\n *\n * On a physical Raspberry Pi:\n *   gcc -O2 -Wall -o rc main.c -lwiringPi\n *   ./rc\n */\n#include <wiringPi.h>\n#include <stdio.h>\n\n#define RC_PIN 0 /* BCM 17 */\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  pinMode(RC_PIN, OUTPUT);\n\n  for (int cycle = 0; cycle < 3; cycle++) {\n    printf(\"PHASE charge\\n\");\n    fflush(stdout);\n    digitalWrite(RC_PIN, HIGH);\n    delay(500);\n    printf(\"PHASE discharge\\n\");\n    fflush(stdout);\n    digitalWrite(RC_PIN, LOW);\n    delay(500);\n  }\n  return 0;\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.7,
+    "pan": [
+      24,
+      20
+    ],
+    "sidebar_collapsed": false
+  }
+}

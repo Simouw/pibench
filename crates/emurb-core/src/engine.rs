@@ -8,7 +8,8 @@
 //! The engine also maintains the interrupt registry and the logic-analyser
 //! ring buffer.
 
-use crate::circuit::{self, solve, Circuit, LiveState, PinState, Solved};
+use crate::analog;
+use crate::circuit::{self, solve, Circuit, DriverOutputs, LiveState, PinState, Solved};
 use crate::library::Library;
 use crate::model::{self, Project};
 use crate::netlist::{Diagnostic, Netlist, Severity};
@@ -56,6 +57,30 @@ pub struct PinSnapshot {
     pub pwm: PinPwm,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct CapState {
+    pub voltage: f64,
+    pub charge_c: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DiodeState {
+    pub voltage: f64,
+    pub current_ma: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PotState {
+    pub position: f64,
+    pub resistance_ohm: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct AnalogTrace {
+    pub net: u32,
+    pub points: Vec<[f64; 2]>,
+}
+
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct ComponentState {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -68,6 +93,12 @@ pub struct ComponentState {
     pub position: Option<u8>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub driver: Option<circuit::DriverOutputs>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub capacitor: Option<CapState>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub diode: Option<DiodeState>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pot: Option<PotState>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -101,6 +132,11 @@ pub struct Snapshot {
     pub analyzer: Vec<AnalyzerEdge>,
     pub analyzer_window_us: u64,
     pub scope: Vec<String>,
+    pub analog: bool,
+    pub analog_available: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub analog_error: Option<String>,
+    pub analog_traces: Vec<AnalogTrace>,
 }
 
 impl Default for Snapshot {
@@ -119,6 +155,10 @@ impl Default for Snapshot {
             analyzer: Vec::new(),
             analyzer_window_us: 2_000_000,
             scope: Vec::new(),
+            analog: false,
+            analog_available: false,
+            analog_error: None,
+            analog_traces: Vec::new(),
         }
     }
 }
@@ -342,6 +382,16 @@ pub struct Engine {
     net_of: FxHashMap<String, u32>,
     last: Solved,
     pending_snapshot: bool,
+    analog: Option<crate::analog::AnalogRunner>,
+    analog_sig: u64,
+    analog_caps: FxHashMap<String, f64>,
+    analog_inds: FxHashMap<String, f64>,
+    analog_time: f64,
+    analog_last: Instant,
+    analog_next: Instant,
+    analog_error: Option<String>,
+    analog_history: VecDeque<(u64, u32, f64)>,
+    analog_trace_nets: Vec<u32>,
 }
 
 impl Engine {
@@ -384,6 +434,16 @@ impl Engine {
             net_of: FxHashMap::default(),
             last: Solved::default(),
             pending_snapshot: false,
+            analog: None,
+            analog_sig: 0,
+            analog_caps: FxHashMap::default(),
+            analog_inds: FxHashMap::default(),
+            analog_time: 0.0,
+            analog_last: Instant::now(),
+            analog_next: Instant::now(),
+            analog_error: None,
+            analog_history: VecDeque::new(),
+            analog_trace_nets: Vec::new(),
         };
         e.rebuild();
         e
@@ -391,7 +451,17 @@ impl Engine {
 
     fn run(&mut self) {
         loop {
-            let timeout = Duration::from_millis(30);
+            let analog_active = self.circuit.is_analog() && self.running;
+            // When dirty, wait at most 1 ms for more commands: a tight GPIO
+            // loop must not force a full settle+snapshot per write.  A read
+            // forces a settle inline, and the final state is published after
+            // the 1 ms quiet period.
+            let timeout = if analog_active || self.dirty {
+                Duration::from_millis(1)
+            } else {
+                Duration::from_millis(30)
+            };
+            let mut quiet = false;
             match self.rx.recv_timeout(timeout) {
                 Ok(cmd) => {
                     if !self.handle(cmd) {
@@ -403,10 +473,13 @@ impl Engine {
                         }
                     }
                 }
-                Err(crossbeam_channel::RecvTimeoutError::Timeout) => {}
+                Err(crossbeam_channel::RecvTimeoutError::Timeout) => quiet = true,
                 Err(crossbeam_channel::RecvTimeoutError::Disconnected) => break,
             }
-            if self.dirty {
+            if analog_active && Instant::now() >= self.analog_next {
+                self.dirty = true;
+            }
+            if self.dirty && quiet {
                 self.settle();
             }
             self.flush_snapshot(false);
@@ -439,6 +512,7 @@ impl Engine {
             }
             Cmd::ProgramStarted => {
                 self.reset_pins();
+                self.reset_analog();
                 self.analyzer.clear();
                 self.diagnostics.clear();
                 self.warned.clear();
@@ -452,6 +526,7 @@ impl Engine {
             Cmd::ProgramStopped { reason } => {
                 self.running = false;
                 self.reset_pins();
+                self.reset_analog();
                 self.rev += 1;
                 self.dirty = true;
                 self.flush_snapshot(true);
@@ -520,6 +595,19 @@ impl Engine {
                 p.connected = connected;
             }
         }
+        self.analog_sig = 0;
+        if !self.circuit.is_analog() {
+            self.analog = None;
+            self.analog_caps.clear();
+            self.analog_inds.clear();
+            self.analog_history.clear();
+            self.analog_trace_nets.clear();
+            self.analog_error = None;
+        } else {
+            let present: std::collections::HashSet<String> =
+                self.project.components.iter().map(|c| c.id.clone()).collect();
+            self.analog_caps.retain(|k, _| present.contains(k));
+        }
     }
 
     fn interact(&mut self, component: &str, action: &str, value: Option<f64>) {
@@ -533,9 +621,14 @@ impl Engine {
                 let pos = value.map(|v| v as u8).unwrap_or(0).min(1);
                 self.live.switches.insert(component.to_string(), pos);
             }
+            "pot" | "potentiometer" => {
+                let v = value.unwrap_or(0.5).clamp(0.0, 1.0);
+                self.live.pots.insert(component.to_string(), v);
+            }
             "reset" => {
                 self.live.buttons.remove(component);
                 self.live.switches.remove(component);
+                self.live.pots.remove(component);
             }
             _ => {}
         }
@@ -545,13 +638,29 @@ impl Engine {
 
     fn settle(&mut self) {
         self.dirty = false;
-        let solved = solve(
-            &self.circuit,
-            &self.pins,
-            &self.live,
-            self.project.sim.vdd,
-            self.project.sim.settle_iterations,
-        );
+        let solved = if self.circuit.is_analog() {
+            match self.solve_analog() {
+                Ok(s) => s,
+                Err(e) => {
+                    self.analog_fail(e);
+                    solve(
+                        &self.circuit,
+                        &self.pins,
+                        &self.live,
+                        self.project.sim.vdd,
+                        self.project.sim.settle_iterations,
+                    )
+                }
+            }
+        } else {
+            solve(
+                &self.circuit,
+                &self.pins,
+                &self.live,
+                self.project.sim.vdd,
+                self.project.sim.settle_iterations,
+            )
+        };
         self.apply_solution(&solved);
         self.last = solved.clone();
         self.pending_snapshot = true;
@@ -577,6 +686,285 @@ impl Engine {
         }
         self.pending_snapshot = false;
         self.publish();
+    }
+
+    fn reset_analog(&mut self) {
+        self.analog = None;
+        self.analog_sig = 0;
+        self.analog_caps.clear();
+        self.analog_inds.clear();
+        self.analog_time = 0.0;
+        self.analog_last = Instant::now();
+        self.analog_next = Instant::now();
+        self.analog_error = None;
+        self.analog_history.clear();
+        self.analog_trace_nets.clear();
+    }
+
+    fn analog_fail(&mut self, err: String) {
+        self.analog = None;
+        self.analog_sig = 0;
+        self.analog_next = Instant::now() + Duration::from_secs(3);
+        if self.analog_error.as_deref() != Some(err.as_str()) {
+            self.diagnostics.push(
+                Diagnostic::error("analog", format!("Analog simulation unavailable: {err}"))
+                    .hint("Install ngspice/libngspice or set EMURB_NGSPICE_LIB. Digital parts keep running in fallback mode; analog parts are ignored."),
+            );
+        }
+        self.analog_error = Some(err);
+    }
+
+    fn solve_analog(&mut self) -> Result<Solved, String> {
+        use std::hash::{Hash, Hasher};
+        let ground = self.circuit.netlist.ground_net;
+        let dt_us = (self.analog_last.elapsed().as_micros() as f64).clamp(1000.0, 20_000.0);
+        let build = analog::build(
+            &self.circuit,
+            &self.pins,
+            &self.live,
+            &self.last.drivers,
+            &self.analog_caps,
+            &self.analog_inds,
+            self.analog_time,
+        )?;
+        let sig = {
+            let mut h = rustc_hash::FxHasher::default();
+            build.text.hash(&mut h);
+            h.finish()
+        };
+        if self.analog.is_none() {
+            self.analog = Some(analog::AnalogRunner::spawn()?);
+            self.analog_sig = 0;
+        }
+        let bus = self.bus.clone();
+        {
+            let runner = self.analog.as_mut().unwrap();
+            runner.drain_logs(|line| {
+                if line.contains("Error")
+                    || line.contains("error")
+                    || line.contains("Warning")
+                    || line.contains("warning")
+                {
+                    let _ = bus.send(BusEvent::Log {
+                        stream: "analog".to_string(),
+                        line: line.to_string(),
+                        ts_us: 0,
+                    });
+                }
+            });
+            if sig != self.analog_sig {
+                runner.load(&build.text, &build.outputs)?;
+                self.analog_sig = sig;
+            }
+        }
+        let step_us = (dt_us / 40.0).clamp(10.0, 200.0);
+        let values = {
+            let runner = self.analog.as_mut().unwrap();
+            runner.step(dt_us, step_us, &build.alters)?
+        };
+
+        self.analog_error = None;
+        self.analog_time += dt_us / 1e6;
+        self.analog_last = Instant::now();
+        self.analog_next = Instant::now() + Duration::from_millis(2);
+
+        let vnet = |net: u32| -> f64 {
+            if Some(net) == ground {
+                return 0.0;
+            }
+            build
+                .nets
+                .iter()
+                .find(|(n, _)| *n == net)
+                .and_then(|(_, name)| values.get(&format!("v({name})")).copied())
+                .unwrap_or(0.0)
+        };
+
+        let mut out = Solved::default();
+        out.analog = true;
+        for (net, _) in &build.nets {
+            out.net_voltage.insert(*net, vnet(*net));
+            out.net_duty.insert(*net, 1.0);
+            out.net_used.insert(*net);
+        }
+        if let Some(g) = ground {
+            out.net_voltage.insert(g, 0.0);
+            out.net_duty.insert(g, 0.0);
+        }
+        for (bcm, net) in &self.circuit.netlist.pin_net {
+            out.pin_voltage.insert(*bcm, vnet(*net));
+            let d = self
+                .pins
+                .get(bcm)
+                .map(|p| {
+                    if p.mode == pin_mode::PWM_OUTPUT || p.mode == pin_mode::SOFT_PWM_OUTPUT {
+                        p.duty
+                    } else {
+                        1.0
+                    }
+                })
+                .unwrap_or(1.0);
+            out.pin_duty.insert(*bcm, d);
+        }
+
+        for (comp, expr) in &build.leds {
+            let Some(cfg) = self.circuit.leds.iter().find(|l| &l.component == comp) else {
+                continue;
+            };
+            let current = values.get(expr).copied().unwrap_or(0.0).abs();
+            let brightness = (current / cfg.imax.max(1e-9)).clamp(0.0, 1.0);
+            out.leds.insert(
+                comp.clone(),
+                circuit::LedState {
+                    on: brightness > 0.02,
+                    brightness,
+                    current_ma: current * 1000.0,
+                    voltage: vnet(cfg.anode) - vnet(cfg.cathode),
+                    duty: 1.0,
+                },
+            );
+            if current * 1000.0 > 60.0 {
+                out.diagnostics.push(
+                    Diagnostic::warning(
+                        "led-overcurrent",
+                        format!(
+                            "LED '{}' draws {:.0} mA in the analog solve",
+                            comp,
+                            current * 1000.0
+                        ),
+                    )
+                    .at(comp.clone(), "anode")
+                    .hint("add a series resistor (220-330 ohm)"),
+                );
+            }
+        }
+
+        for (comp, a, b) in &build.caps {
+            let v = vnet(*a) - vnet(*b);
+            self.analog_caps.insert(comp.clone(), v);
+            out.caps.insert(comp.clone(), v);
+        }
+        for (comp, expr) in &build.diodes {
+            let current = values.get(expr).copied().unwrap_or(0.0).abs();
+            out.diodes.insert(comp.clone(), current);
+        }
+
+        for (i, m) in self.circuit.motors.iter().enumerate() {
+            let v = vnet(m.pos) - vnet(m.neg);
+            let mag = v.abs();
+            let speed = ((mag - m.deadband) / (m.rated_v - m.deadband).max(1e-3))
+                .clamp(0.0, 1.0);
+            let direction = if speed > 0.01 {
+                if v > 0.0 {
+                    1
+                } else {
+                    -1
+                }
+            } else {
+                0
+            };
+            out.motors.insert(
+                m.component.clone(),
+                circuit::MotorState {
+                    speed,
+                    direction,
+                    voltage: v,
+                    current_ma: mag / m.rm.max(0.1) * 1000.0,
+                },
+            );
+            let _ = i;
+        }
+
+        for d in &self.circuit.drivers {
+            let gnd_v = vnet(d.gnd);
+            let vm_v = vnet(d.vm) - gnd_v;
+            let vcc_v = vnet(d.vcc) - gnd_v;
+            let input_high = |n: u32| vnet(n) - gnd_v > 2.0;
+            let en_duty = |n: u32| -> f64 {
+                for (bcm, pnet) in &self.circuit.netlist.pin_net {
+                    if *pnet == n {
+                        if let Some(p) = self.pins.get(bcm) {
+                            if (p.mode == pin_mode::PWM_OUTPUT
+                                || p.mode == pin_mode::SOFT_PWM_OUTPUT)
+                                && p.duty > 0.0
+                            {
+                                return p.duty;
+                            }
+                        }
+                    }
+                }
+                if vnet(n) - gnd_v > 2.0 {
+                    1.0
+                } else {
+                    0.0
+                }
+            };
+            let supply_ok = vcc_v > 3.0 && vm_v > 4.0;
+            let mut ds = DriverOutputs {
+                supply_ok,
+                vm_v,
+                ..Default::default()
+            };
+            let channels = [
+                (en_duty(d.en1), input_high(d.in1), input_high(d.in2)),
+                (en_duty(d.en2), input_high(d.in3), input_high(d.in4)),
+            ];
+            for (k, (en, a, b)) in channels.iter().enumerate() {
+                if *en <= 0.001 || !supply_ok {
+                    continue;
+                }
+                let v = (vm_v - d.vdrop).max(0.0) * en;
+                let (oa, ob) = if k == 0 {
+                    (&mut ds.out1, &mut ds.out2)
+                } else {
+                    (&mut ds.out3, &mut ds.out4)
+                };
+                if a != b {
+                    if *a {
+                        *oa = v;
+                        *ob = 0.0;
+                    } else {
+                        *oa = 0.0;
+                        *ob = v;
+                    }
+                } else {
+                    *oa = 0.0;
+                    *ob = 0.0;
+                }
+                ds.driving[k * 2] = true;
+                ds.driving[k * 2 + 1] = true;
+            }
+            out.drivers.insert(d.component.clone(), ds);
+        }
+
+        self.analog_trace_nets = build.interesting.iter().take(8).copied().collect();
+        let ts = (self.analog_time * 1e6) as u64;
+        for net in &self.analog_trace_nets {
+            let v = vnet(*net);
+            self.analog_history.push_back((ts, *net, v));
+        }
+        while self.analog_history.len() > 40_000 {
+            self.analog_history.pop_front();
+        }
+        for net in out.net_used.iter() {
+            out.net_drivers
+                .insert(*net, vec!["ngspice analog solve".to_string()]);
+        }
+        for (bcm, net) in &self.circuit.netlist.pin_net {
+            if let Some(p) = self.pins.get(bcm) {
+                let text = match p.mode {
+                    pin_mode::OUTPUT => format!("GPIO {bcm} output"),
+                    pin_mode::PWM_OUTPUT | pin_mode::SOFT_PWM_OUTPUT => {
+                        format!("GPIO {bcm} PWM {:.0}%", p.duty * 100.0)
+                    }
+                    _ if p.pull != 0 => format!("GPIO {bcm} pull"),
+                    _ => continue,
+                };
+                out.net_drivers.entry(*net).or_default().push(text);
+            }
+        }
+
+        Ok(out)
     }
 
     fn apply_solution(&mut self, s: &Solved) {
@@ -758,6 +1146,40 @@ impl Engine {
             if let Some(p) = self.live.switches.get(&inst.id) {
                 st.position = Some(*p);
             }
+            if let Some(v) = self.last.caps.get(&inst.id) {
+                let farads = self
+                    .circuit
+                    .capacitors
+                    .iter()
+                    .find(|c| c.component == inst.id)
+                    .map(|c| c.farads)
+                    .unwrap_or(0.0);
+                st.capacitor = Some(CapState {
+                    voltage: *v,
+                    charge_c: *v * farads,
+                });
+            }
+            if let Some(current) = self.last.diodes.get(&inst.id) {
+                if let Some(d) = self.circuit.diodes.iter().find(|d| &d.component == &inst.id) {
+                    st.diode = Some(DiodeState {
+                        voltage: self.last.net_voltage.get(&d.anode).copied().unwrap_or(0.0)
+                            - self.last.net_voltage.get(&d.cathode).copied().unwrap_or(0.0),
+                        current_ma: current * 1000.0,
+                    });
+                }
+            }
+            if let Some(p) = self.circuit.pots.iter().find(|p| p.component == inst.id) {
+                let position = self
+                    .live
+                    .pots
+                    .get(&inst.id)
+                    .copied()
+                    .unwrap_or(p.position);
+                st.pot = Some(PotState {
+                    position,
+                    resistance_ohm: p.ohms,
+                });
+            }
             components.insert(inst.id.clone(), st);
         }
         let mut nets: Vec<NetInfo> = self
@@ -808,7 +1230,39 @@ impl Engine {
             analyzer,
             analyzer_window_us: window_us,
             scope: Vec::new(),
+            analog: self.circuit.is_analog(),
+            analog_available: self.circuit.is_analog()
+                && self.analog.is_some()
+                && self.analog_error.is_none(),
+            analog_error: self.analog_error.clone(),
+            analog_traces: self.build_analog_traces(),
         }
+    }
+
+    fn build_analog_traces(&self) -> Vec<AnalogTrace> {
+        if self.analog_trace_nets.is_empty() {
+            return Vec::new();
+        }
+        let now = (self.analog_time * 1e6) as u64;
+        let cutoff = now.saturating_sub(1_500_000);
+        let mut out = Vec::new();
+        for net in &self.analog_trace_nets {
+            let pts: Vec<[f64; 2]> = self
+                .analog_history
+                .iter()
+                .filter(|(ts, n, _)| n == net && *ts >= cutoff)
+                .map(|(ts, _, v)| [*ts as f64 / 1e6, *v])
+                .collect();
+            if pts.len() < 2 {
+                continue;
+            }
+            let step = (pts.len() / 300).max(1);
+            out.push(AnalogTrace {
+                net: *net,
+                points: pts.into_iter().step_by(step).collect(),
+            });
+        }
+        out
     }
 
     fn pwm_frequency(&self, mode: i32) -> f64 {

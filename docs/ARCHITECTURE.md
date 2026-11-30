@@ -186,3 +186,27 @@ active nets, so a solve is sub-millisecond.
   at most 3 000 decimated edges per snapshot.
 * Frontend: memoised part geometry, per-component state subscriptions, no
   re-render of breadboard geometry on snapshots.
+
+
+## Hybrid analog worker (V1)
+
+```
+Engine thread ── JSON stdio ── emurb-analog (separate process)
+     │                              │ dlopen(libngspice.so)
+     │                              ▼
+     │                         ngspice 47 transient
+     └── GPIO sources / capacitor ICs / switch & pot values (alter)
+         node voltages + sense currents (read back)
+```
+
+* The worker is spawned lazily only for circuits with analog devices.
+* The netlist is rebuilt from the same `Netlist` graph; dynamic values are
+  applied with `alter`, so the topology is loaded only when it changes.
+* The worker owns a temp netlist file and the ngspice session; the engine never
+  links libngspice, so a solver crash cannot take down the app.
+* Worker stderr is forwarded to the console; failures become a Problems
+  diagnostic and a digital fallback.
+* Analog stepping is driven by the engine's 1 ms quiet loop (independent of the
+  UI frame rate); snapshots remain throttled to 25 ms.
+* A 1 ms write-coalescing window prevents a tight GPIO loop from paying one
+  full solve+publish per write (2500 writes: 12.7 s -> 4 ms in the probe).

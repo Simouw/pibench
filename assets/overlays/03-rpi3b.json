@@ -1,0 +1,18 @@
+{
+  "part": "Raspberry Pi 3.fzp",
+  "source_dir": "core",
+  "slug": "rpi3b",
+  "name": "Raspberry Pi 3 Model B",
+  "category": "Boards",
+  "keywords": ["raspberry", "pi", "rpi", "3b", "board", "gpio", "40-pin"],
+  "description": "Raspberry Pi 3 Model B with the 40-pin GPIO header. The header mapping is the verified 40-pin B+/2/3/4 map.",
+  "auto_terminals": "physical",
+  "import_buses": true,
+  "sim": { "model": "board", "params": { "model": "rpi3b", "vdd": 3.3 } },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "Raspberry Pi 3.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

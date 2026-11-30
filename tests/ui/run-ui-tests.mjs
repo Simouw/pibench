@@ -71,6 +71,7 @@ try {
   /* ---------------- boot / rendering ---------------- */
   const title = await page.title();
   check("workspace loads", title.includes("Emurb"), title);
+  await page.waitForSelector(".part", { timeout: 10000 });
   const partCount = await page.locator(".part").count();
   check("component library populated", partCount >= 10, `${partCount} parts`);
   await page.locator(".search input").fill("LED");
@@ -287,6 +288,34 @@ try {
   await sleep(300);
   const shown = await page.locator(".problem").count();
   check("problems panel shows the error", shown >= 1, `${shown} rows`);
+
+  /* ---------------- hybrid analog + oscilloscope ---------------- */
+  await fetch(BASE + "/api/projects/06-rc-charge");
+  await page.reload({ waitUntil: "networkidle" });
+  await sleep(900);
+  await page.getByRole("button", { name: /^Run$/ }).first().click();
+  let sawAnalog = false;
+  let capMax = 0;
+  for (let i = 0; i < 30; i++) {
+    const st = await api("/api/status");
+    if (st.phase === "running") {
+      const state = await api("/api/state");
+      if (state.analog && state.analog_available) sawAnalog = true;
+      const v = state.components?.C1?.capacitor?.voltage;
+      if (typeof v === "number") capMax = Math.max(capMax, v);
+      if (capMax > 2.5) break;
+    }
+    if (st.phase === "failed") break;
+    await sleep(120);
+  }
+  check("ngspice hybrid mode is active", sawAnalog);
+  check("capacitor charges through GPIO", capMax > 2.5, `${capMax.toFixed(2)} V`);
+  await page.locator(".tab", { hasText: "Scope" }).click();
+  await sleep(800);
+  const chips = await page.locator(".trace-chip").count();
+  check("oscilloscope shows analog traces", chips >= 2, `${chips} traces`);
+  await page.getByRole("button", { name: /^Stop$/ }).click();
+  await sleep(600);
 
   check("no browser console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 } catch (e) {

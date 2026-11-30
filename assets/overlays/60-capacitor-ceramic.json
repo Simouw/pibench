@@ -1,0 +1,21 @@
+{
+  "part": "capacitor_ceramic_100mil.fzp",
+  "source_dir": "core",
+  "slug": "capacitor-ceramic-100nf",
+  "name": "Ceramic capacitor (100 nF)",
+  "category": "Capacitors",
+  "keywords": ["capacitor", "cap", "ceramic", "100nf", "analog", "rc"],
+  "description": "100 nF ceramic capacitor. Analog component: the circuit is solved by ngspice. The capacitance is editable (default 100 nF).",
+  "terminals": {
+    "connector0": { "id": "a", "label": "1" },
+    "connector1": { "id": "b", "label": "2" }
+  },
+  "sim": { "model": "capacitor", "params": { "farads": 1e-7, "voltage": 50 } },
+  "properties": { "capacitance": "100 nF" },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "capacitor_ceramic_100mil.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

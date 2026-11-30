@@ -10,6 +10,34 @@ source code and nothing is a canned animation.
 
 ![The Emurb workspace](docs/screenshots/workspace.png)
 
+## V1 status
+
+V1 adds a **hybrid analog mode**: circuits with capacitors, diodes, transistors,
+potentiometers or signal sources are solved by an isolated **ngspice 47**
+worker, while GPIO modes, pulls, interrupts, time and component state remain in
+the Rust engine.  It also adds 11 analog/source parts, Raspberry Pi 3B/Zero
+boards, an oscilloscope with cursors and CSV export, and a lab-report ZIP
+(notes, GPIO table, component list, unchanged sources).
+
+```bash
+./scripts/setup-analog.sh   # fetch libngspice once (no root), or sudo pacman -S ngspice
+./run.sh
+```
+
+![Hybrid analog oscilloscope](docs/screenshots/analog-scope.png)
+
+**Verified:** 46 Rust tests and 34 browser acceptance checks, including RC
+charge/discharge against the analytic solution (0.15 % error), diode
+rectification, potentiometer and signal-source validation, sandbox isolation,
+multithreaded GPIO, 2500 rapid writes and live circuit edits.
+
+**Not yet delivered:** I2C/SPI/UART, advanced motor physics, the wider requested
+component catalogue, full DMM/protocol decoding, Python backends (gpiozero,
+RPi.GPIO, pigpio, libgpiod), clangd/GDB, multi-exercise practical workflows and
+a schematic view.  The complete, explicit gap report is
+[docs/V1-STATUS.md](docs/V1-STATUS.md).  V1 is an intermediate release, not a
+finished implementation of every V1 requirement.
+
 ## What is genuinely happening
 
 ```
@@ -148,7 +176,8 @@ cargo test --workspace          # unit + end-to-end (compiles and runs real C)
 ```
 
 The end-to-end tests compile real programs, sandbox them, drive the simulation
-and assert on LED current, pin levels, motor speed/direction and exit status.
+and assert on LED current, pin levels, motor speed/direction, RC capacitor
+voltage, diode current and exit status.
 See [docs/TESTING.md](docs/TESTING.md) for the acceptance matrix and actual
 results.
 

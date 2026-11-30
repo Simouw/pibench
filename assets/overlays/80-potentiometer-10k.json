@@ -1,0 +1,22 @@
+{
+  "part": "potentiometer_trimmer_6mm_5.fzp",
+  "source_dir": "core",
+  "slug": "potentiometer-10k",
+  "name": "Trimmer potentiometer (10 kOhm)",
+  "category": "Potentiometers",
+  "keywords": ["potentiometer", "pot", "trimmer", "variable resistor", "analog"],
+  "description": "3-terminal trimmer potentiometer modelled as two resistors around the wiper. The position is editable while the simulation runs.",
+  "terminals": {
+    "connector0": { "id": "a", "label": "1" },
+    "connector1": { "id": "w", "label": "W" },
+    "connector2": { "id": "b", "label": "2" }
+  },
+  "sim": { "model": "potentiometer", "params": { "ohms": 10000, "position": 0.5 } },
+  "properties": { "resistance": "10 kOhm" },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "potentiometer_trimmer_6mm_5.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

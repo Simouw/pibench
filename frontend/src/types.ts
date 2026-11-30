@@ -149,6 +149,26 @@ export interface PinSnapshot {
   pwm: PinPwm;
 }
 
+export interface CapState {
+  voltage: number;
+  charge_c: number;
+}
+
+export interface DiodeState {
+  voltage: number;
+  current_ma: number;
+}
+
+export interface PotState {
+  position: number;
+  resistance_ohm: number;
+}
+
+export interface AnalogTrace {
+  net: number;
+  points: [number, number][];
+}
+
 export interface LedState {
   on: boolean;
   brightness: number;
@@ -180,6 +200,9 @@ export interface ComponentState {
   pressed?: boolean;
   position?: number;
   driver?: DriverOutputs;
+  capacitor?: CapState;
+  diode?: DiodeState;
+  pot?: PotState;
 }
 
 export interface NetInfo {
@@ -210,6 +233,10 @@ export interface Snapshot {
   analyzer: AnalyzerEdge[];
   analyzer_window_us: number;
   scope: string[];
+  analog: boolean;
+  analog_available: boolean;
+  analog_error?: string;
+  analog_traces: AnalogTrace[];
 }
 
 export interface BuildDiagnostic {
@@ -264,5 +291,5 @@ export interface ProjectMeta {
   bytes: number;
 }
 
-export type DockTab = "code" | "console" | "gpio" | "analyzer" | "problems";
+export type DockTab = "code" | "console" | "gpio" | "scope" | "analyzer" | "problems";
 export type RightTab = "inspector" | "project";

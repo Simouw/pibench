@@ -27,7 +27,7 @@ async fn api_project_run_save_export() {
         .await
         .unwrap();
     assert_eq!(health["ok"], true);
-    assert_eq!(health["library"], 10);
+    assert!(health["library"].as_u64().unwrap() >= 20);
 
     let lib: serde_json::Value = client
         .get(format!("{base}/api/library"))
@@ -38,7 +38,7 @@ async fn api_project_run_save_export() {
         .await
         .unwrap();
     let manifests = lib["manifests"].as_array().unwrap();
-    assert_eq!(manifests.len(), 10);
+    assert!(manifests.len() >= 20);
     assert!(manifests
         .iter()
         .any(|m| m["id"] == "l293d" && m["sim"]["model"] == "l293d"));
@@ -119,6 +119,27 @@ async fn api_project_run_save_export() {
         "exported source must be unchanged"
     );
     assert!(zip.by_name("Makefile").is_ok());
+
+    // practical-work report: notes, GPIO table, component list and unchanged sources
+    let bytes = client
+        .get(format!("{base}/api/export/report"))
+        .send()
+        .await
+        .unwrap()
+        .bytes()
+        .await
+        .unwrap();
+    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes.to_vec())).unwrap();
+    let mut report_main = String::new();
+    zip.by_name("main.c").unwrap().read_to_string(&mut report_main).unwrap();
+    assert_eq!(report_main, project["source"]["files"]["main.c"].as_str().unwrap());
+    let mut gpio = String::new();
+    zip.by_name("gpio.csv").unwrap().read_to_string(&mut gpio).unwrap();
+    assert!(gpio.contains("11,17,0,GPIO17"), "gpio table: {gpio}");
+    let mut readme = String::new();
+    zip.by_name("README.md").unwrap().read_to_string(&mut readme).unwrap();
+    assert!(readme.contains("Acceptance test circuit"));
+    assert!(zip.by_name("components.csv").is_ok());
 
     // run the project through the API and observe the LED
     let _: serde_json::Value = client

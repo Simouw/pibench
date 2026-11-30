@@ -306,10 +306,21 @@ pub fn static_dir() -> PathBuf {
     dev
 }
 
+fn has_example_projects(p: &FsPath) -> bool {
+    std::fs::read_dir(p)
+        .map(|rd| {
+            rd.flatten().any(|e| {
+                let d = e.path();
+                d.is_dir() && d.join("project.json").exists()
+            })
+        })
+        .unwrap_or(false)
+}
+
 pub fn examples_dir() -> Option<PathBuf> {
     if let Ok(p) = std::env::var("EMURB_EXAMPLES") {
         let p = PathBuf::from(p);
-        if p.is_dir() {
+        if has_example_projects(&p) {
             return Some(p);
         }
     }
@@ -322,13 +333,15 @@ pub fn examples_dir() -> Option<PathBuf> {
             "../Resources/examples",
         ] {
             let p = d.join(rel);
-            if p.is_dir() {
+            // never confuse Cargo's target/<profile>/examples with the
+            // bundled practicals: require at least one project.json
+            if has_example_projects(&p) {
                 return Some(p);
             }
         }
     }
     let dev = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples");
-    if dev.is_dir() {
+    if has_example_projects(&dev) {
         return Some(dev);
     }
     None
@@ -336,10 +349,6 @@ pub fn examples_dir() -> Option<PathBuf> {
 
 /// Copy the bundled example projects into the user's project list, once.
 fn seed_examples(data: &FsPath) {
-    let marker = data.join(".examples-seeded");
-    if marker.exists() {
-        return;
-    }
     let Some(dir) = examples_dir() else { return };
     let Ok(rd) = std::fs::read_dir(&dir) else {
         return;
@@ -360,7 +369,6 @@ fn seed_examples(data: &FsPath) {
             let _ = std::fs::copy(p.join("project.json"), dest.join("project.json"));
         }
     }
-    let _ = std::fs::write(marker, b"1");
 }
 
 pub fn data_dir() -> PathBuf {
@@ -471,6 +479,7 @@ pub fn router(state: AppState) -> Router {
         .route("/stop", post(stop_route))
         .route("/interact", post(interact_route))
         .route("/export/source", get(export_source))
+        .route("/export/report", get(export_report))
         .route("/import", post(import_part))
         .route("/analyzer", get(analyzer_route))
         .with_state(state.clone());
@@ -585,11 +594,11 @@ fn validate(project: &Project, library: &Library) -> Vec<Diagnostic> {
         ));
         return diags;
     }
-    if project.board.model != "rpi4b" {
+    if !["rpi4b", "rpi3b", "rpi-zero"].contains(&project.board.model.as_str()) {
         diags.push(Diagnostic::error(
             "board-model",
             format!(
-                "unsupported board model '{}' (V0 supports rpi4b)",
+                "unsupported board model '{}' (supported: rpi4b, rpi3b, rpi-zero)",
                 project.board.model
             ),
         ));
@@ -916,6 +925,139 @@ async fn export_source(State(s): State<AppState>) -> Response {
         .header(
             header::CONTENT_DISPOSITION,
             format!("attachment; filename=\"{name}-source.zip\""),
+        )
+        .body(Body::from(buf.into_inner()))
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
+}
+
+async fn export_report(State(s): State<AppState>) -> Response {
+    use emurb_core::model::{BoardFunction, HEADER};
+    use std::io::Write;
+
+    let project = s.project.lock().clone();
+    let board = project.components.iter().find(|c| {
+        s.library
+            .manifests
+            .get(&c.part)
+            .and_then(|m| m.sim.as_ref())
+            .map(|sim| sim.model == "board")
+            .unwrap_or(false)
+    });
+    let analog = {
+        let nl = Netlist::build(&project, &s.library.manifests);
+        let c = Circuit::build(&project, &s.library.manifests, nl);
+        c.is_analog()
+    };
+
+    let mut gpio_csv = String::from("physical,bcm,wiringpi,signal,connected_to\n");
+    let mut pin_table = String::new();
+    if let Some(brd) = board {
+        for (i, func) in HEADER.iter().enumerate() {
+            let phys = (i + 1) as i32;
+            let (signal, bcm, wpi) = match func {
+                BoardFunction::Gpio(b) => (
+                    format!("GPIO{b}"),
+                    b.to_string(),
+                    emurb_core::model::bcm_to_wpi(*b)
+                        .map(|v| v.to_string())
+                        .unwrap_or_default(),
+                ),
+                BoardFunction::Gnd => ("GND".into(), String::new(), String::new()),
+                BoardFunction::V3v3 => ("3V3".into(), String::new(), String::new()),
+                BoardFunction::V5v => ("5V".into(), String::new(), String::new()),
+            };
+            let terminal = format!("phys{phys}");
+            let mut connected = String::new();
+            for w in &project.wires {
+                let other = if w.a.component == brd.id && w.a.terminal == terminal {
+                    Some(&w.b)
+                } else if w.b.component == brd.id && w.b.terminal == terminal {
+                    Some(&w.a)
+                } else {
+                    None
+                };
+                if let Some(o) = other {
+                    connected = format!("{}:{}", o.component, o.terminal);
+                    break;
+                }
+            }
+            gpio_csv.push_str(&format!(
+                "{phys},{bcm},{wpi},{signal},{connected}\n"
+            ));
+            pin_table.push_str(&format!(
+                "| {phys} | {bcm} | {wpi} | {signal} | {connected} |\n"
+            ));
+        }
+    }
+
+    let mut components_csv = String::from("id,part,name,x,y,rotation,simulation\n");
+    for c in &project.components {
+        let man = s.library.manifests.get(&c.part);
+        let name = man.map(|m| m.name.as_str()).unwrap_or("");
+        let sim = man
+            .and_then(|m| m.sim.as_ref())
+            .map(|m| m.model.as_str())
+            .unwrap_or("visual-only");
+        components_csv.push_str(&format!(
+            "{},{},\"{}\",{:.1},{:.1},{},{}\n",
+            c.id, c.part, name.replace('"', ""), c.x, c.y, c.rotation, sim
+        ));
+    }
+
+    let mut readme = String::new();
+    readme.push_str(&format!("# {}\n\n{}\n\n", project.meta.name, project.meta.description));
+    readme.push_str(&format!(
+        "- Board: {}\n- Simulation: {}\n- Generated: {}\n- Components: {}\n- Wires: {}\n\n",
+        board.map(|b| b.part.as_str()).unwrap_or("none"),
+        if analog { "hybrid analog (ngspice)" } else { "digital" },
+        now_string(),
+        project.components.len(),
+        project.wires.len()
+    ));
+    readme.push_str("## GPIO connections\n\n| phys | BCM | wPi | signal | connected to |\n|---:|---:|---:|---|---|\n");
+    readme.push_str(&pin_table);
+    readme.push_str("\n## Sources\n\n");
+    for name in project.source.files.keys() {
+        readme.push_str(&format!("- `{name}` (unchanged)\n"));
+    }
+    readme.push_str("\nBuild on a physical Raspberry Pi with `make`.\n");
+
+    let mut buf = std::io::Cursor::new(Vec::new());
+    {
+        let mut zip = zip::ZipWriter::new(&mut buf);
+        let opts = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated);
+        for (name, content) in &project.source.files {
+            if zip.start_file(name.clone(), opts).is_ok() {
+                let _ = zip.write_all(content.as_bytes());
+            }
+        }
+        let makefile = "CC ?= gcc\nCFLAGS ?= -O2 -Wall -Wextra\nLDLIBS ?= -lwiringPi -pthread -lm\n\nSRC := $(wildcard *.c *.cpp)\nprogram: $(SRC)\n\t$(CC) $(CFLAGS) -o $@ $(SRC) $(LDLIBS)\n\nclean:\n\trm -f program\n\n.PHONY: clean\n";
+        if zip.start_file("Makefile", opts).is_ok() {
+            let _ = zip.write_all(makefile.as_bytes());
+        }
+        if zip.start_file("README.md", opts).is_ok() {
+            let _ = zip.write_all(readme.as_bytes());
+        }
+        if zip.start_file("gpio.csv", opts).is_ok() {
+            let _ = zip.write_all(gpio_csv.as_bytes());
+        }
+        if zip.start_file("components.csv", opts).is_ok() {
+            let _ = zip.write_all(components_csv.as_bytes());
+        }
+        let _ = zip.finish();
+    }
+    let name = if project.meta.name.is_empty() {
+        "emurb-report".to_string()
+    } else {
+        slugify(&project.meta.name)
+    };
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "application/zip")
+        .header(
+            header::CONTENT_DISPOSITION,
+            format!("attachment; filename=\"{name}-report.zip\""),
         )
         .body(Body::from(buf.into_inner()))
         .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())

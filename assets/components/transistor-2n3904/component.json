@@ -1,0 +1,66 @@
+{
+  "id": "transistor-2n3904",
+  "name": "NPN transistor 2N3904",
+  "category": "Transistors",
+  "keywords": [
+    "transistor",
+    "npn",
+    "2n3904",
+    "switch",
+    "analog"
+  ],
+  "description": "2N3904 NPN bipolar transistor (TO-92, CBE pinout) with a standard SPICE model. Analog component.",
+  "image": "transistor-2n3904/part.svg",
+  "width": 22.03584098815918,
+  "height": 32.107994079589844,
+  "body": [
+    11.01792049407959,
+    16.053997039794922
+  ],
+  "terminals": [
+    {
+      "id": "emitter",
+      "label": "E",
+      "name": "Emitter",
+      "x": 20.59585189819336,
+      "y": 30.107894897460938,
+      "kind": "pin"
+    },
+    {
+      "id": "base",
+      "label": "B",
+      "name": "Base",
+      "x": 11.01458740234375,
+      "y": 30.107894897460938,
+      "kind": "pin"
+    },
+    {
+      "id": "collector",
+      "label": "C",
+      "name": "Collector",
+      "x": 1.439989686012268,
+      "y": 30.107894897460938,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "npn",
+    "params": {
+      "model_name": "Q2N3904",
+      "spice_model": ".model Q2N3904 NPN(IS=6.734f BF=416.4 VAF=74.03 IKF=66.78m ISE=6.734f NE=1.259 BR=.7371 NC=2 IKR=0 RB=10 RC=1 CJE=3.638p VJE=.75 MJE=.3087 CJC=4.493p VJC=.75 MJC=.3085 TF=301.2p TR=239.5n XTB=1.5 XTI=3 EG=1.11 FC=.5)"
+    }
+  },
+  "properties": {
+    "family": "Bipolar Transistor",
+    "package": "TO92 [THT]",
+    "type": "NPN (CBE)"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "transistor_signal_NPN_TO92_CBE.fzp",
+    "author": "Fabian Althaus",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

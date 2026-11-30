@@ -1,0 +1,67 @@
+{
+  "id": "signal-generator-sine",
+  "name": "Signal generator (sine)",
+  "category": "Signal generators",
+  "keywords": [
+    "signal generator",
+    "waveform",
+    "sine",
+    "function generator",
+    "analog"
+  ],
+  "description": "Signal generator (sine). The waveform is sampled by the engine at the analog step rate and drives a SPICE voltage source. Frequency, amplitude, offset and duty are editable.",
+  "image": "signal-generator-sine/part.svg",
+  "width": 417.88800048828125,
+  "height": 173.75999450683594,
+  "body": [
+    208.94400024414062,
+    86.87999725341797
+  ],
+  "terminals": [
+    {
+      "id": "pos",
+      "label": "V+",
+      "name": "Positive Supply Voltage",
+      "x": 341.64544677734375,
+      "y": 144.74835205078125,
+      "kind": "pin"
+    },
+    {
+      "id": "neg",
+      "label": "V-",
+      "name": "V-",
+      "x": 376.4656982421875,
+      "y": 144.64553833007812,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "signal-generator",
+    "params": {
+      "amplitude": 2.0,
+      "duty": 0.5,
+      "frequency": 10.0,
+      "offset": 0.0,
+      "waveform": "sine"
+    }
+  },
+  "properties": {
+    "amplitude": "5V",
+    "damping factor": "0s-1",
+    "delay time": "0s",
+    "family": "voltage source",
+    "frequency": "60Hz",
+    "internal resistance": "0.1Ω",
+    "offset voltage": "0V",
+    "phase": "0degrees",
+    "type": "sinusoidal"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "power_supply_sine_1.fzp",
+    "author": "Brendan Howell (modified by vanepp Apr 2023 and A. Faina)",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

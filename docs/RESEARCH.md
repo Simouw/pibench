@@ -206,3 +206,27 @@ Inspected the package structure and the Vite integration examples.
   linked.
 * **usvg/resvg** (MPL-2.0): SVG parsing for the importer, linked as a Rust
   dependency.
+
+
+## V1 evaluation of additional projects
+
+Fetched and inspected at repository/API level (licences from the GitHub API,
+source structure from the repositories).  None was integrated in this release;
+the reasons are recorded.
+
+| Project | Licence | Finding / decision |
+|---|---|---|
+| KiCad source + symbols | GPL-3.0 / CC-BY-SA-4.0 symbols | Full EDA suite; `.kicad_sym`/`.kicad_sch` S-expressions and a huge GUI codebase.  Symbol import is possible later; not a simulator library. |
+| Qucs-S | GPL-2.0 | Qt GUI front-end that drives ngspice/Qucsator; no embeddable netlist API.  Confirms ngspice as the practical solver. |
+| Xyce | GPL-3.0 | Sandia's parallel SPICE; very large build and not needed for the didactic subset. |
+| PulseView / libsigrokdecode | GPL-3.0 | Protocol decoders in Python (I2C/SPI/UART); a strong future reuse for the logic analyzer, not a GPIO simulator. |
+| gpiozero | BSD-3-Clause | Python API over RPi.GPIO/pigpio/libgpiod; the natural Python backend once the protocol runtime exists. |
+| pigpio | Unlicense | C daemon/library with DMA timing; a future backend, not needed for the virtual socket runtime. |
+| libgpiod | LGPL-2.1 | Modern chardev GPIO C API; a future backend. |
+| LLVM/Clang | Apache-2.0 with LLVM exception | Could replace GCC for diagnostics/clangd; GCC remains the validated path. |
+| FMI library | BSD-3-Clause (Modelon) | Model-exchange/co-simulation standard; not applicable to the GPIO laboratory. |
+
+The chosen analog engine remains **ngspice** because it is a mature established
+solver with a documented shared-library API and BSD-compatible licensing; the
+proof of concept and the validated RC/diode/pot/source tests are in
+`TESTING.md`.

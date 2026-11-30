@@ -1,0 +1,71 @@
+{
+  "id": "potentiometer-10k",
+  "name": "Trimmer potentiometer (10 kOhm)",
+  "category": "Potentiometers",
+  "keywords": [
+    "potentiometer",
+    "pot",
+    "trimmer",
+    "variable resistor",
+    "analog"
+  ],
+  "description": "3-terminal trimmer potentiometer modelled as two resistors around the wiper. The position is editable while the simulation runs.",
+  "image": "potentiometer-10k/part.svg",
+  "width": 23.730998992919922,
+  "height": 31.679733276367188,
+  "body": [
+    11.865499496459961,
+    15.839866638183594
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "1",
+      "name": "leg1",
+      "x": 2.265580892562866,
+      "y": 30.23974609375,
+      "kind": "pin"
+    },
+    {
+      "id": "w",
+      "label": "W",
+      "name": "wiper",
+      "x": 11.865499496459961,
+      "y": 1.4399887323379517,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "2",
+      "name": "leg2",
+      "x": 21.46541976928711,
+      "y": 30.23974609375,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "potentiometer",
+    "params": {
+      "ohms": 10000,
+      "position": 0.5
+    }
+  },
+  "properties": {
+    "family": "Potentiometer",
+    "knob status": "50%",
+    "maximum resistance": "10kΩ",
+    "package": "THT",
+    "power": "0.5W",
+    "resistance": "10 kOhm",
+    "track": "Linear",
+    "type": "Trimmer-6mm"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "potentiometer_trimmer_6mm_5.fzp",
+    "author": "Brendan Howell (modified by A. Faina and vanepp)",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

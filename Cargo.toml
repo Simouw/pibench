@@ -4,6 +4,7 @@ members = [
     "crates/emurb-proto",
     "crates/emurb-import",
     "crates/emurb-core",
+    "crates/emurb-analog",
     "crates/emurb-server",
     "crates/emurbd",
     "src-tauri",

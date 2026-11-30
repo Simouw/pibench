@@ -12,3 +12,7 @@ tests/ui/node_modules/
 *.log
 .DS_Store
 src-tauri/gen/
+
+# optional analog backend (fetched with scripts/setup-analog.sh)
+vendor/ngspice/
+frontend/tsconfig.tsbuildinfo

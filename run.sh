@@ -90,7 +90,7 @@ else
 fi
 
 say "building Emurb ($PROFILE) — the first build can take a few minutes"
-cargo build $CARGO_FLAGS -p emurb-app -p emurbd
+cargo build $CARGO_FLAGS -p emurb-app -p emurbd -p emurb-analog
 
 [ -x "$BIN/emurb-app" ] || die "desktop binary was not produced"
 [ -x "$BIN/emurbd" ] || die "server binary was not produced"
@@ -99,6 +99,11 @@ cargo build $CARGO_FLAGS -p emurb-app -p emurbd
 if [ "$HEADLESS" = 1 ]; then
   say "starting the local laboratory server (Ctrl+C to stop)"
   exec "$BIN/emurbd"
+fi
+
+if [ ! -f vendor/ngspice/usr/lib/libngspice.so ] && ! ldconfig -p 2>/dev/null | grep -q libngspice; then
+  warn "libngspice not found: analog circuits will fall back to digital mode."
+  warn "run ./scripts/setup-analog.sh (no root) or install ngspice, then relaunch."
 fi
 
 say "starting Emurb"

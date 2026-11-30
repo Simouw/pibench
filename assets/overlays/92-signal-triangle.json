@@ -1,0 +1,20 @@
+{
+  "part": "power_supply_triangular_1.fzp",
+  "source_dir": "core",
+  "slug": "signal-generator-triangle",
+  "name": "Signal generator (triangle)",
+  "category": "Signal generators",
+  "keywords": ["signal generator", "waveform", "triangle", "function generator", "analog"],
+  "description": "Signal generator (triangle). The waveform is sampled by the engine at the analog step rate and drives a SPICE voltage source. Frequency, amplitude, offset and duty are editable.",
+  "terminals": {
+    "connector0": { "id": "pos", "label": "V+" },
+    "connector1": { "id": "neg", "label": "V-" }
+  },
+  "sim": { "model": "signal-generator", "params": { "waveform": "triangle", "amplitude": 2.0, "frequency": 10.0, "offset": 0.0, "duty": 0.5 } },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "power_supply_triangular_1.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

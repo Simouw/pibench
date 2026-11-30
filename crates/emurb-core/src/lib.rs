@@ -4,6 +4,7 @@
 pub mod circuit;
 pub mod engine;
 pub mod library;
+pub mod analog;
 pub mod model;
 pub mod netlist;
 pub mod runtime;

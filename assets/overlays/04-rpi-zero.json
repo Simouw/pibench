@@ -1,0 +1,18 @@
+{
+  "part": "Raspberry_Pi_Zero_1.fzp",
+  "source_dir": "core",
+  "slug": "rpi-zero",
+  "name": "Raspberry Pi Zero",
+  "category": "Boards",
+  "keywords": ["raspberry", "pi", "zero", "rpi", "board", "gpio", "40-pin"],
+  "description": "Raspberry Pi Zero with the 40-pin GPIO header. The header mapping is the verified 40-pin B+/2/3/4 map.",
+  "auto_terminals": "physical",
+  "import_buses": true,
+  "sim": { "model": "board", "params": { "model": "rpi-zero", "vdd": 3.3 } },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "Raspberry_Pi_Zero_1.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

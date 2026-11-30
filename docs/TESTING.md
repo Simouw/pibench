@@ -38,9 +38,9 @@ Environment: Arch Linux, kernel 7.2.11, rustc 1.99.1, gcc 16.2.1, Chromium
 (headless), bubblewrap available.
 
 ```
-cargo test --workspace --all-targets     32 passed, 0 failed
+cargo test --workspace --all-targets     46 passed, 0 failed
 frontend typecheck + vite build          PASS
-browser acceptance tests                 31 checks, 0 failures
+browser acceptance tests                 34 checks, 0 failures
 ```
 
 Rust suites:
@@ -49,26 +49,28 @@ Rust suites:
 |---|---:|---|
 | `emurb-core` model | 1 | physical/BCM/wiringPi maps are consistent, incl. P5-only pins rejected |
 | `emurb-core` engine | 4 | PWM range→duty semantics, unsupported PWM pins, setup requirement, softPWM clamp/stop |
-| `emurb-core` solver | 9 | LED current, PWM duty, pull-up/down, L293D both directions, GPIO overcurrent, output conflict, disconnected LED, breadboard row buses, direct short |
+| `emurb-core` solver | 10 | LED current, PWM duty, pull-up/down, L293D both directions, GPIO overcurrent, output conflict, disconnected LED, breadboard row buses, direct short, Pi 3B/Zero header |
 | `emurb-core` e2e | 3 | real C blink + button read, infinite-loop stop and GPIO reset, compiler diagnostic locations |
 | `emurb-core` motor | 4 | two motors, both directions, PWM speed, 0 % stop, numbering modes, invalid physical pin, project round-trip |
 | `emurb-core` advanced | 3 | hardware PWM brightness/frequency, ISR callback on button edges, restart without stale GPIO |
+| `emurb-core` analog | 6 | ngspice RC vs analytic, capacitor charge/discharge from C, diode rectification, potentiometer divider, signal generator, scope/cap state |
+| `emurb-core` adversarial | 7 | sandbox host/network isolation, multithreaded GPIO, 2500 rapid writes, live circuit edit, 150-resistor netlist, engine/solver throughput |
 | `emurb-import` | 4 | FZP with transforms/buses, FZPZ archive, bare SVG, manifest overlay |
 | `emurb-server` API | 3 | project run via HTTP, save/open, byte-identical source export, token auth, bad-document rejection |
-| `emurb-server` examples | 1 | all five examples validate electrically and compile |
+| `emurb-server` examples | 1 | all six examples validate electrically and compile |
 
-Browser acceptance (31 checks): workspace load, library, 40-pin header and
+Browser acceptance (34 checks): workspace load, library, 40-pin header and
 artwork rendering, sandbox, compile/start, LED brightness, GPIO mode/pull/level,
 button press/release reaching the engine, GPIO table, analyzer traces, no
 unexpected problems, stop, GPIO reset, library search, drag-and-drop placement, pin-to-pin
 wiring, undo/redo, rotation, deletion, save, compiler failure reporting,
-Problems panel, and zero console errors.
+Problems panel, hybrid ngspice activation, capacitor charging through GPIO, scope traces, and zero console errors.
 
 ## Required acceptance scenarios
 
 | # | Requirement | Automated evidence |
 |---:|---|---|
-| 1 | Compile/execute an original WiringPi blink example | `e2e::blink_led_and_read_button_end_to_end` compiles and runs real C; `examples::every_example_is_valid_and_compiles` builds all five |
+| 1 | Compile/execute an original WiringPi blink example | `e2e::blink_led_and_read_button_end_to_end` compiles and runs real C; `examples::every_example_is_valid_and_compiles` builds all six |
 | 2 | Connect a virtual LED and observe timed blinking | e2e samples LED brightness over 40 toggles and asserts both states |
 | 3 | Disconnect the LED and verify it no longer reacts | `solver::disconnected_led_does_not_light` |
 | 4 | Read a virtual push button with `digitalRead` | e2e: program prints `btn=1`/`btn=0`; test asserts both |
@@ -84,6 +86,21 @@ Problems panel, and zero console errors.
 | 14 | Report compiler errors accurately | e2e + API + UI assert `main.c:3` severity error |
 | 15 | Restart without stale GPIO state | `advanced::restart_does_not_inherit_gpio_state` |
 | 16 | Export unchanged sources for a physical Pi | API test opens the ZIP and compares `main.c` byte-for-byte |
+
+## V1 analog validation (measured)
+
+| Circuit | Simulated | Reference | Error |
+|---|---|---|---|
+| RC charge, 1 kΩ/10 µF, 5 ms | 1.29845 V | 1.30043 V (analytic) | 0.15 % |
+| RC discharge, 5 ms | 0.78755 V | 0.78877 V (analytic) | 0.15 % |
+| 1N4001, 3.3 V via 1 kΩ | 2.585 mA @ 0.650 V | silicon diode order | reverse 0.000 mA |
+| 10 kΩ pot, wiper at 25/50/75 % | 2.475 / 1.650 / 0.825 V | 3.3·(1−pos) | exact |
+| 10 Hz sine, ±2 V on GPIO27 | min −2.00, max 2.00, 8 rising crossings | configured source | correct amplitude/period |
+
+Performance probes (debug build): 150-resistor chain solved in 13.8 ms;
+2500 synchronous digital writes coalesced to 4 ms (previously 12.7 s);
+sandbox blocked `/etc/passwd`, `/home` and an outbound TCP connection while
+allowing the isolated `/tmp`.
 
 ## Manual verification performed
 

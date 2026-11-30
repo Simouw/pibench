@@ -1,0 +1,62 @@
+{
+  "id": "diode-zener-3v6",
+  "name": "Zener diode 3.6 V",
+  "category": "Diodes",
+  "keywords": [
+    "diode",
+    "zener",
+    "3.6v",
+    "clamp",
+    "analog"
+  ],
+  "description": "3.6 V Zener diode, simplified diode model with reverse breakdown (BV=3.6 V).",
+  "image": "diode-zener-3v6/part.svg",
+  "width": 39.83865737915039,
+  "height": 9.600000381469727,
+  "body": [
+    19.919328689575195,
+    4.800000190734863
+  ],
+  "terminals": [
+    {
+      "id": "cathode",
+      "label": "K",
+      "name": "Cathode Pin",
+      "x": 0.6813331842422485,
+      "y": 4.7920002937316895,
+      "kind": "pin"
+    },
+    {
+      "id": "anode",
+      "label": "A",
+      "name": "Anode Pin",
+      "x": 39.16132354736328,
+      "y": 4.944000244140625,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "diode",
+    "params": {
+      "model_name": "DZ3V6",
+      "spice_model": ".model DZ3V6 D ( IS=1e-14 N=1.8 RS=1 BV=3.6 IBV=0.005 )",
+      "vz": 3.6
+    }
+  },
+  "properties": {
+    "breakdown voltage": "3.6V",
+    "family": "Diode",
+    "package": "300 mil [THT]",
+    "part number": "1N4732A",
+    "power dissipation": "0.5W",
+    "type": "Zener"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "diode_zener_0_5w_3_6v_300mil.fzp",
+    "author": "Juan Greco",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

@@ -113,8 +113,10 @@ interface Store {
   deleteProject: (id: string) => Promise<void>;
   newProject: () => Promise<void>;
   exportSource: () => void;
+  exportReport: () => void;
   press: (component: string, down: boolean) => void;
   toggleSwitch: (component: string, position?: number) => void;
+  setPot: (component: string, position: number) => void;
   setCode: (file: string, code: string) => void;
   addFile: (name: string) => void;
   removeFile: (name: string) => void;
@@ -361,6 +363,10 @@ export const useStore = create<Store>((set, get) => ({
     get().mutate(
       (p) => {
         p.components.push(inst);
+        if (man.sim?.model === "board") {
+          const model = man.sim.params?.model;
+          if (typeof model === "string") p.board = { model };
+        }
       },
       { history: true }
     );
@@ -616,6 +622,16 @@ export const useStore = create<Store>((set, get) => ({
     a.remove();
   },
 
+  exportReport: () => {
+    const t = sessionStorage.getItem("emurb.token") ?? "";
+    const a = document.createElement("a");
+    a.href = `/api/export/report?token=${encodeURIComponent(t)}`;
+    a.download = "emurb-report.zip";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  },
+
   press: (component, down) => {
     void api.interact(component, "press", down ? 1 : 0).catch(() => undefined);
   },
@@ -624,6 +640,10 @@ export const useStore = create<Store>((set, get) => ({
     const current = get().snapshot?.components?.[component]?.position ?? 0;
     const next = position ?? (current === 0 ? 1 : 0);
     void api.interact(component, "switch", next).catch(() => undefined);
+  },
+
+  setPot: (component, position) => {
+    void api.interact(component, "pot", position).catch(() => undefined);
   },
 
   setCode: (file, code) => {

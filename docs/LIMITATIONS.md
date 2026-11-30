@@ -92,3 +92,26 @@ ignored: unsupported APIs and visual-only parts produce diagnostics.
 * Application code is GPL-3.0-or-later; Fritzing artwork is CC BY-SA 3.0.
   Redistribution must keep the attribution and share-alike terms for the
   artwork.  See [THIRD_PARTY.md](../THIRD_PARTY.md).
+
+
+## V1 additions
+
+* Hybrid analog uses **segmented** transient runs with node-state carry-over,
+  not a continuous transient solver.  Internal device state is re-established
+  each segment.
+* Analog accuracy is validated only for RC (0.15 %), a 1N4001, a 3.6 V Zener,
+  a 10 kΩ potentiometer and 10 Hz signal sources; no quantitative claim is made
+  for the NPN beyond model plausibility.
+* No AC/DC sweep, noise, distortion, temperature or convergence-recovery UI.
+* Signal sources are sampled at the engine step (~2 ms), not native SPICE
+  sources; high-frequency signals are limited.
+* Changing a capacitor/diode/transistor value or the circuit topology reloads
+  the analog netlist; capacitor voltages are retained by component id, other
+  internal states are not.
+* The analog backend requires libngspice (`/usr/lib/libngspice.so`,
+  `EMURB_NGSPICE_LIB`, or `vendor/ngspice` fetched by
+  `scripts/setup-analog.sh`).  Without it, analog parts are reported unavailable
+  and digital components continue in fallback mode.
+* The V1 brief's protocol, advanced motor, full catalogue, Python/GDB,
+  multi-exercise and schematic-view items are **not implemented**; see
+  [V1-STATUS.md](V1-STATUS.md).

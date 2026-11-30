@@ -22,8 +22,13 @@ sudo pacman -S --needed \
 | `bubblewrap` | sandbox for compiled programs and the compiler |
 | `pkgconf` | Tauri build scripts |
 
-Optional: `ngspice` is **not** required by V0 (it is the documented future
-analog backend).
+Optional but recommended: **ngspice** (libngspice) for hybrid analog mode.
+Either install it system-wide with `sudo pacman -S ngspice`, or fetch the
+library without root:
+
+```bash
+./scripts/setup-analog.sh
+```
 
 Verify the sandbox works on your system:
 
@@ -65,7 +70,7 @@ npm run build
 cd ..
 
 # 3. Rust workspace (debug is fine for development)
-cargo build -p emurbd -p emurb-app
+cargo build -p emurbd -p emurb-app -p emurb-analog
 # or, for a faster runtime:
 cargo build --release -p emurbd -p emurb-app
 ```
@@ -126,10 +131,12 @@ the executable):
 ```
 $PREFIX/bin/emurb
 $PREFIX/bin/emurbd
+$PREFIX/bin/emurb-analog        isolated libngspice worker
 $PREFIX/lib/emurb/components/        component SVGs + manifests
 $PREFIX/lib/emurb/virtual-wiringpi/  headers + libwiringpi.a
 $PREFIX/lib/emurb/examples/          example projects
 $PREFIX/lib/emurb/web/               frontend build
+$PREFIX/lib/emurb/ngspice/           bundled libngspice (if fetched)
 ```
 
 ## 5. Environment variables

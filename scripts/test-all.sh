@@ -27,7 +27,7 @@ else
 fi
 
 step "build headless server"
-cargo build -p emurbd >/dev/null && ok "emurbd built" || bad "emurbd build"
+cargo build -p emurbd -p emurb-analog >/dev/null && ok "emurbd + analog worker built" || bad "server build"
 
 step "browser acceptance tests"
 PORT="${EMURB_TEST_PORT:-$(python3 - <<'PY'

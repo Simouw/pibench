@@ -19,12 +19,13 @@ fi
 (cd "$ROOT/frontend" && npm run build >/dev/null)
 
 echo "==> building release binaries"
-cargo build --release -p emurbd -p emurb-app
+cargo build --release -p emurbd -p emurb-app -p emurb-analog
 
 echo "==> installing to $PREFIX"
 install -d "$BINDIR" "$SHARE/components" "$SHARE/virtual-wiringpi" "$SHARE/examples" "$SHARE/web"
 install -m755 "$ROOT/target/release/emurb-app" "$BINDIR/emurb"
 install -m755 "$ROOT/target/release/emurbd" "$BINDIR/emurbd"
+install -m755 "$ROOT/target/release/emurb-analog" "$BINDIR/emurb-analog"
 rm -rf "$SHARE/components" "$SHARE/examples"
 cp -r "$ROOT/assets/components" "$SHARE/components"
 cp -r "$ROOT/examples" "$SHARE/examples"
@@ -35,6 +36,11 @@ mkdir -p "$SHARE/virtual-wiringpi"
 cp -r "$ROOT/virtual-wiringpi/include" "$SHARE/virtual-wiringpi/include"
 cp -r "$ROOT/virtual-wiringpi/build" "$SHARE/virtual-wiringpi/build"
 cp "$ROOT/virtual-wiringpi/Makefile" "$ROOT/virtual-wiringpi/README.md" "$SHARE/virtual-wiringpi/" 2>/dev/null || true
+
+if [ -f "$ROOT/vendor/ngspice/usr/lib/libngspice.so" ]; then
+  install -d "$SHARE/ngspice"
+  cp -a "$ROOT/vendor/ngspice/usr/lib/libngspice.so"* "$SHARE/ngspice/"
+fi
 
 cat <<MSG
 

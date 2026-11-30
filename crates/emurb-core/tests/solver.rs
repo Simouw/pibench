@@ -338,3 +338,30 @@ fn gpio_high_wired_directly_to_ground_is_a_short() {
         s.diagnostics
     );
 }
+
+#[test]
+fn pi3_and_zero_share_the_verified_header() {
+    for board in ["rpi3b", "rpi-zero"] {
+        let p = project(
+            vec![
+                comp("pi", board, 0.0, 0.0),
+                comp("r1", "resistor", 200.0, 0.0),
+                comp("led1", "led-5mm-red", 300.0, 0.0),
+            ],
+            vec![
+                wire("w1", ("pi", "phys11"), ("r1", "a")),
+                wire("w2", ("r1", "b"), ("led1", "anode")),
+                wire("w3", ("led1", "cathode"), ("pi", "phys6")),
+            ],
+        );
+        let c = circuit(&p);
+        assert!(c.netlist.rail_3v3.is_some(), "{board} 3V3 rail");
+        assert!(c.netlist.ground_net.is_some(), "{board} GND");
+        let pins = pins_with(17, 1, true, 0);
+        let s = solve(&c, &pins, &LiveState::default(), 3.3, 3);
+        assert!(
+            s.leds.get("led1").unwrap().on,
+            "{board} did not drive GPIO17/phys11"
+        );
+    }
+}

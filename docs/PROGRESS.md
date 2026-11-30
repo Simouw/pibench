@@ -1,6 +1,36 @@
 # Emurb progress tracker
 
-Updated: 2026-11-30 — **V0 complete**
+Updated: 2026-11-30 — **V1 intermediate release**
+
+V1 adds the hybrid ngspice analog path, 11 analog/source parts, Pi 3B/Zero
+boards, the oscilloscope, the lab-report export, write coalescing and
+adversarial/security tests.  It is **not** a complete implementation of the
+full V1 brief; the authoritative gap report is `docs/V1-STATUS.md`.
+
+## V1 delivered (verified)
+
+- [x] Isolated libngspice worker (`emurb-analog`), segmented transient co-simulation.
+- [x] RC accuracy 0.15 % vs analytic; diode, potentiometer and signal-source validation.
+- [x] Analog components: ceramic/electrolytic capacitors, 1N4001, 3.6 V Zener,
+      2N3904 NPN, 10 k trimmer, sine/square/triangle signal sources.
+- [x] Pi 3B and Pi Zero on the verified 40-pin map; board model validation.
+- [x] Oscilloscope panel: traces, cursors, min/max, CSV export.
+- [x] Capacitor/diode/potentiometer state and live potentiometer interaction.
+- [x] Lab report ZIP: notes, GPIO table, component list, unchanged sources, Makefile.
+- [x] Write coalescing: 2500 writes 12.7 s -> 4 ms in the engine probe.
+- [x] 46 Rust tests, 34 browser checks; sandbox isolation/multithreading/rapid-loop tests.
+- [x] Documentation: V1 status, analog simulation, component SDK, limitations.
+
+## V1 not delivered (see docs/V1-STATUS.md)
+
+- [ ] I2C / SPI / UART buses and devices.
+- [ ] Motor inertia, back-EMF, torque, load model.
+- [ ] Servo, stepper, relay, buzzer, displays, gates, shift registers, ADC/expanders.
+- [ ] Full DMM (resistance/continuity), protocol decoding, scope trigger.
+- [ ] Python backends (gpiozero/RPi.GPIO/pigpio/libgpiod).
+- [ ] clangd/GDB development environment.
+- [ ] Multi-exercise practical workflow and circuit image export.
+- [ ] Schematic view / KiCad symbol import / sigrok decoding.
 
 ## Delivered
 

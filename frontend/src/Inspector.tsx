@@ -29,6 +29,7 @@ function ComponentInspector({
   const rotate = useStore((s) => s.rotateSelection);
   const del = useStore((s) => s.deleteSelection);
   const press = useStore((s) => s.press);
+  const setPot = useStore((s) => s.setPot);
   const toggleSwitch = useStore((s) => s.toggleSwitch);
   const model = man.sim?.model;
   const state = snap?.components?.[inst.id];
@@ -171,6 +172,162 @@ function ComponentInspector({
               </button>
             </div>
           </div>
+        )}
+
+        {model === "capacitor" && (
+          <>
+            <div className="kv" style={{ marginTop: 10 }}>
+              <span className="k">voltage</span>
+              <span className="v">{state?.capacitor ? fmtV(state.capacitor.voltage) : "not running"}</span>
+              <span className="k">charge</span>
+              <span className="v">
+                {state?.capacitor
+                  ? `${(state.capacitor.charge_c * 1e6).toFixed(2)} µC`
+                  : "—"}
+              </span>
+              <span className="k">solver</span>
+              <span className="v">ngspice (hybrid)</span>
+            </div>
+            <div className="field">
+              <label>Capacitance (µF)</label>
+              <input
+                className="input"
+                type="number"
+                min={0.001}
+                step={0.1}
+                value={(
+                  Number(inst.props.farads ?? man.sim?.params?.farads ?? 0.1) * 1e6
+                ).toFixed(3)}
+                onChange={(e) => setProp("farads", Math.max(1e-9, Number(e.target.value) / 1e6))}
+              />
+            </div>
+            <div className="row wrap" style={{ marginTop: 6 }}>
+              {[
+                ["100 nF", 1e-7],
+                ["1 µF", 1e-6],
+                ["10 µF", 1e-5],
+                ["100 µF", 1e-4],
+              ].map(([label, v]) => (
+                <button key={String(label)} className="btn sm" onClick={() => setProp("farads", v as number)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {model === "diode" && (
+          <div className="kv" style={{ marginTop: 10 }}>
+            <span className="k">voltage</span>
+            <span className="v">{state?.diode ? fmtV(state.diode.voltage) : "not running"}</span>
+            <span className="k">current</span>
+            <span className="v">{state?.diode ? `${state.diode.current_ma.toFixed(2)} mA` : "—"}</span>
+            <span className="k">model</span>
+            <span className="v">{String(man.sim?.params?.model_name ?? "generic")}</span>
+          </div>
+        )}
+
+        {model === "npn" && (
+          <div className="kv" style={{ marginTop: 10 }}>
+            <span className="k">model</span>
+            <span className="v">{String(man.sim?.params?.model_name ?? "NPN")}</span>
+            <span className="k">solver</span>
+            <span className="v">ngspice (hybrid)</span>
+          </div>
+        )}
+
+        {model === "potentiometer" && (
+          <>
+            <div className="field">
+              <label>
+                Wiper position — <span className="mono">{Math.round((state?.pot?.position ?? 0.5) * 100)}%</span>
+              </label>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round((state?.pot?.position ?? 0.5) * 100)}
+                onChange={(e) => setPot(inst.id, Number(e.target.value) / 100)}
+                style={{ width: "100%", accentColor: "var(--accent)" }}
+              />
+            </div>
+            <div className="row wrap" style={{ marginTop: 4 }}>
+              {[1000, 10000, 100000].map((v) => (
+                <button key={v} className="btn sm" onClick={() => setProp("ohms", v)}>
+                  {v >= 1000 ? `${v / 1000}k` : v}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {model === "signal-generator" && (
+          <>
+            <div className="field">
+              <label>Waveform</label>
+              <select
+                className="input"
+                value={String(inst.props.waveform ?? man.sim?.params?.waveform ?? "sine")}
+                onChange={(e) => setProp("waveform", e.target.value)}
+              >
+                {["sine", "square", "triangle", "sawtooth", "pulse", "dc"].map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="row" style={{ gap: 6 }}>
+              <div className="field" style={{ flex: 1 }}>
+                <label>Frequency (Hz)</label>
+                <input
+                  className="input"
+                  type="number"
+                  min={0.001}
+                  step={1}
+                  value={Number(inst.props.frequency ?? man.sim?.params?.frequency ?? 10)}
+                  onChange={(e) => setProp("frequency", Math.max(0.001, Number(e.target.value)))}
+                />
+              </div>
+              <div className="field" style={{ flex: 1 }}>
+                <label>Amplitude (V)</label>
+                <input
+                  className="input"
+                  type="number"
+                  step={0.1}
+                  value={Number(inst.props.amplitude ?? man.sim?.params?.amplitude ?? 2)}
+                  onChange={(e) => setProp("amplitude", Number(e.target.value))}
+                />
+              </div>
+            </div>
+            <div className="row" style={{ gap: 6 }}>
+              <div className="field" style={{ flex: 1 }}>
+                <label>Offset (V)</label>
+                <input
+                  className="input"
+                  type="number"
+                  step={0.1}
+                  value={Number(inst.props.offset ?? man.sim?.params?.offset ?? 0)}
+                  onChange={(e) => setProp("offset", Number(e.target.value))}
+                />
+              </div>
+              <div className="field" style={{ flex: 1 }}>
+                <label>Duty</label>
+                <input
+                  className="input"
+                  type="number"
+                  min={0.01}
+                  max={0.99}
+                  step={0.05}
+                  value={Number(inst.props.duty ?? man.sim?.params?.duty ?? 0.5)}
+                  onChange={(e) => setProp("duty", Math.max(0.01, Math.min(0.99, Number(e.target.value))))}
+                />
+              </div>
+            </div>
+            <div className="dim" style={{ fontSize: 10.5, marginTop: 6 }}>
+              Sampled by the analog engine at ~2 ms; suitable for signals up to a few hundred Hz.
+            </div>
+          </>
         )}
 
         {model === "led" && state?.led && (
@@ -437,9 +594,12 @@ export function Inspector() {
                   </button>
                 </div>
               </div>
-              <div className="row" style={{ marginTop: 8 }}>
+              <div className="row wrap" style={{ marginTop: 8 }}>
                 <button className="btn sm" onClick={() => useStore.getState().exportSource()}>
-                  <Icon name="download" size={12} /> Export C sources
+                  <Icon name="download" size={12} /> C sources (ZIP)
+                </button>
+                <button className="btn sm" onClick={() => useStore.getState().exportReport()}>
+                  <Icon name="download" size={12} /> Lab report (ZIP)
                 </button>
               </div>
             </div>
@@ -448,6 +608,12 @@ export function Inspector() {
                 Simulation
               </div>
               <div className="kv">
+                <span className="k">mode</span>
+                <span className="v">{snap?.analog ? "hybrid analog (ngspice)" : "digital"}</span>
+                <span className="k">analog backend</span>
+                <span className="v">
+                  {snap?.analog ? (snap.analog_available ? "ready" : "unavailable") : "not required"}
+                </span>
                 <span className="k">board</span>
                 <span className="v">{project?.board?.model ?? "rpi4b"}</span>
                 <span className="k">logic level</span>
@@ -460,8 +626,9 @@ export function Inspector() {
                 <span className="v">bubblewrap</span>
               </div>
               <div className="dim" style={{ fontSize: 10.5, marginTop: 8, lineHeight: 1.5 }}>
-                Logic-level simulation. LEDs and motors use documented simplified models; this is not
-                SPICE.
+                {snap?.analog
+                  ? "The electrical network is solved by ngspice in segmented transient mode; GPIO thresholds, pulls and interrupts stay in the digital engine."
+                  : "Logic-level simulation. Add a capacitor, diode, transistor, potentiometer or signal generator to enable the ngspice hybrid solver."}
               </div>
             </div>
           </>

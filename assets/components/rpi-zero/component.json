@@ -1,0 +1,386 @@
+{
+  "id": "rpi-zero",
+  "name": "Raspberry Pi Zero",
+  "category": "Boards",
+  "keywords": [
+    "raspberry",
+    "pi",
+    "zero",
+    "rpi",
+    "board",
+    "gpio",
+    "40-pin"
+  ],
+  "description": "Raspberry Pi Zero with the 40-pin GPIO header. The header mapping is the verified 40-pin B+/2/3/4 map.",
+  "image": "rpi-zero/part.svg",
+  "width": 245.939697265625,
+  "height": 116.59622955322266,
+  "body": [
+    122.9698486328125,
+    58.29811477661133
+  ],
+  "terminals": [
+    {
+      "id": "phys1",
+      "label": "pin 1",
+      "name": "3V3 Power",
+      "x": 31.829608917236328,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys2",
+      "label": "pin 2",
+      "name": "5V Power",
+      "x": 31.829608917236328,
+      "y": 6.813942909240723,
+      "kind": "pin"
+    },
+    {
+      "id": "phys3",
+      "label": "pin 3",
+      "name": "BCM 2 (SDA)",
+      "x": 41.43915557861328,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys4",
+      "label": "pin 4",
+      "name": "5V Power",
+      "x": 41.43915557861328,
+      "y": 6.813942909240723,
+      "kind": "pin"
+    },
+    {
+      "id": "phys5",
+      "label": "pin 5",
+      "name": "BCM 3 (SCL)",
+      "x": 50.996788024902344,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys6",
+      "label": "pin 6",
+      "name": "Ground",
+      "x": 50.996788024902344,
+      "y": 6.813942909240723,
+      "kind": "pin"
+    },
+    {
+      "id": "phys7",
+      "label": "pin 7",
+      "name": "BCM 4 (GPCLK0)",
+      "x": 60.59678268432617,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys8",
+      "label": "pin 8",
+      "name": "BCM 14 (TXD)",
+      "x": 60.59678268432617,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys9",
+      "label": "pin 9",
+      "name": "Ground",
+      "x": 70.19678497314453,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys10",
+      "label": "pin 10",
+      "name": "BCM 15 (RXD)",
+      "x": 70.19678497314453,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys11",
+      "label": "pin 11",
+      "name": "BCM 17",
+      "x": 79.79678344726562,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys12",
+      "label": "pin 12",
+      "name": "BCM 18 (PWM0)",
+      "x": 79.79678344726562,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys13",
+      "label": "pin 13",
+      "name": "BCM 27",
+      "x": 89.39678955078125,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys14",
+      "label": "pin 14",
+      "name": "Gound",
+      "x": 89.39678955078125,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys15",
+      "label": "pin 15",
+      "name": "BCM 22",
+      "x": 98.99678039550781,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys16",
+      "label": "pin 16",
+      "name": "BCM 23",
+      "x": 98.99678039550781,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys17",
+      "label": "pin 17",
+      "name": "3V3 Power",
+      "x": 108.59678649902344,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys18",
+      "label": "pin 18",
+      "name": "BCM 24",
+      "x": 108.59678649902344,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys19",
+      "label": "pin 19",
+      "name": "BCM 10 (MOSI)",
+      "x": 118.19677734375,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys20",
+      "label": "pin 20",
+      "name": "Gound",
+      "x": 118.19677734375,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys21",
+      "label": "pin 21",
+      "name": "BCM 9 (MISO)",
+      "x": 127.7967758178711,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys22",
+      "label": "pin 22",
+      "name": "BCM 25",
+      "x": 127.7967758178711,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys23",
+      "label": "pin 23",
+      "name": "BCM 11 (SCLK)",
+      "x": 137.39678955078125,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys24",
+      "label": "pin 24",
+      "name": "BCM 8 (CE0)",
+      "x": 137.39678955078125,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys25",
+      "label": "pin 25",
+      "name": "Gound",
+      "x": 146.99679565429688,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys26",
+      "label": "pin 26",
+      "name": "BCM 7 (CE1)",
+      "x": 146.99679565429688,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys27",
+      "label": "pin 27",
+      "name": "BCM 0 (ID_SD)",
+      "x": 156.59677124023438,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys28",
+      "label": "pin 28",
+      "name": "BCM 1 (ID_SC)",
+      "x": 156.59677124023438,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys29",
+      "label": "pin 29",
+      "name": "BCM 5",
+      "x": 166.19744873046875,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys30",
+      "label": "pin 30",
+      "name": "Ground",
+      "x": 166.19744873046875,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys31",
+      "label": "pin 31",
+      "name": "BCM 6",
+      "x": 175.79678344726562,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys32",
+      "label": "pin 32",
+      "name": "BCM 12 (PWM0)",
+      "x": 175.79678344726562,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys33",
+      "label": "pin 33",
+      "name": "BCM 13 (PWM1)",
+      "x": 185.3974609375,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys34",
+      "label": "pin 34",
+      "name": "Ground",
+      "x": 185.3974609375,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys35",
+      "label": "pin 35",
+      "name": "BCM 19 (MISO)",
+      "x": 194.9974365234375,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys36",
+      "label": "pin 36",
+      "name": "BCM 16",
+      "x": 194.9974365234375,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys37",
+      "label": "pin 37",
+      "name": "BCM 26",
+      "x": 204.80538940429688,
+      "y": 16.418460845947266,
+      "kind": "pin"
+    },
+    {
+      "id": "phys38",
+      "label": "pin 38",
+      "name": "BCM 20 (MOSI)",
+      "x": 204.5968017578125,
+      "y": 6.847263336181641,
+      "kind": "pin"
+    },
+    {
+      "id": "phys39",
+      "label": "pin 39",
+      "name": "Ground",
+      "x": 214.19679260253906,
+      "y": 16.446596145629883,
+      "kind": "pin"
+    },
+    {
+      "id": "phys40",
+      "label": "pin 40",
+      "name": "BCM 21 (SCLK)",
+      "x": 214.19679260253906,
+      "y": 6.813942909240723,
+      "kind": "pin"
+    }
+  ],
+  "buses": [
+    [
+      "phys2",
+      "phys4"
+    ],
+    [
+      "phys1",
+      "phys17"
+    ],
+    [
+      "phys6",
+      "phys9",
+      "phys14",
+      "phys20",
+      "phys25",
+      "phys30",
+      "phys34",
+      "phys39"
+    ]
+  ],
+  "sim": {
+    "model": "board",
+    "params": {
+      "model": "rpi-zero",
+      "vdd": 3.3
+    }
+  },
+  "properties": {
+    "family": "cpu board (raspberry pi)",
+    "layer": "",
+    "part number": "",
+    "processor": "Broadcom BCM2835 ARMv11",
+    "revision": "RPI-Zero-V1.1",
+    "variant": "pi zero"
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "Raspberry_Pi_Zero_1.fzp",
+    "author": "Anudit Nagar (modifed by Peter Van Epp Jan 2018",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}

@@ -207,3 +207,60 @@ identical to one taken while visible.
   simulator independent of the GUI), not a library.
 
 None of these was embedded in V0; none was reimplemented from scratch.
+
+
+## Hybrid analog mode (V1)
+
+Circuits containing a capacitor, diode/Zener, NPN transistor, potentiometer or
+signal source are automatically solved by **ngspice 47** through the isolated
+`emurb-analog` worker; all other circuits keep the fast digital solver and never
+pay the analog cost.
+
+### Mapping
+
+The SPICE netlist is generated from the same netlist as the digital solver, so
+wires, breadboard rows/rails and component terminals are identical:
+
+| Component / source | SPICE mapping |
+|---|---|
+| resistor / motor / closed switch | `R` |
+| capacitor / inductor | `C` / `L` with `ic=` |
+| LED / diode / Zener | `D` with the part's model; a 0 V source in series measures current |
+| 2N3904 | `Q` with the standard model |
+| potentiometer | two `R` around the wiper node |
+| GPIO output / PWM | Thevenin source 3.3 V / 0 V, 25 Ω (PWM = average) |
+| GPIO pull | 3.3 V / 0 V, 50 kΩ |
+| 3V3 / 5V rail | source + 0.05 Ω |
+| battery | floating source + 0.15 Ω per side |
+| L293D output | behavioural source `(VM − 1.4 V)·EN`, 0.5 Ω / high-Z |
+| signal generator | DC source altered to the sampled waveform value |
+
+Every node has a 1 GΩ leak to ground to keep floating sections solvable.  The
+Pi ground net is node 0.
+
+### Segmented transient co-simulation
+
+Each 1–20 ms segment runs `tran <step> <duration> uic`; capacitor voltages and
+inductor currents are carried into the next segment with `alter @device[ic]`.
+The step is regenerated only when the topology or pin-mode map changes; dynamic
+values are `alter`ed.  This is **not** a continuous transient solver: internal
+device state (e.g. BJT charge storage) is re-established each segment from the
+node state.  For the supported RC/diode/pot/source subset the results match the
+analytic/reference values documented in TESTING.md.
+
+### Measurements and thresholds
+
+Node voltages and diode/LED sense currents are read back; pin levels use the
+same 0.3/0.7 VDD thresholds; interrupts, pulls and component state stay in the
+Rust engine.  The scope receives decimated traces (≤ 8 nets, ≤ 300 points each)
+plus CSV export.  Capacitor and diode states appear in the inspector.
+
+### Analog limitations
+
+* No AC analysis, DC sweep, noise or distortion analysis in the UI.
+* No continuous transient (segmented state carry-over).
+* No convergence recovery beyond an explicit diagnostic and a digital fallback.
+* Signal sources are sampled at the ~2 ms engine step, not native SPICE sources.
+* Analog accuracy is only claimed for the validated component subset.
+* The component value/param changes reload the analog topology; capacitor state
+  is retained by component id.

@@ -1,0 +1,27 @@
+{
+  "part": "transistor_signal_NPN_TO92_CBE.fzp",
+  "source_dir": "core",
+  "slug": "transistor-2n3904",
+  "name": "NPN transistor 2N3904",
+  "category": "Transistors",
+  "keywords": ["transistor", "npn", "2n3904", "switch", "analog"],
+  "description": "2N3904 NPN bipolar transistor (TO-92, CBE pinout) with a standard SPICE model. Analog component.",
+  "terminals": {
+    "connector2": { "id": "collector", "label": "C" },
+    "connector1": { "id": "base", "label": "B" },
+    "connector0": { "id": "emitter", "label": "E" }
+  },
+  "sim": {
+    "model": "npn",
+    "params": {
+      "model_name": "Q2N3904",
+      "spice_model": ".model Q2N3904 NPN(IS=6.734f BF=416.4 VAF=74.03 IKF=66.78m ISE=6.734f NE=1.259 BR=.7371 NC=2 IKR=0 RB=10 RC=1 CJE=3.638p VJE=.75 MJE=.3087 CJC=4.493p VJC=.75 MJC=.3085 TF=301.2p TR=239.5n XTB=1.5 XTI=3 EG=1.11 FC=.5)"
+    }
+  },
+  "source": {
+    "provider": "Fritzing parts library",
+    "part_file": "transistor_signal_NPN_TO92_CBE.fzp",
+    "license": "CC BY-SA 3.0",
+    "url": "https://github.com/fritzing/fritzing-parts"
+  }
+}
