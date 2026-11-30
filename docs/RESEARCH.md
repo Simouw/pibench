@@ -39,6 +39,27 @@ embedded is recorded.
 | SimulIDE | Qt/qmake build files inspected | not built: desktop application, not a library |
 | ngspice | source and shared-library API inspected; distro package v47 | not built from source: no analog mode in V0 |
 
+## Documentation reviewed
+
+The supplementary documentation was fetched and checked against the source, not
+just skimmed:
+
+* **fritzing.github.io/fritzing-parts** — confirms the part structure
+  (`.fzp` metadata + related `.svg` graphics) and the folder layout used by the
+  importer.
+* **circuitjs1.falstad.com/circuit/doc/js-interface.html** — the JS interface is
+  an **iframe** API: `setSimRunning(boolean)`, `getNodeVoltage(String)`,
+  `setExtVoltage(String, double)`, same-origin only.  It can synchronise
+  external state, but only by embedding the CircuitJS UI/document and mapping
+  named nodes; there is no standalone headless netlist library in the package.
+* **ngspice.sourceforge.io/shared.html** and
+  `src/include/ngspice/sharedspice.h` — `ngSpice_Init`, `ngSpice_Command`,
+  `ngGet_Vec_Info`, callback-driven output.  This is the concrete future analog
+  integration point.
+* **iwishiwasaneagle.github.io/wiringPi-mock** — documents the same stub API as
+  the source: setup returns 0, GPIO functions are empty, `wiringPiISR` returns 0
+  without registering anything.
+
 ## Fritzing parts
 
 Inspected: `core/*.fzp` (1797 parts), `svg/core/breadboard/*.svg`, the
@@ -133,10 +154,11 @@ Inspected `src/` (Java), the JS interface documentation, and the solver core
 (`Circuit.java`, `SimulationManager.java`, `Diode.java`, `Transistor.java`).
 
 * A complete modified-nodal-analysis simulator with a JavaScript port, GPL-2.0.
-* Real-time external state synchronisation is possible (it exposes a JS API and
-  a headless mode), but it is a full circuit simulator with its own netlist,
-  UI and element model.  Driving individual GPIO pins from a C process would
-  require a bridge and a separate element model.
+* Real-time external state synchronisation is possible through its iframe JS
+  API (`setExtVoltage`, `getNodeVoltage`, `setSimRunning`), but it is a full
+  circuit simulator with its own netlist, UI and element model.  Driving
+  individual GPIO pins from a C process would require embedding its document
+  and mapping named nodes, plus a separate element model.
 * Decision for V0: not embedded.  The documented simplified logical/electrical
   model covers the didactic digital scope.  CircuitJS1 is the preferred
   candidate for a future analog mode (documented in `docs/ARCHITECTURE.md`).
