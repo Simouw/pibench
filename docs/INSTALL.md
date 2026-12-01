@@ -8,7 +8,7 @@ required at runtime.
 
 ## 0. Prebuilt bundles
 
-Download the latest release from GitHub or GitLab:
+Download the latest PiBench release:
 
 * Linux: `PiBench_<version>_amd64.deb` or `PiBench_<version>_amd64.AppImage`
 * Windows: `PiBench_<version>_x64-setup.exe` (NSIS) or `.msi`
@@ -190,8 +190,8 @@ Bundles end up in `target/release/bundle/`.  The resource map in
 `scripts/install.sh` remains the recommended no-root deployment for Linux lab
 machines.
 
-Releases are published automatically for tagged pushes (`v*`) by
-`.github/workflows/release.yml`, which builds Linux, Windows and macOS bundles.
+Releases are published automatically for tagged pushes (`v*`) by the `Release`
+CI workflow, which builds Linux, Windows and macOS bundles.
 
 ## 7. Uninstall
 

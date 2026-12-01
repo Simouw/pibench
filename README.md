@@ -12,9 +12,7 @@ source code and nothing is a canned animation.
 
 ## Download
 
-Prebuilt bundles are attached to the latest release on
-[GitHub](https://github.com/Simouw/pibench/releases) and
-[GitLab](https://gitlab.com/simolorotor/pibench/-/releases):
+Prebuilt bundles are attached to the latest release:
 
 * **Linux** — `.deb` or `.AppImage`
 * **Windows** — `.exe` (NSIS) or `.msi` installer
