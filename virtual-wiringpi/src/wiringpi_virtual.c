@@ -33,7 +33,9 @@
 #include <windows.h>
 #undef INPUT
 #define close closesocket
+#ifndef MSG_NOSIGNAL
 #define MSG_NOSIGNAL 0
+#endif
 #define IO_LEN(x) ((int)(x))
 typedef SOCKET fd_t;
 #define FD_INVALID INVALID_SOCKET
@@ -47,6 +49,11 @@ typedef SOCKET fd_t;
 #include <sys/types.h>
 #include <sys/un.h>
 #include <unistd.h>
+#ifdef __APPLE__
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL 0
+#endif
+#endif
 #define IO_LEN(x) (x)
 typedef int fd_t;
 #define FD_INVALID (-1)
@@ -539,7 +546,13 @@ static int connect_engine(void) {
   }
   strcpy(sa.sun_path, path);
 
+#ifdef SOCK_CLOEXEC
   fd_t fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+#else
+  fd_t fd = socket(AF_UNIX, SOCK_STREAM, 0);
+  if (!FD_IS_INVALID(fd))
+    fcntl(fd, F_SETFD, FD_CLOEXEC);
+#endif
   if (FD_IS_INVALID(fd)) {
     fprintf(stderr, "pibench-wiringpi: socket(): %s\n", strerror(errno));
     return -1;

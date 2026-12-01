@@ -22,10 +22,12 @@ jobs:
           - name: Windows x86_64
             platform: windows-latest
             bundles: nsis,msi
-          - name: macOS universal
+          - name: macOS arm64
             platform: macos-latest
             bundles: dmg
     runs-on: ${{ matrix.platform }}
+    # A macOS runner outage must not hide the Linux and Windows bundles.
+    continue-on-error: ${{ matrix.platform == 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
 
