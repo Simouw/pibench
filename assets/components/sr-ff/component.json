@@ -1,0 +1,119 @@
+{
+  "id": "sr-ff",
+  "name": "SR flip-flop",
+  "category": "Digital logic",
+  "keywords": [
+    "sr_ff",
+    "flip-flop",
+    "latch",
+    "sequential",
+    "memory"
+  ],
+  "description": "Edge-triggered SR flip-flop. Q and Q\u0304 are available; asynchronous reset/preset inputs override the clock where present.",
+  "image": "sr-ff/part.svg",
+  "width": 100,
+  "height": 124,
+  "body": [
+    49,
+    62.0
+  ],
+  "terminals": [
+    {
+      "id": "s",
+      "label": "S",
+      "name": "S",
+      "x": 4,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "r",
+      "label": "R",
+      "name": "R",
+      "x": 4,
+      "y": 34,
+      "kind": "pin"
+    },
+    {
+      "id": "clk",
+      "label": "CLK",
+      "name": "CLK",
+      "x": 4,
+      "y": 50,
+      "kind": "pin"
+    },
+    {
+      "id": "en",
+      "label": "EN",
+      "name": "EN",
+      "x": 4,
+      "y": 66,
+      "kind": "pin"
+    },
+    {
+      "id": "reset",
+      "label": "RST",
+      "name": "RST",
+      "x": 4,
+      "y": 82,
+      "kind": "pin"
+    },
+    {
+      "id": "preset",
+      "label": "SET",
+      "name": "SET",
+      "x": 4,
+      "y": 98,
+      "kind": "pin"
+    },
+    {
+      "id": "q",
+      "label": "Q",
+      "name": "Q",
+      "x": 96,
+      "y": 26,
+      "kind": "pin"
+    },
+    {
+      "id": "qn",
+      "label": "Q\u0304",
+      "name": "Q\u0304",
+      "x": 96,
+      "y": 44,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "sr_ff",
+    "params": {}
+  },
+  "properties": {
+    "family": "Sequential logic",
+    "trigger": "rising edge"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "sr-ff.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "s": "input",
+    "r": "input",
+    "clk": "input",
+    "en": "input",
+    "reset": "input",
+    "preset": "input",
+    "q": "output",
+    "qn": "output"
+  },
+  "schematic": {
+    "shape": "flipflop",
+    "width": 40,
+    "height": 40,
+    "label": "SR"
+  }
+}

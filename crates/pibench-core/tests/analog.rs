@@ -32,10 +32,7 @@ fn ngspice_worker_matches_analytic_rc() {
         .step(
             5_000.0,
             25.0,
-            &[
-                ("V1".into(), 3.3),
-                ("@c1[ic]".into(), 0.0),
-            ],
+            &[("V1".into(), 3.3), ("@c1[ic]".into(), 0.0)],
         )
         .expect("charge");
     let charge = v["v(out)"];
@@ -46,18 +43,12 @@ fn ngspice_worker_matches_analytic_rc() {
         .step(
             5_000.0,
             25.0,
-            &[
-                ("V1".into(), 0.0),
-                ("@c1[ic]".into(), charge),
-            ],
+            &[("V1".into(), 0.0), ("@c1[ic]".into(), charge)],
         )
         .expect("discharge");
     let discharge = v["v(out)"];
     println!("discharge 5 ms = {discharge:.6} V (analytic 0.788771)");
-    assert!(
-        (discharge - 0.788771).abs() < 0.02,
-        "discharge {discharge}"
-    );
+    assert!((discharge - 0.788771).abs() < 0.02, "discharge {discharge}");
 }
 
 fn rc_project(code: &str) -> Project {
@@ -161,7 +152,12 @@ int main(void) {
     );
     println!("status {:?}", runtime.status());
     let _ = rx.try_recv();
-    assert_eq!(runtime.status().phase, RunPhase::Exited, "{:?}", runtime.status());
+    assert_eq!(
+        runtime.status().phase,
+        RunPhase::Exited,
+        "{:?}",
+        runtime.status()
+    );
     assert!(snap.analog, "engine did not select analog mode");
     assert!(
         snap.analog_available,
@@ -242,7 +238,9 @@ int main(void){ wiringPiSetup(); pinMode(0,OUTPUT);
         support::comp("R1", "resistor", 420.0, 90.0),
         support::comp("D1", "diode-1n4001", 520.0, 88.0),
     ];
-    p.components[1].props.insert("ohms".into(), serde_json::json!(1000));
+    p.components[1]
+        .props
+        .insert("ohms".into(), serde_json::json!(1000));
     p.wires = vec![
         support::wire("w1", ("Pi", "phys11"), ("R1", "a")),
         support::wire("w2", ("R1", "b"), ("D1", "anode")),
@@ -251,7 +249,11 @@ int main(void){ wiringPiSetup(); pinMode(0,OUTPUT);
     p.source.files.clear();
     p.source.files.insert("main.c".into(), code.into());
     let (engine, runtime, _bus, mut rx) = run_project(p);
-    assert!(wait_running(&runtime), "did not run: {:?}", runtime.status());
+    assert!(
+        wait_running(&runtime),
+        "did not run: {:?}",
+        runtime.status()
+    );
     let mut phase = "boot".to_string();
     let mut phase_since = Instant::now();
     let mut fwd_max = 0.0f64;
@@ -269,7 +271,12 @@ int main(void){ wiringPiSetup(); pinMode(0,OUTPUT);
                 }
             }
         }
-        if let Some(d) = engine.current().components.get("D1").and_then(|c| c.diode.clone()) {
+        if let Some(d) = engine
+            .current()
+            .components
+            .get("D1")
+            .and_then(|c| c.diode.clone())
+        {
             match phase.as_str() {
                 "high" => {
                     fwd_max = fwd_max.max(d.current_ma);

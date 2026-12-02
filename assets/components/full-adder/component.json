@@ -1,0 +1,90 @@
+{
+  "id": "full-adder",
+  "name": "Full adder",
+  "category": "Digital logic",
+  "keywords": [
+    "adder",
+    "full adder",
+    "arithmetic",
+    "7483"
+  ],
+  "description": "One-bit full adder: sum and carry-out from A, B and carry-in.",
+  "image": "full-adder/part.svg",
+  "width": 86,
+  "height": 70,
+  "body": [
+    43,
+    35
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "A",
+      "name": "A",
+      "x": 4,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "name": "B",
+      "x": 4,
+      "y": 35,
+      "kind": "pin"
+    },
+    {
+      "id": "cin",
+      "label": "Cin",
+      "name": "carry in",
+      "x": 4,
+      "y": 52,
+      "kind": "pin"
+    },
+    {
+      "id": "sum",
+      "label": "S",
+      "name": "sum",
+      "x": 82,
+      "y": 26,
+      "kind": "pin"
+    },
+    {
+      "id": "cout",
+      "label": "Cout",
+      "name": "carry out",
+      "x": 82,
+      "y": 48,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "adder",
+    "params": {}
+  },
+  "properties": {
+    "family": "Arithmetic"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "full-adder.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "a": "input",
+    "b": "input",
+    "cin": "input",
+    "sum": "output",
+    "cout": "output"
+  },
+  "schematic": {
+    "shape": "adder",
+    "width": 30,
+    "height": 30,
+    "label": "+"
+  }
+}

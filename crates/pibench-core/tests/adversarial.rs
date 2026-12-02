@@ -20,7 +20,13 @@ fn project_with_code(code: &str) -> Project {
     p
 }
 
-fn run(project: Project) -> (Runtime, pibench_core::engine::EngineHandle, tokio::sync::broadcast::Sender<pibench_core::engine::BusEvent>) {
+fn run(
+    project: Project,
+) -> (
+    Runtime,
+    pibench_core::engine::EngineHandle,
+    tokio::sync::broadcast::Sender<pibench_core::engine::BusEvent>,
+) {
     let (engine, bus) = support::start_engine(&project);
     let runtime = Runtime::new(engine.clone(), bus.clone());
     runtime.start(project).expect("start");
@@ -89,11 +95,25 @@ int main(void) {
     }
     std::thread::sleep(Duration::from_millis(100));
     println!("sandbox output: {out:?}");
-    assert_eq!(runtime.status().phase, RunPhase::Exited, "{:?}", runtime.status());
-    assert!(out.iter().any(|l| l == "passwd=0"), "host /etc/passwd was readable");
+    assert_eq!(
+        runtime.status().phase,
+        RunPhase::Exited,
+        "{:?}",
+        runtime.status()
+    );
+    assert!(
+        out.iter().any(|l| l == "passwd=0"),
+        "host /etc/passwd was readable"
+    );
     assert!(out.iter().any(|l| l == "home=0"), "host /home was readable");
-    assert!(out.iter().any(|l| l == "connect=0"), "network connection succeeded");
-    assert!(out.iter().any(|l| l == "tmpwrite=1"), "sandbox temp write failed");
+    assert!(
+        out.iter().any(|l| l == "connect=0"),
+        "network connection succeeded"
+    );
+    assert!(
+        out.iter().any(|l| l == "tmpwrite=1"),
+        "sandbox temp write failed"
+    );
 }
 
 #[test]
@@ -137,9 +157,17 @@ int main(void) {
         }
         std::thread::sleep(Duration::from_millis(20));
     }
-    assert_eq!(runtime.status().phase, RunPhase::Exited, "{:?}", runtime.status());
+    assert_eq!(
+        runtime.status().phase,
+        RunPhase::Exited,
+        "{:?}",
+        runtime.status()
+    );
     assert_eq!(runtime.status().exit_code, Some(0));
-    assert!(out.iter().any(|l| l == "DONE"), "threads did not finish: {out:?}");
+    assert!(
+        out.iter().any(|l| l == "DONE"),
+        "threads did not finish: {out:?}"
+    );
 }
 
 #[test]
@@ -156,7 +184,10 @@ int main(void) {
 "#;
     let start = Instant::now();
     let (runtime, _engine, _bus) = run(project_with_code(code));
-    assert!(wait_done(&runtime, Duration::from_secs(30)), "rapid loop hung");
+    assert!(
+        wait_done(&runtime, Duration::from_secs(30)),
+        "rapid loop hung"
+    );
     println!("2500 synchronous GPIO writes in {:?}", start.elapsed());
     assert_eq!(runtime.status().exit_code, Some(0));
 }
@@ -172,7 +203,8 @@ int main(void) {
 }
 "#;
     let mut p = project_with_code(code);
-    p.components.push(support::comp("R9", "resistor", 400.0, 200.0));
+    p.components
+        .push(support::comp("R9", "resistor", 400.0, 200.0));
     p.components[1]
         .props
         .insert("ohms".into(), serde_json::json!(1000));
@@ -193,11 +225,22 @@ int main(void) {
     assert_eq!(runtime.status().phase, RunPhase::Running);
 
     let mut edited = p.clone();
-    edited.components.push(support::comp("R10", "resistor", 500.0, 200.0));
-    edited.components.last_mut().unwrap().props.insert("ohms".into(), serde_json::json!(470));
+    edited
+        .components
+        .push(support::comp("R10", "resistor", 500.0, 200.0));
+    edited
+        .components
+        .last_mut()
+        .unwrap()
+        .props
+        .insert("ohms".into(), serde_json::json!(470));
     engine.set_project(edited);
     std::thread::sleep(Duration::from_millis(500));
-    assert_eq!(runtime.status().phase, RunPhase::Running, "edit killed the program");
+    assert_eq!(
+        runtime.status().phase,
+        RunPhase::Running,
+        "edit killed the program"
+    );
     assert_eq!(engine.current().components.len(), 3, "edit not applied");
     runtime.stop();
 }
@@ -207,9 +250,10 @@ fn large_resistor_network_solves_in_budget() {
     let lib = Library::builtin().unwrap();
     let mut p = Project::default();
     p.components = vec![support::comp("Pi", "rpi4b", 0.0, 0.0)];
-    p.components
-        .push(support::comp("R0", "resistor", 0.0, 0.0));
-    p.components[1].props.insert("ohms".into(), serde_json::json!(1000));
+    p.components.push(support::comp("R0", "resistor", 0.0, 0.0));
+    p.components[1]
+        .props
+        .insert("ohms".into(), serde_json::json!(1000));
     for i in 1..150 {
         let mut r = Instance {
             id: format!("R{i}"),
@@ -242,13 +286,22 @@ fn large_resistor_network_solves_in_budget() {
     }
     pins.get_mut(&17).unwrap().mode = 1;
     pins.get_mut(&17).unwrap().value = true;
-    let solved = solve(&c, &pins, &pibench_core::circuit::LiveState::default(), 3.3, 3);
+    let solved = solve(
+        &c,
+        &pins,
+        &pibench_core::circuit::LiveState::default(),
+        3.3,
+        3,
+    );
     let elapsed = start.elapsed();
     println!(
         "150-resistor chain: {elapsed:?}, pin17={:.3} V",
         solved.pin_voltage.get(&17).copied().unwrap_or(0.0)
     );
-    assert!(elapsed < Duration::from_millis(500), "solve too slow: {elapsed:?}");
+    assert!(
+        elapsed < Duration::from_millis(500),
+        "solve too slow: {elapsed:?}"
+    );
     assert!(!solved.net_voltage.is_empty());
 }
 
@@ -262,10 +315,7 @@ fn engine_ipc_throughput_probe() {
         })
         .unwrap();
     engine
-        .ipc(pibench_proto::Op::PinMode {
-            pin: 0,
-            mode: 1,
-        })
+        .ipc(pibench_proto::Op::PinMode { pin: 0, mode: 1 })
         .unwrap();
     let start = Instant::now();
     for i in 0..2500 {
@@ -277,7 +327,10 @@ fn engine_ipc_throughput_probe() {
             .unwrap();
     }
     let elapsed = start.elapsed();
-    println!("engine 2500 writes: {elapsed:?} ({:.3} ms/write)", elapsed.as_secs_f64() * 1000.0 / 2500.0);
+    println!(
+        "engine 2500 writes: {elapsed:?} ({:.3} ms/write)",
+        elapsed.as_secs_f64() * 1000.0 / 2500.0
+    );
     assert!(elapsed < Duration::from_secs(10));
 }
 
@@ -288,12 +341,20 @@ fn digital_solve_cost_probe() {
     let nl = Netlist::build(&p, &lib.manifests);
     let c = Circuit::build(&p, &lib.manifests, nl);
     let mut pins = rustc_hash::FxHashMap::default();
-    for b in 0..28 { pins.insert(b, pibench_core::circuit::PinState::default()); }
+    for b in 0..28 {
+        pins.insert(b, pibench_core::circuit::PinState::default());
+    }
     pins.get_mut(&17).unwrap().mode = 1;
     pins.get_mut(&17).unwrap().value = true;
     let t = Instant::now();
     for _ in 0..2500 {
-        let _ = solve(&c, &pins, &pibench_core::circuit::LiveState::default(), 3.3, 3);
+        let _ = solve(
+            &c,
+            &pins,
+            &pibench_core::circuit::LiveState::default(),
+            3.3,
+            3,
+        );
     }
     println!("2500 digital solves: {:?}", t.elapsed());
     assert!(t.elapsed() < Duration::from_secs(5));

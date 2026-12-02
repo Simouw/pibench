@@ -324,6 +324,693 @@
       "image": "transistor-2n3904/part.svg",
       "simulatable": true,
       "path": "transistor-2n3904/component.json"
+    },
+    {
+      "id": "gate-and-2",
+      "name": "AND gate (2 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "and",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-and-2/part.svg",
+      "simulatable": true,
+      "path": "gate-and-2/component.json"
+    },
+    {
+      "id": "gate-and-3",
+      "name": "AND gate (3 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "and",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-and-3/part.svg",
+      "simulatable": true,
+      "path": "gate-and-3/component.json"
+    },
+    {
+      "id": "gate-and-4",
+      "name": "AND gate (4 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "and",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-and-4/part.svg",
+      "simulatable": true,
+      "path": "gate-and-4/component.json"
+    },
+    {
+      "id": "gate-or-2",
+      "name": "OR gate (2 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "or",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-or-2/part.svg",
+      "simulatable": true,
+      "path": "gate-or-2/component.json"
+    },
+    {
+      "id": "gate-or-3",
+      "name": "OR gate (3 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "or",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-or-3/part.svg",
+      "simulatable": true,
+      "path": "gate-or-3/component.json"
+    },
+    {
+      "id": "gate-or-4",
+      "name": "OR gate (4 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "or",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-or-4/part.svg",
+      "simulatable": true,
+      "path": "gate-or-4/component.json"
+    },
+    {
+      "id": "gate-nand-2",
+      "name": "NAND gate (2 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "nand",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-nand-2/part.svg",
+      "simulatable": true,
+      "path": "gate-nand-2/component.json"
+    },
+    {
+      "id": "gate-nand-3",
+      "name": "NAND gate (3 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "nand",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-nand-3/part.svg",
+      "simulatable": true,
+      "path": "gate-nand-3/component.json"
+    },
+    {
+      "id": "gate-nand-4",
+      "name": "NAND gate (4 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "nand",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-nand-4/part.svg",
+      "simulatable": true,
+      "path": "gate-nand-4/component.json"
+    },
+    {
+      "id": "gate-nor-2",
+      "name": "NOR gate (2 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "nor",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-nor-2/part.svg",
+      "simulatable": true,
+      "path": "gate-nor-2/component.json"
+    },
+    {
+      "id": "gate-nor-3",
+      "name": "NOR gate (3 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "nor",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-nor-3/part.svg",
+      "simulatable": true,
+      "path": "gate-nor-3/component.json"
+    },
+    {
+      "id": "gate-nor-4",
+      "name": "NOR gate (4 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "nor",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-nor-4/part.svg",
+      "simulatable": true,
+      "path": "gate-nor-4/component.json"
+    },
+    {
+      "id": "gate-xor-2",
+      "name": "XOR gate (2 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "xor",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-xor-2/part.svg",
+      "simulatable": true,
+      "path": "gate-xor-2/component.json"
+    },
+    {
+      "id": "gate-xor-3",
+      "name": "XOR gate (3 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "xor",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-xor-3/part.svg",
+      "simulatable": true,
+      "path": "gate-xor-3/component.json"
+    },
+    {
+      "id": "gate-xor-4",
+      "name": "XOR gate (4 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "xor",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-xor-4/part.svg",
+      "simulatable": true,
+      "path": "gate-xor-4/component.json"
+    },
+    {
+      "id": "gate-xnor-2",
+      "name": "XNOR gate (2 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "xnor",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-xnor-2/part.svg",
+      "simulatable": true,
+      "path": "gate-xnor-2/component.json"
+    },
+    {
+      "id": "gate-xnor-3",
+      "name": "XNOR gate (3 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "xnor",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-xnor-3/part.svg",
+      "simulatable": true,
+      "path": "gate-xnor-3/component.json"
+    },
+    {
+      "id": "gate-xnor-4",
+      "name": "XNOR gate (4 inputs)",
+      "category": "Digital logic",
+      "keywords": [
+        "xnor",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-xnor-4/part.svg",
+      "simulatable": true,
+      "path": "gate-xnor-4/component.json"
+    },
+    {
+      "id": "gate-not-1",
+      "name": "NOT gate (inverter) (1 input)",
+      "category": "Digital logic",
+      "keywords": [
+        "not",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-not-1/part.svg",
+      "simulatable": true,
+      "path": "gate-not-1/component.json"
+    },
+    {
+      "id": "gate-buffer-1",
+      "name": "Buffer (1 input)",
+      "category": "Digital logic",
+      "keywords": [
+        "buffer",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-buffer-1/part.svg",
+      "simulatable": true,
+      "path": "gate-buffer-1/component.json"
+    },
+    {
+      "id": "gate-schmitt-1",
+      "name": "Schmitt trigger inverter (1 input)",
+      "category": "Digital logic",
+      "keywords": [
+        "schmitt",
+        "gate",
+        "logic",
+        "cmos",
+        "74hc"
+      ],
+      "image": "gate-schmitt-1/part.svg",
+      "simulatable": true,
+      "path": "gate-schmitt-1/component.json"
+    },
+    {
+      "id": "logic-input",
+      "name": "Logic input switch",
+      "category": "Digital logic",
+      "keywords": [
+        "logic",
+        "input",
+        "switch",
+        "source"
+      ],
+      "image": "logic-input/part.svg",
+      "simulatable": true,
+      "path": "logic-input/component.json"
+    },
+    {
+      "id": "logic-probe",
+      "name": "Logic probe",
+      "category": "Digital logic",
+      "keywords": [
+        "logic",
+        "probe",
+        "indicator",
+        "monitor"
+      ],
+      "image": "logic-probe/part.svg",
+      "simulatable": true,
+      "path": "logic-probe/component.json"
+    },
+    {
+      "id": "clock-generator",
+      "name": "Clock generator",
+      "category": "Digital logic",
+      "keywords": [
+        "clock",
+        "oscillator",
+        "square",
+        "timing"
+      ],
+      "image": "clock-generator/part.svg",
+      "simulatable": true,
+      "path": "clock-generator/component.json"
+    },
+    {
+      "id": "mux-4",
+      "name": "4:1 multiplexer",
+      "category": "Digital logic",
+      "keywords": [
+        "mux",
+        "multiplexer",
+        "selector",
+        "74hc153"
+      ],
+      "image": "mux-4/part.svg",
+      "simulatable": true,
+      "path": "mux-4/component.json"
+    },
+    {
+      "id": "demux-4",
+      "name": "1:4 demultiplexer",
+      "category": "Digital logic",
+      "keywords": [
+        "demux",
+        "demultiplexer",
+        "decoder",
+        "74hc139"
+      ],
+      "image": "demux-4/part.svg",
+      "simulatable": true,
+      "path": "demux-4/component.json"
+    },
+    {
+      "id": "decoder-3to8",
+      "name": "3-to-8 binary decoder",
+      "category": "Digital logic",
+      "keywords": [
+        "decoder",
+        "74138",
+        "binary",
+        "one-hot"
+      ],
+      "image": "decoder-3to8/part.svg",
+      "simulatable": true,
+      "path": "decoder-3to8/component.json"
+    },
+    {
+      "id": "encoder-8to3",
+      "name": "8-to-3 priority encoder",
+      "category": "Digital logic",
+      "keywords": [
+        "encoder",
+        "priority",
+        "74148"
+      ],
+      "image": "encoder-8to3/part.svg",
+      "simulatable": true,
+      "path": "encoder-8to3/component.json"
+    },
+    {
+      "id": "full-adder",
+      "name": "Full adder",
+      "category": "Digital logic",
+      "keywords": [
+        "adder",
+        "full adder",
+        "arithmetic",
+        "7483"
+      ],
+      "image": "full-adder/part.svg",
+      "simulatable": true,
+      "path": "full-adder/component.json"
+    },
+    {
+      "id": "alu-4bit",
+      "name": "4-bit ALU",
+      "category": "Digital logic",
+      "keywords": [
+        "alu",
+        "arithmetic",
+        "logic unit",
+        "74181"
+      ],
+      "image": "alu-4bit/part.svg",
+      "simulatable": true,
+      "path": "alu-4bit/component.json"
+    },
+    {
+      "id": "comparator-4bit",
+      "name": "4-bit magnitude comparator",
+      "category": "Digital logic",
+      "keywords": [
+        "comparator",
+        "magnitude",
+        "7485"
+      ],
+      "image": "comparator-4bit/part.svg",
+      "simulatable": true,
+      "path": "comparator-4bit/component.json"
+    },
+    {
+      "id": "bcd-7seg",
+      "name": "BCD to 7-segment decoder",
+      "category": "Digital logic",
+      "keywords": [
+        "bcd",
+        "seven segment",
+        "decoder",
+        "7447"
+      ],
+      "image": "bcd-7seg/part.svg",
+      "simulatable": true,
+      "path": "bcd-7seg/component.json"
+    },
+    {
+      "id": "sr-latch",
+      "name": "SR latch (NOR)",
+      "category": "Digital logic",
+      "keywords": [
+        "sr_latch",
+        "flip-flop",
+        "latch",
+        "sequential",
+        "memory"
+      ],
+      "image": "sr-latch/part.svg",
+      "simulatable": true,
+      "path": "sr-latch/component.json"
+    },
+    {
+      "id": "gated-sr",
+      "name": "Gated SR latch",
+      "category": "Digital logic",
+      "keywords": [
+        "gated_sr",
+        "flip-flop",
+        "latch",
+        "sequential",
+        "memory"
+      ],
+      "image": "gated-sr/part.svg",
+      "simulatable": true,
+      "path": "gated-sr/component.json"
+    },
+    {
+      "id": "d-latch",
+      "name": "D latch",
+      "category": "Digital logic",
+      "keywords": [
+        "d_latch",
+        "flip-flop",
+        "latch",
+        "sequential",
+        "memory"
+      ],
+      "image": "d-latch/part.svg",
+      "simulatable": true,
+      "path": "d-latch/component.json"
+    },
+    {
+      "id": "sr-ff",
+      "name": "SR flip-flop",
+      "category": "Digital logic",
+      "keywords": [
+        "sr_ff",
+        "flip-flop",
+        "latch",
+        "sequential",
+        "memory"
+      ],
+      "image": "sr-ff/part.svg",
+      "simulatable": true,
+      "path": "sr-ff/component.json"
+    },
+    {
+      "id": "d-ff",
+      "name": "D flip-flop",
+      "category": "Digital logic",
+      "keywords": [
+        "d_ff",
+        "flip-flop",
+        "latch",
+        "sequential",
+        "memory"
+      ],
+      "image": "d-ff/part.svg",
+      "simulatable": true,
+      "path": "d-ff/component.json"
+    },
+    {
+      "id": "jk-ff",
+      "name": "JK flip-flop",
+      "category": "Digital logic",
+      "keywords": [
+        "jk_ff",
+        "flip-flop",
+        "latch",
+        "sequential",
+        "memory"
+      ],
+      "image": "jk-ff/part.svg",
+      "simulatable": true,
+      "path": "jk-ff/component.json"
+    },
+    {
+      "id": "t-ff",
+      "name": "T flip-flop",
+      "category": "Digital logic",
+      "keywords": [
+        "t_ff",
+        "flip-flop",
+        "latch",
+        "sequential",
+        "memory"
+      ],
+      "image": "t-ff/part.svg",
+      "simulatable": true,
+      "path": "t-ff/component.json"
+    },
+    {
+      "id": "counter-4bit",
+      "name": "4-bit synchronous counter",
+      "category": "Digital logic",
+      "keywords": [
+        "counter",
+        "binary",
+        "sequential",
+        "74161"
+      ],
+      "image": "counter-4bit/part.svg",
+      "simulatable": true,
+      "path": "counter-4bit/component.json"
+    },
+    {
+      "id": "ripple-counter-4bit",
+      "name": "4-bit asynchronous counter",
+      "category": "Digital logic",
+      "keywords": [
+        "counter",
+        "ripple",
+        "asynchronous",
+        "divider"
+      ],
+      "image": "ripple-counter-4bit/part.svg",
+      "simulatable": true,
+      "path": "ripple-counter-4bit/component.json"
+    },
+    {
+      "id": "shift-register-4bit",
+      "name": "4-bit shift register",
+      "category": "Digital logic",
+      "keywords": [
+        "shift register",
+        "serial",
+        "parallel",
+        "74164"
+      ],
+      "image": "shift-register-4bit/part.svg",
+      "simulatable": true,
+      "path": "shift-register-4bit/component.json"
+    },
+    {
+      "id": "seven-segment",
+      "name": "Seven-segment display",
+      "category": "Display",
+      "keywords": [
+        "display",
+        "seven segment",
+        "led",
+        "digits"
+      ],
+      "image": "seven-segment/part.svg",
+      "simulatable": true,
+      "path": "seven-segment/component.json"
+    },
+    {
+      "id": "ground",
+      "name": "Ground",
+      "category": "Power",
+      "keywords": [
+        "ground",
+        "gnd",
+        "reference",
+        "0v"
+      ],
+      "image": "ground/part.svg",
+      "simulatable": true,
+      "path": "ground/component.json"
+    },
+    {
+      "id": "vcc-3v3",
+      "name": "Power rail 3.3 V",
+      "category": "Power",
+      "keywords": [
+        "vcc",
+        "power",
+        "rail",
+        "3v3",
+        "supply"
+      ],
+      "image": "vcc-3v3/part.svg",
+      "simulatable": true,
+      "path": "vcc-3v3/component.json"
+    },
+    {
+      "id": "vcc-5v",
+      "name": "Power rail 5 V",
+      "category": "Power",
+      "keywords": [
+        "vcc",
+        "power",
+        "rail",
+        "5v",
+        "supply"
+      ],
+      "image": "vcc-5v/part.svg",
+      "simulatable": true,
+      "path": "vcc-5v/component.json"
+    },
+    {
+      "id": "dc-supply",
+      "name": "Adjustable DC power supply",
+      "category": "Power",
+      "keywords": [
+        "supply",
+        "psu",
+        "dc",
+        "bench",
+        "adjustable"
+      ],
+      "image": "dc-supply/part.svg",
+      "simulatable": true,
+      "path": "dc-supply/component.json"
     }
   ]
 }

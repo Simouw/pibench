@@ -1,10 +1,12 @@
 //! PiBench core: project model, component library, netlist, simplified circuit
 //! solver, virtual GPIO engine, and compile/run supervisor.
 
+pub mod analog;
+pub mod catalog;
 pub mod circuit;
+pub mod digital;
 pub mod engine;
 pub mod library;
-pub mod analog;
 pub mod model;
 pub mod netlist;
 pub mod runtime;

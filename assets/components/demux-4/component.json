@@ -1,0 +1,110 @@
+{
+  "id": "demux-4",
+  "name": "1:4 demultiplexer",
+  "category": "Digital logic",
+  "keywords": [
+    "demux",
+    "demultiplexer",
+    "decoder",
+    "74hc139"
+  ],
+  "description": "1:4 demultiplexer: routes the input to one of four outputs selected by S0/S1.",
+  "image": "demux-4/part.svg",
+  "width": 92,
+  "height": 96,
+  "body": [
+    46,
+    48
+  ],
+  "terminals": [
+    {
+      "id": "in",
+      "label": "I",
+      "name": "input",
+      "x": 4,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "s0",
+      "label": "S0",
+      "name": "select 0",
+      "x": 4,
+      "y": 50,
+      "kind": "pin"
+    },
+    {
+      "id": "s1",
+      "label": "S1",
+      "name": "select 1",
+      "x": 4,
+      "y": 62,
+      "kind": "pin"
+    },
+    {
+      "id": "out0",
+      "label": "Y0",
+      "name": "output 0",
+      "x": 88,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "out1",
+      "label": "Y1",
+      "name": "output 1",
+      "x": 88,
+      "y": 36,
+      "kind": "pin"
+    },
+    {
+      "id": "out2",
+      "label": "Y2",
+      "name": "output 2",
+      "x": 88,
+      "y": 54,
+      "kind": "pin"
+    },
+    {
+      "id": "out3",
+      "label": "Y3",
+      "name": "output 3",
+      "x": 88,
+      "y": 72,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "demux",
+    "params": {
+      "select_bits": 2
+    }
+  },
+  "properties": {
+    "family": "Demultiplexer"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "demux-4.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "in": "input",
+    "s0": "input",
+    "s1": "input",
+    "out0": "output",
+    "out1": "output",
+    "out2": "output",
+    "out3": "output"
+  },
+  "schematic": {
+    "shape": "ic",
+    "width": 50,
+    "height": 50,
+    "label": "DEMUX"
+  }
+}

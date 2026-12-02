@@ -7,6 +7,7 @@
 //! visual-only part: it can be placed and wired, but the simulator reports it
 //! as unsupported instead of pretending it works.
 
+use crate::pins::{Capability, ElectricalLimits, ParamSpec, PinType, SchematicSpec};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -39,6 +40,23 @@ pub struct ComponentManifest {
     pub properties: BTreeMap<String, String>,
     #[serde(default)]
     pub source: Option<SourceInfo>,
+    /// Electrical role per terminal id.  Missing entries are inferred from the
+    /// simulation model's registered terminal table.
+    #[serde(default)]
+    pub pin_types: BTreeMap<String, PinType>,
+    /// Recommended/absolute limits, used for diagnostics.
+    #[serde(default)]
+    pub limits: Option<ElectricalLimits>,
+    /// Honest modelling completeness.  Defaults to validated for backwards
+    /// compatibility with manifests written before the field existed.
+    #[serde(default)]
+    pub capability: Capability,
+    /// Configurable parameters and their bounds (documentation + inspector).
+    #[serde(default)]
+    pub parameters: Vec<ParamSpec>,
+    /// Optional schematic symbol description.
+    #[serde(default)]
+    pub schematic: Option<SchematicSpec>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

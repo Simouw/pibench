@@ -9,13 +9,16 @@
 //! ring buffer.
 
 use crate::analog;
-use crate::circuit::{self, solve, Circuit, DriverOutputs, LiveState, PinState, Solved};
+use crate::circuit::{
+    self, solve, solve_with, Circuit, DriverOutputs, LiveState, PinState, Solved,
+};
+use crate::digital::DigitalState;
 use crate::library::Library;
 use crate::model::{self, Project};
 use crate::netlist::{Diagnostic, Netlist, Severity};
 use crossbeam_channel::{Receiver, Sender};
-use pibench_proto::{edge as edge_mode, pin_mode, pud, LogicLevel, Op, PinNumbering};
 use parking_lot::Mutex;
+use pibench_proto::{edge as edge_mode, pin_mode, pud, LogicLevel, Op, PinNumbering};
 use rustc_hash::FxHashMap;
 use serde::Serialize;
 use std::collections::VecDeque;
@@ -99,6 +102,8 @@ pub struct ComponentState {
     pub diode: Option<DiodeState>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pot: Option<PotState>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub digital: Option<crate::digital::DigitalReport>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -392,6 +397,7 @@ pub struct Engine {
     analog_error: Option<String>,
     analog_history: VecDeque<(u64, u32, f64)>,
     analog_trace_nets: Vec<u32>,
+    digital: DigitalState,
 }
 
 impl Engine {
@@ -444,6 +450,7 @@ impl Engine {
             analog_error: None,
             analog_history: VecDeque::new(),
             analog_trace_nets: Vec::new(),
+            digital: DigitalState::default(),
         };
         e.rebuild();
         e
@@ -452,11 +459,8 @@ impl Engine {
     fn run(&mut self) {
         loop {
             let analog_active = self.circuit.is_analog() && self.running;
-            // When dirty, wait at most 1 ms for more commands: a tight GPIO
-            // loop must not force a full settle+snapshot per write.  A read
-            // forces a settle inline, and the final state is published after
-            // the 1 ms quiet period.
-            let timeout = if analog_active || self.dirty {
+            let time_active = self.running && self.circuit.needs_time();
+            let timeout = if analog_active || time_active || self.dirty {
                 Duration::from_millis(1)
             } else {
                 Duration::from_millis(30)
@@ -477,6 +481,11 @@ impl Engine {
                 Err(crossbeam_channel::RecvTimeoutError::Disconnected) => break,
             }
             if analog_active && Instant::now() >= self.analog_next {
+                self.dirty = true;
+            }
+            if time_active {
+                // A clock or time-driven device needs the engine to advance
+                // even when no GPIO operation arrives.
                 self.dirty = true;
             }
             if self.dirty && quiet {
@@ -513,6 +522,7 @@ impl Engine {
             Cmd::ProgramStarted => {
                 self.reset_pins();
                 self.reset_analog();
+                self.digital.reset();
                 self.analyzer.clear();
                 self.diagnostics.clear();
                 self.warned.clear();
@@ -527,6 +537,7 @@ impl Engine {
                 self.running = false;
                 self.reset_pins();
                 self.reset_analog();
+                self.digital.reset();
                 self.rev += 1;
                 self.dirty = true;
                 self.flush_snapshot(true);
@@ -604,8 +615,12 @@ impl Engine {
             self.analog_trace_nets.clear();
             self.analog_error = None;
         } else {
-            let present: std::collections::HashSet<String> =
-                self.project.components.iter().map(|c| c.id.clone()).collect();
+            let present: std::collections::HashSet<String> = self
+                .project
+                .components
+                .iter()
+                .map(|c| c.id.clone())
+                .collect();
             self.analog_caps.retain(|k, _| present.contains(k));
         }
     }
@@ -625,10 +640,15 @@ impl Engine {
                 let v = value.unwrap_or(0.5).clamp(0.0, 1.0);
                 self.live.pots.insert(component.to_string(), v);
             }
+            "logic" | "logic_input" => {
+                let v = value.map(|v| v > 0.5).unwrap_or(true);
+                self.live.logic.insert(component.to_string(), v);
+            }
             "reset" => {
                 self.live.buttons.remove(component);
                 self.live.switches.remove(component);
                 self.live.pots.remove(component);
+                self.live.logic.remove(component);
             }
             _ => {}
         }
@@ -643,26 +663,34 @@ impl Engine {
                 Ok(s) => s,
                 Err(e) => {
                     self.analog_fail(e);
-                    solve(
+                    solve_with(
                         &self.circuit,
                         &self.pins,
                         &self.live,
                         self.project.sim.vdd,
                         self.project.sim.settle_iterations,
+                        &mut self.digital,
+                        self.started.elapsed().as_secs_f64(),
                     )
                 }
             }
         } else {
-            solve(
+            solve_with(
                 &self.circuit,
                 &self.pins,
                 &self.live,
                 self.project.sim.vdd,
                 self.project.sim.settle_iterations,
+                &mut self.digital,
+                self.started.elapsed().as_secs_f64(),
             )
         };
         self.apply_solution(&solved);
+        if solved.analog && !self.circuit.digital.is_empty() {
+            self.advance_digital_from_analog(&solved);
+        }
         self.last = solved.clone();
+        self.last.digital = self.digital.reports.clone();
         self.pending_snapshot = true;
         self.diagnostics = self.circuit.diagnostics.clone();
         for d in &solved.diagnostics {
@@ -726,6 +754,7 @@ impl Engine {
             &self.analog_caps,
             &self.analog_inds,
             self.analog_time,
+            &self.digital,
         )?;
         let sig = {
             let mut h = rustc_hash::FxHasher::default();
@@ -852,8 +881,7 @@ impl Engine {
         for (i, m) in self.circuit.motors.iter().enumerate() {
             let v = vnet(m.pos) - vnet(m.neg);
             let mag = v.abs();
-            let speed = ((mag - m.deadband) / (m.rated_v - m.deadband).max(1e-3))
-                .clamp(0.0, 1.0);
+            let speed = ((mag - m.deadband) / (m.rated_v - m.deadband).max(1e-3)).clamp(0.0, 1.0);
             let direction = if speed > 0.01 {
                 if v > 0.0 {
                     1
@@ -965,6 +993,55 @@ impl Engine {
         }
 
         Ok(out)
+    }
+
+    fn advance_digital_from_analog(&mut self, s: &Solved) {
+        let vdd = self.project.sim.vdd;
+        let ground = self.circuit.netlist.ground_net;
+        let mut levels = FxHashMap::default();
+        for (net, v) in &s.net_voltage {
+            let level = if Some(*net) == ground {
+                Some(false)
+            } else if *v >= 0.55 * vdd {
+                Some(true)
+            } else if *v <= 0.30 * vdd {
+                Some(false)
+            } else {
+                None
+            };
+            levels.insert(*net, level);
+        }
+        for cfg in &self.circuit.digital {
+            self.digital.ensure(cfg);
+        }
+        let now = self.analog_time;
+        let mut changed = false;
+        for _ in 0..16 {
+            if !crate::digital::evaluate_comb(
+                &self.circuit.digital,
+                &mut self.digital,
+                &levels,
+                now,
+                &self.live,
+            ) {
+                break;
+            }
+            changed = true;
+        }
+        if crate::digital::evaluate(
+            &self.circuit.digital,
+            &mut self.digital,
+            &levels,
+            now,
+            &self.live,
+            true,
+        ) {
+            changed = true;
+        }
+        if changed {
+            // Digital outputs feed the next ngspice segment.
+            self.dirty = true;
+        }
     }
 
     fn apply_solution(&mut self, s: &Solved) {
@@ -1160,25 +1237,33 @@ impl Engine {
                 });
             }
             if let Some(current) = self.last.diodes.get(&inst.id) {
-                if let Some(d) = self.circuit.diodes.iter().find(|d| &d.component == &inst.id) {
+                if let Some(d) = self
+                    .circuit
+                    .diodes
+                    .iter()
+                    .find(|d| &d.component == &inst.id)
+                {
                     st.diode = Some(DiodeState {
                         voltage: self.last.net_voltage.get(&d.anode).copied().unwrap_or(0.0)
-                            - self.last.net_voltage.get(&d.cathode).copied().unwrap_or(0.0),
+                            - self
+                                .last
+                                .net_voltage
+                                .get(&d.cathode)
+                                .copied()
+                                .unwrap_or(0.0),
                         current_ma: current * 1000.0,
                     });
                 }
             }
             if let Some(p) = self.circuit.pots.iter().find(|p| p.component == inst.id) {
-                let position = self
-                    .live
-                    .pots
-                    .get(&inst.id)
-                    .copied()
-                    .unwrap_or(p.position);
+                let position = self.live.pots.get(&inst.id).copied().unwrap_or(p.position);
                 st.pot = Some(PotState {
                     position,
                     resistance_ohm: p.ohms,
                 });
+            }
+            if let Some(r) = self.last.digital.get(&inst.id) {
+                st.digital = Some(r.clone());
             }
             components.insert(inst.id.clone(), st);
         }

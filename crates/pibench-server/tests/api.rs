@@ -131,13 +131,25 @@ async fn api_project_run_save_export() {
         .unwrap();
     let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes.to_vec())).unwrap();
     let mut report_main = String::new();
-    zip.by_name("main.c").unwrap().read_to_string(&mut report_main).unwrap();
-    assert_eq!(report_main, project["source"]["files"]["main.c"].as_str().unwrap());
+    zip.by_name("main.c")
+        .unwrap()
+        .read_to_string(&mut report_main)
+        .unwrap();
+    assert_eq!(
+        report_main,
+        project["source"]["files"]["main.c"].as_str().unwrap()
+    );
     let mut gpio = String::new();
-    zip.by_name("gpio.csv").unwrap().read_to_string(&mut gpio).unwrap();
+    zip.by_name("gpio.csv")
+        .unwrap()
+        .read_to_string(&mut gpio)
+        .unwrap();
     assert!(gpio.contains("11,17,0,GPIO17"), "gpio table: {gpio}");
     let mut readme = String::new();
-    zip.by_name("README.md").unwrap().read_to_string(&mut readme).unwrap();
+    zip.by_name("README.md")
+        .unwrap()
+        .read_to_string(&mut readme)
+        .unwrap();
     assert!(readme.contains("Acceptance test circuit"));
     assert!(zip.by_name("components.csv").is_ok());
 

@@ -14,8 +14,8 @@ use crate::engine::{
     BuildDiagnostic, BuildOutput, Bus, BusEvent, EngineHandle, RunPhase, RunStatus,
 };
 use crate::model::Project;
-use pibench_proto::{Event, Op, Reply, Request};
 use parking_lot::Mutex;
+use pibench_proto::{Event, Op, Reply, Request};
 use serde::Serialize;
 use std::io::{BufRead, BufReader, Read, Write};
 #[cfg(unix)]

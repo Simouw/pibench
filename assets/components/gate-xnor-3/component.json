@@ -1,0 +1,98 @@
+{
+  "id": "gate-xnor-3",
+  "name": "XNOR gate (3 inputs)",
+  "category": "Digital logic",
+  "keywords": [
+    "xnor",
+    "gate",
+    "logic",
+    "cmos",
+    "74hc"
+  ],
+  "description": "XNOR gate (3 inputs). Inputs are read from the connected nets; the output drives its net with a 25 ohm CMOS-style output. Floating inputs produce an undefined output.",
+  "image": "gate-xnor-3/part.svg",
+  "width": 80,
+  "height": 76,
+  "body": [
+    40.0,
+    38.0
+  ],
+  "terminals": [
+    {
+      "id": "in1",
+      "label": "1",
+      "name": "input 1",
+      "x": 4,
+      "y": 18.0,
+      "kind": "pin"
+    },
+    {
+      "id": "in2",
+      "label": "2",
+      "name": "input 2",
+      "x": 4,
+      "y": 38.0,
+      "kind": "pin"
+    },
+    {
+      "id": "in3",
+      "label": "3",
+      "name": "input 3",
+      "x": 4,
+      "y": 58.0,
+      "kind": "pin"
+    },
+    {
+      "id": "out",
+      "label": "Y",
+      "name": "output",
+      "x": 76,
+      "y": 38.0,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "logic_gate",
+    "params": {
+      "gate": "xnor",
+      "inputs": 3
+    }
+  },
+  "properties": {
+    "family": "Logic gate",
+    "inputs": "3",
+    "technology": "CMOS"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "gate-xnor-3.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "in1": "input",
+    "in2": "input",
+    "in3": "input",
+    "out": "output"
+  },
+  "parameters": [
+    {
+      "key": "inputs",
+      "label": "Inputs",
+      "kind": "number",
+      "default": 3,
+      "unit": "",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "schematic": {
+    "shape": "gate",
+    "width": 40,
+    "height": 30,
+    "label": "XNOR"
+  }
+}

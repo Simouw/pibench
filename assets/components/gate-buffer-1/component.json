@@ -1,0 +1,80 @@
+{
+  "id": "gate-buffer-1",
+  "name": "Buffer (1 input)",
+  "category": "Digital logic",
+  "keywords": [
+    "buffer",
+    "gate",
+    "logic",
+    "cmos",
+    "74hc"
+  ],
+  "description": "Buffer (1 input). Inputs are read from the connected nets; the output drives its net with a 25 ohm CMOS-style output. Floating inputs produce an undefined output.",
+  "image": "gate-buffer-1/part.svg",
+  "width": 80,
+  "height": 56,
+  "body": [
+    40.0,
+    28.0
+  ],
+  "terminals": [
+    {
+      "id": "in1",
+      "label": "1",
+      "name": "input 1",
+      "x": 4,
+      "y": 28.0,
+      "kind": "pin"
+    },
+    {
+      "id": "out",
+      "label": "Y",
+      "name": "output",
+      "x": 76,
+      "y": 28.0,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "logic_gate",
+    "params": {
+      "gate": "buffer",
+      "inputs": 1
+    }
+  },
+  "properties": {
+    "family": "Logic gate",
+    "inputs": "1",
+    "technology": "CMOS"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "gate-buffer-1.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "in1": "input",
+    "out": "output"
+  },
+  "parameters": [
+    {
+      "key": "inputs",
+      "label": "Inputs",
+      "kind": "number",
+      "default": 1,
+      "unit": "",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "schematic": {
+    "shape": "gate",
+    "width": 40,
+    "height": 30,
+    "label": "BUF"
+  }
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="78" height="118" viewBox="0 0 78 118">
+<g stroke-linecap="round" stroke-linejoin="round">
+<rect x="9" y="8" width="60" height="66" rx="2" fill="#16191d" stroke="#333" stroke-width="1.4"/><rect x="26" y="16" width="26" height="5" rx="2" fill="#3a1e1e" id="segA"/><rect x="55" y="22" width="5" height="20" rx="2" fill="#3a1e1e" id="segB"/><rect x="55" y="46" width="5" height="20" rx="2" fill="#3a1e1e" id="segC"/><rect x="26" y="64" width="26" height="5" rx="2" fill="#3a1e1e" id="segD"/><rect x="18" y="46" width="5" height="20" rx="2" fill="#3a1e1e" id="segE"/><rect x="18" y="22" width="5" height="20" rx="2" fill="#3a1e1e" id="segF"/><rect x="26" y="42" width="26" height="5" rx="2" fill="#3a1e1e" id="segG"/><circle cx="65" cy="72" r="2.6" fill="#3a1e1e" id="segDP"/>
+<line x1="8" y1="114" x2="8" y2="104" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="8" cy="114" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="17" y1="114" x2="17" y2="104" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="17" cy="114" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="26" y1="114" x2="26" y2="104" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="26" cy="114" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="35" y1="114" x2="35" y2="104" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="35" cy="114" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="44" y1="114" x2="44" y2="104" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="44" cy="114" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="53" y1="114" x2="53" y2="104" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="53" cy="114" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="62" y1="114" x2="62" y2="104" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="62" cy="114" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="71" y1="114" x2="71" y2="104" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="71" cy="114" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="39" y1="114" x2="39" y2="104" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="39" cy="114" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+</g>
+</svg>

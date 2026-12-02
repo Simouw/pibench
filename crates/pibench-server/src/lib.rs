@@ -19,13 +19,13 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
+use parking_lot::Mutex;
 use pibench_core::circuit::Circuit;
 use pibench_core::engine::{BusEvent, EngineHandle, RunStatus, Snapshot};
 use pibench_core::library::Library;
 use pibench_core::model::{Project, FORMAT, VERSION};
 use pibench_core::netlist::{Diagnostic, Netlist};
 use pibench_core::runtime::Runtime;
-use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::net::SocketAddr;
@@ -983,9 +983,7 @@ async fn export_report(State(s): State<AppState>) -> Response {
                     break;
                 }
             }
-            gpio_csv.push_str(&format!(
-                "{phys},{bcm},{wpi},{signal},{connected}\n"
-            ));
+            gpio_csv.push_str(&format!("{phys},{bcm},{wpi},{signal},{connected}\n"));
             pin_table.push_str(&format!(
                 "| {phys} | {bcm} | {wpi} | {signal} | {connected} |\n"
             ));
@@ -1002,16 +1000,29 @@ async fn export_report(State(s): State<AppState>) -> Response {
             .unwrap_or("visual-only");
         components_csv.push_str(&format!(
             "{},{},\"{}\",{:.1},{:.1},{},{}\n",
-            c.id, c.part, name.replace('"', ""), c.x, c.y, c.rotation, sim
+            c.id,
+            c.part,
+            name.replace('"', ""),
+            c.x,
+            c.y,
+            c.rotation,
+            sim
         ));
     }
 
     let mut readme = String::new();
-    readme.push_str(&format!("# {}\n\n{}\n\n", project.meta.name, project.meta.description));
+    readme.push_str(&format!(
+        "# {}\n\n{}\n\n",
+        project.meta.name, project.meta.description
+    ));
     readme.push_str(&format!(
         "- Board: {}\n- Simulation: {}\n- Generated: {}\n- Components: {}\n- Wires: {}\n\n",
         board.map(|b| b.part.as_str()).unwrap_or("none"),
-        if analog { "hybrid analog (ngspice)" } else { "digital" },
+        if analog {
+            "hybrid analog (ngspice)"
+        } else {
+            "digital"
+        },
         now_string(),
         project.components.len(),
         project.wires.len()

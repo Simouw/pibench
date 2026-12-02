@@ -1,0 +1,111 @@
+{
+  "id": "mux-4",
+  "name": "4:1 multiplexer",
+  "category": "Digital logic",
+  "keywords": [
+    "mux",
+    "multiplexer",
+    "selector",
+    "74hc153"
+  ],
+  "description": "4:1 multiplexer. Inputs in0..in3, two select lines, one output. Floating selects give an undefined output.",
+  "image": "mux-4/part.svg",
+  "width": 92,
+  "height": 96,
+  "body": [
+    46,
+    48
+  ],
+  "terminals": [
+    {
+      "id": "in0",
+      "label": "I0",
+      "name": "input 0",
+      "x": 4,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "in1",
+      "label": "I1",
+      "name": "input 1",
+      "x": 4,
+      "y": 34,
+      "kind": "pin"
+    },
+    {
+      "id": "in2",
+      "label": "I2",
+      "name": "input 2",
+      "x": 4,
+      "y": 50,
+      "kind": "pin"
+    },
+    {
+      "id": "in3",
+      "label": "I3",
+      "name": "input 3",
+      "x": 4,
+      "y": 66,
+      "kind": "pin"
+    },
+    {
+      "id": "s0",
+      "label": "S0",
+      "name": "select 0",
+      "x": 4,
+      "y": 84,
+      "kind": "pin"
+    },
+    {
+      "id": "s1",
+      "label": "S1",
+      "name": "select 1",
+      "x": 4,
+      "y": 96,
+      "kind": "pin"
+    },
+    {
+      "id": "out",
+      "label": "Y",
+      "name": "output",
+      "x": 88,
+      "y": 48,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "mux",
+    "params": {
+      "select_bits": 2
+    }
+  },
+  "properties": {
+    "family": "Multiplexer",
+    "channels": "4:1"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "mux-4.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "in0": "input",
+    "in1": "input",
+    "in2": "input",
+    "in3": "input",
+    "s0": "input",
+    "s1": "input",
+    "out": "output"
+  },
+  "schematic": {
+    "shape": "ic",
+    "width": 50,
+    "height": 50,
+    "label": "MUX"
+  }
+}

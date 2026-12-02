@@ -1,0 +1,54 @@
+{
+  "id": "logic-probe",
+  "name": "Logic probe",
+  "category": "Digital logic",
+  "keywords": [
+    "logic",
+    "probe",
+    "indicator",
+    "monitor"
+  ],
+  "description": "Read-only logic probe. Shows the level of the connected net (HIGH, LOW or floating).",
+  "image": "logic-probe/part.svg",
+  "width": 56,
+  "height": 46,
+  "body": [
+    28,
+    23
+  ],
+  "terminals": [
+    {
+      "id": "in",
+      "label": "Y",
+      "name": "input",
+      "x": 4,
+      "y": 23,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "logic_probe",
+    "params": {}
+  },
+  "properties": {
+    "family": "Indicator"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "logic-probe.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "in": "input"
+  },
+  "schematic": {
+    "shape": "probe",
+    "width": 18,
+    "height": 18,
+    "label": "P"
+  }
+}

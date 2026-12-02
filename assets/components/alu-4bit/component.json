@@ -1,0 +1,189 @@
+{
+  "id": "alu-4bit",
+  "name": "4-bit ALU",
+  "category": "Digital logic",
+  "keywords": [
+    "alu",
+    "arithmetic",
+    "logic unit",
+    "74181"
+  ],
+  "description": "4-bit arithmetic logic unit. OP=00 add, 01 subtract, 10 AND, 11 OR; carries and zero flag are exposed.",
+  "image": "alu-4bit/part.svg",
+  "width": 128,
+  "height": 116,
+  "body": [
+    64,
+    58
+  ],
+  "terminals": [
+    {
+      "id": "a0",
+      "label": "A0",
+      "name": "A0",
+      "x": 4,
+      "y": 16,
+      "kind": "pin"
+    },
+    {
+      "id": "a1",
+      "label": "A1",
+      "name": "A1",
+      "x": 4,
+      "y": 29,
+      "kind": "pin"
+    },
+    {
+      "id": "a2",
+      "label": "A2",
+      "name": "A2",
+      "x": 4,
+      "y": 42,
+      "kind": "pin"
+    },
+    {
+      "id": "a3",
+      "label": "A3",
+      "name": "A3",
+      "x": 4,
+      "y": 55,
+      "kind": "pin"
+    },
+    {
+      "id": "b0",
+      "label": "B0",
+      "name": "B0",
+      "x": 4,
+      "y": 70,
+      "kind": "pin"
+    },
+    {
+      "id": "b1",
+      "label": "B1",
+      "name": "B1",
+      "x": 4,
+      "y": 83,
+      "kind": "pin"
+    },
+    {
+      "id": "b2",
+      "label": "B2",
+      "name": "B2",
+      "x": 4,
+      "y": 96,
+      "kind": "pin"
+    },
+    {
+      "id": "b3",
+      "label": "B3",
+      "name": "B3",
+      "x": 4,
+      "y": 109,
+      "kind": "pin"
+    },
+    {
+      "id": "op0",
+      "label": "OP0",
+      "name": "op 0",
+      "x": 64,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "op1",
+      "label": "OP1",
+      "name": "op 1",
+      "x": 64,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "f0",
+      "label": "F0",
+      "name": "F0",
+      "x": 124,
+      "y": 16,
+      "kind": "pin"
+    },
+    {
+      "id": "f1",
+      "label": "F1",
+      "name": "F1",
+      "x": 124,
+      "y": 29,
+      "kind": "pin"
+    },
+    {
+      "id": "f2",
+      "label": "F2",
+      "name": "F2",
+      "x": 124,
+      "y": 42,
+      "kind": "pin"
+    },
+    {
+      "id": "f3",
+      "label": "F3",
+      "name": "F3",
+      "x": 124,
+      "y": 55,
+      "kind": "pin"
+    },
+    {
+      "id": "carry",
+      "label": "C",
+      "name": "carry",
+      "x": 124,
+      "y": 78,
+      "kind": "pin"
+    },
+    {
+      "id": "zero",
+      "label": "Z",
+      "name": "zero",
+      "x": 124,
+      "y": 94,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "alu4",
+    "params": {}
+  },
+  "properties": {
+    "family": "Arithmetic"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "alu-4bit.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "a0": "input",
+    "a1": "input",
+    "a2": "input",
+    "a3": "input",
+    "b0": "input",
+    "b1": "input",
+    "b2": "input",
+    "b3": "input",
+    "op0": "input",
+    "op1": "input",
+    "f0": "output",
+    "f1": "output",
+    "f2": "output",
+    "f3": "output",
+    "carry": "output",
+    "zero": "output"
+  },
+  "schematic": {
+    "shape": "ic",
+    "width": 60,
+    "height": 60,
+    "label": "ALU4"
+  }
+}

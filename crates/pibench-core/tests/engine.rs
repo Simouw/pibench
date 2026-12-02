@@ -7,7 +7,12 @@ use pibench_core::model::Project;
 use pibench_proto::{pin_mode, Op, PinNumbering};
 use std::time::{Duration, Instant};
 
-fn engine_for(p: &Project) -> (EngineHandle, tokio::sync::broadcast::Sender<pibench_core::engine::BusEvent>) {
+fn engine_for(
+    p: &Project,
+) -> (
+    EngineHandle,
+    tokio::sync::broadcast::Sender<pibench_core::engine::BusEvent>,
+) {
     support::start_engine(p)
 }
 
@@ -32,7 +37,14 @@ fn pwm_range_changes_effective_duty() {
     let p = support::base_project();
     let (engine, _bus) = engine_for(&p);
 
-    assert_eq!(engine.ipc(Op::Setup { numbering: PinNumbering::Wpi }).unwrap(), 0);
+    assert_eq!(
+        engine
+            .ipc(Op::Setup {
+                numbering: PinNumbering::Wpi
+            })
+            .unwrap(),
+        0
+    );
     engine
         .ipc(Op::PinMode {
             pin: 1, // BCM18
@@ -59,14 +71,22 @@ fn pwm_range_changes_effective_duty() {
     std::thread::sleep(Duration::from_millis(80));
     let snap = engine.current();
     let pin = snap.pins.iter().find(|p| p.bcm == 18).unwrap();
-    assert!((pin.pwm.frequency - 18750.0).abs() < 1.0, "{}", pin.pwm.frequency);
+    assert!(
+        (pin.pwm.frequency - 18750.0).abs() < 1.0,
+        "{}",
+        pin.pwm.frequency
+    );
 }
 
 #[test]
 fn unsupported_pwm_pin_is_rejected_with_a_message() {
     let p = support::base_project();
     let (engine, _bus) = engine_for(&p);
-    engine.ipc(Op::Setup { numbering: PinNumbering::Gpio }).unwrap();
+    engine
+        .ipc(Op::Setup {
+            numbering: PinNumbering::Gpio,
+        })
+        .unwrap();
     let err = engine
         .ipc(Op::PinMode {
             pin: 17,
@@ -75,14 +95,19 @@ fn unsupported_pwm_pin_is_rejected_with_a_message() {
         .unwrap_err();
     assert!(err.contains("no hardware PWM"), "{err}");
     let err = engine.ipc(Op::PinMode { pin: 99, mode: 1 }).unwrap_err();
-    assert!(err.contains("not available") || err.contains("not a GPIO"), "{err}");
+    assert!(
+        err.contains("not available") || err.contains("not a GPIO"),
+        "{err}"
+    );
 }
 
 #[test]
 fn setup_is_required_before_gpio_operations() {
     let p = support::base_project();
     let (engine, _bus) = engine_for(&p);
-    let err = engine.ipc(Op::DigitalWrite { pin: 0, value: 1 }).unwrap_err();
+    let err = engine
+        .ipc(Op::DigitalWrite { pin: 0, value: 1 })
+        .unwrap_err();
     assert!(err.contains("wiringPiSetup"), "{err}");
 }
 
@@ -90,8 +115,18 @@ fn setup_is_required_before_gpio_operations() {
 fn soft_pwm_clamps_and_stops() {
     let p = support::base_project();
     let (engine, _bus) = engine_for(&p);
-    engine.ipc(Op::Setup { numbering: PinNumbering::Wpi }).unwrap();
-    engine.ipc(Op::SoftPwmCreate { pin: 0, value: 50, range: 100 }).unwrap();
+    engine
+        .ipc(Op::Setup {
+            numbering: PinNumbering::Wpi,
+        })
+        .unwrap();
+    engine
+        .ipc(Op::SoftPwmCreate {
+            pin: 0,
+            value: 50,
+            range: 100,
+        })
+        .unwrap();
     let d = wait_duty(&engine, 17, 0.5);
     assert!((d - 0.5).abs() < 0.02, "{d}");
     engine.ipc(Op::SoftPwmWrite { pin: 0, value: 250 }).unwrap();

@@ -1,0 +1,145 @@
+{
+  "id": "encoder-8to3",
+  "name": "8-to-3 priority encoder",
+  "category": "Digital logic",
+  "keywords": [
+    "encoder",
+    "priority",
+    "74148"
+  ],
+  "description": "8-to-3 priority encoder. The highest-numbered active input wins; the output is the binary index.",
+  "image": "encoder-8to3/part.svg",
+  "width": 92,
+  "height": 112,
+  "body": [
+    46,
+    56
+  ],
+  "terminals": [
+    {
+      "id": "in0",
+      "label": "I0",
+      "name": "input 0",
+      "x": 4,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "in1",
+      "label": "I1",
+      "name": "input 1",
+      "x": 4,
+      "y": 30,
+      "kind": "pin"
+    },
+    {
+      "id": "in2",
+      "label": "I2",
+      "name": "input 2",
+      "x": 4,
+      "y": 42,
+      "kind": "pin"
+    },
+    {
+      "id": "in3",
+      "label": "I3",
+      "name": "input 3",
+      "x": 4,
+      "y": 54,
+      "kind": "pin"
+    },
+    {
+      "id": "in4",
+      "label": "I4",
+      "name": "input 4",
+      "x": 4,
+      "y": 66,
+      "kind": "pin"
+    },
+    {
+      "id": "in5",
+      "label": "I5",
+      "name": "input 5",
+      "x": 4,
+      "y": 78,
+      "kind": "pin"
+    },
+    {
+      "id": "in6",
+      "label": "I6",
+      "name": "input 6",
+      "x": 4,
+      "y": 90,
+      "kind": "pin"
+    },
+    {
+      "id": "in7",
+      "label": "I7",
+      "name": "input 7",
+      "x": 4,
+      "y": 102,
+      "kind": "pin"
+    },
+    {
+      "id": "out0",
+      "label": "Y0",
+      "name": "output 0",
+      "x": 88,
+      "y": 40,
+      "kind": "pin"
+    },
+    {
+      "id": "out1",
+      "label": "Y1",
+      "name": "output 1",
+      "x": 88,
+      "y": 56,
+      "kind": "pin"
+    },
+    {
+      "id": "out2",
+      "label": "Y2",
+      "name": "output 2",
+      "x": 88,
+      "y": 72,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "encoder",
+    "params": {
+      "bits": 3
+    }
+  },
+  "properties": {
+    "family": "Priority encoder"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "encoder-8to3.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "in0": "input",
+    "in1": "input",
+    "in2": "input",
+    "in3": "input",
+    "in4": "input",
+    "in5": "input",
+    "in6": "input",
+    "in7": "input",
+    "out0": "output",
+    "out1": "output",
+    "out2": "output"
+  },
+  "schematic": {
+    "shape": "ic",
+    "width": 50,
+    "height": 60,
+    "label": "8:3"
+  }
+}

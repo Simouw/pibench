@@ -1,0 +1,131 @@
+{
+  "id": "shift-register-4bit",
+  "name": "4-bit shift register",
+  "category": "Digital logic",
+  "keywords": [
+    "shift register",
+    "serial",
+    "parallel",
+    "74164"
+  ],
+  "description": "4-bit serial-in/parallel-out shift register. Data shifts toward Q3 on each rising clock edge.",
+  "image": "shift-register-4bit/part.svg",
+  "width": 146,
+  "height": 84,
+  "body": [
+    73,
+    42
+  ],
+  "terminals": [
+    {
+      "id": "din",
+      "label": "D",
+      "name": "serial data",
+      "x": 4,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "clk",
+      "label": "CLK",
+      "name": "clock",
+      "x": 4,
+      "y": 40,
+      "kind": "pin"
+    },
+    {
+      "id": "en",
+      "label": "EN",
+      "name": "enable",
+      "x": 4,
+      "y": 62,
+      "kind": "pin"
+    },
+    {
+      "id": "reset",
+      "label": "RST",
+      "name": "reset",
+      "x": 4,
+      "y": 78,
+      "kind": "pin"
+    },
+    {
+      "id": "q0",
+      "label": "Q0",
+      "name": "Q0",
+      "x": 142,
+      "y": 12,
+      "kind": "pin"
+    },
+    {
+      "id": "q1",
+      "label": "Q1",
+      "name": "Q1",
+      "x": 142,
+      "y": 21,
+      "kind": "pin"
+    },
+    {
+      "id": "q2",
+      "label": "Q2",
+      "name": "Q2",
+      "x": 142,
+      "y": 30,
+      "kind": "pin"
+    },
+    {
+      "id": "q3",
+      "label": "Q3",
+      "name": "Q3",
+      "x": 142,
+      "y": 39,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "shift_register",
+    "params": {
+      "bits": 4
+    }
+  },
+  "properties": {
+    "family": "Register",
+    "direction": "serial in / parallel out"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "shift-register-4bit.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "din": "input",
+    "clk": "input",
+    "en": "input",
+    "reset": "input",
+    "q0": "output",
+    "q1": "output",
+    "q2": "output",
+    "q3": "output"
+  },
+  "parameters": [
+    {
+      "key": "bits",
+      "label": "Bits",
+      "kind": "number",
+      "default": 4,
+      "unit": "",
+      "min": 2,
+      "max": 16
+    }
+  ],
+  "schematic": {
+    "shape": "ic",
+    "width": 60,
+    "height": 40,
+    "label": "SR4"
+  }
+}

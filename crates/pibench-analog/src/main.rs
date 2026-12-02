@@ -108,13 +108,13 @@ struct Ngspice {
 impl Ngspice {
     fn load() -> Result<Self, String> {
         let lib = unsafe {
-            match candidate_paths()
-                .iter()
-                .find_map(|p| Library::new(p).ok())
-            {
+            match candidate_paths().iter().find_map(|p| Library::new(p).ok()) {
                 Some(l) => l,
-                None => Library::new("libngspice.so")
-                    .map_err(|e| format!("cannot load libngspice: {e}. Install ngspice or set PIBENCH_NGSPICE_LIB."))?,
+                None => Library::new("libngspice.so").map_err(|e| {
+                    format!(
+                        "cannot load libngspice: {e}. Install ngspice or set PIBENCH_NGSPICE_LIB."
+                    )
+                })?,
             }
         };
         unsafe {
@@ -264,9 +264,7 @@ impl Session {
             if !a.value.is_finite() {
                 return Err(format!("non-finite value for {}", a.name));
             }
-            let rc = self
-                .ng
-                .cmd(&format!("alter {} = {:.9}", a.name, a.value))?;
+            let rc = self.ng.cmd(&format!("alter {} = {:.9}", a.name, a.value))?;
             if rc != 0 {
                 return Err(format!(
                     "ngspice could not set {} to {} (rc {rc})\n{}",
@@ -278,11 +276,12 @@ impl Session {
         }
         let step_s = (step_us / 1e6).max(1e-9);
         let dur_s = (duration_us / 1e6).max(step_s);
-        let rc = self
-            .ng
-            .cmd(&format!("tran {step_s:.12} {dur_s:.12} uic"))?;
+        let rc = self.ng.cmd(&format!("tran {step_s:.12} {dur_s:.12} uic"))?;
         if rc != 0 {
-            return Err(format!("ngspice transient failed (rc {rc}):\n{}", take_log()));
+            return Err(format!(
+                "ngspice transient failed (rc {rc}):\n{}",
+                take_log()
+            ));
         }
         let mut values = HashMap::new();
         for expr in &self.outputs {

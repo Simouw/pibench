@@ -84,6 +84,10 @@ pub struct Netlist {
     pub ground_net: Option<u32>,
     pub rail_3v3: Option<u32>,
     pub rail_5v: Option<u32>,
+    /// Every explicitly powered net: (net, volts).  Includes the board rails and
+    /// standalone VCC/DC-supply components, so pure analog and pure digital
+    /// circuits work without a Raspberry Pi.
+    pub rails: Vec<(u32, f64)>,
     pub board: Option<usize>,
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -130,6 +134,10 @@ impl Netlist {
         let mut terminals: Vec<TermRef> = Vec::new();
         let mut index: FxHashMap<(usize, String), usize> = FxHashMap::default();
         let mut board = None;
+        // Terminals that must be tied to the global reference, and nets that
+        // are explicitly powered by a standalone supply component.
+        let mut ground_terms: Vec<u32> = Vec::new();
+        let mut rail_terms: Vec<(u32, f64)> = Vec::new();
 
         for (ci, inst) in project.components.iter().enumerate() {
             let Some(man) = manifests.get(&inst.part) else {
@@ -168,9 +176,41 @@ impl Netlist {
                     net: 0,
                 });
             }
+            if let Some(sim) = man.sim.as_ref() {
+                match sim.model.as_str() {
+                    "ground" => {
+                        for t in &man.terminals {
+                            if let Some(&ti) = index.get(&(ci, t.id.clone())) {
+                                ground_terms.push(ti as u32);
+                            }
+                        }
+                    }
+                    "vcc" | "dc_supply" => {
+                        let volts = sim
+                            .params
+                            .get("volts")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or(5.0);
+                        for t in &man.terminals {
+                            let id = t.id.to_ascii_lowercase();
+                            if id == "vcc" || id == "pos" || id == "out" {
+                                if let Some(&ti) = index.get(&(ci, t.id.clone())) {
+                                    rail_terms.push((ti as u32, volts));
+                                }
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
         }
 
         let mut uf = Uf::new(terminals.len().max(1));
+
+        // Every ground symbol denotes the same reference node.
+        for w in ground_terms.windows(2) {
+            uf.union(w[0], w[1]);
+        }
 
         // component-internal buses
         for (ci, inst) in project.components.iter().enumerate() {
@@ -283,11 +323,45 @@ impl Netlist {
                     ),
                 ));
             }
-        } else {
-            diagnostics.push(Diagnostic::warning(
+        } else if ground_terms.is_empty() {
+            diagnostics.push(Diagnostic::info(
                 "no-board",
                 "no Raspberry Pi board in the circuit: GPIO functions are unavailable",
             ));
+        }
+
+        // A standalone ground symbol defines the reference for pure analog or
+        // pure digital circuits.  If both exist, the explicitly wired ground
+        // symbol wins; an unconnected board ground remains its own net.
+        if let Some(&g) = ground_terms.first() {
+            ground_net = Some(net_of_term[g as usize]);
+        }
+        let mut rails: Vec<(u32, f64)> = Vec::new();
+        for (term, volts) in rail_terms {
+            let net = net_of_term[term as usize];
+            if !rails.iter().any(|(n, _)| *n == net) {
+                rails.push((net, volts));
+            }
+        }
+        if let Some(n) = rail_3v3 {
+            if !rails.iter().any(|(x, _)| *x == n) {
+                rails.push((n, 3.3));
+            }
+        }
+        if let Some(n) = rail_5v {
+            if !rails.iter().any(|(x, _)| *x == n) {
+                rails.push((n, 5.0));
+            }
+        }
+        if let Some(g) = ground_net {
+            for (n, _) in &rails {
+                if *n == g {
+                    diagnostics.push(
+                        Diagnostic::error("rail-short", "a power rail is wired directly to ground")
+                            .hint("remove the wire bridging the supply and the ground reference"),
+                    );
+                }
+            }
         }
 
         // unsupported parts
@@ -317,6 +391,7 @@ impl Netlist {
             ground_net,
             rail_3v3,
             rail_5v,
+            rails,
             board,
             diagnostics,
         }

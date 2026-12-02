@@ -1,0 +1,157 @@
+{
+  "id": "decoder-3to8",
+  "name": "3-to-8 binary decoder",
+  "category": "Digital logic",
+  "keywords": [
+    "decoder",
+    "74138",
+    "binary",
+    "one-hot"
+  ],
+  "description": "3-to-8 active-high binary decoder.",
+  "image": "decoder-3to8/part.svg",
+  "width": 92,
+  "height": 112,
+  "body": [
+    46,
+    56
+  ],
+  "terminals": [
+    {
+      "id": "a0",
+      "label": "A0",
+      "name": "address 0",
+      "x": 4,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "a1",
+      "label": "A1",
+      "name": "address 1",
+      "x": 4,
+      "y": 34,
+      "kind": "pin"
+    },
+    {
+      "id": "a2",
+      "label": "A2",
+      "name": "address 2",
+      "x": 4,
+      "y": 50,
+      "kind": "pin"
+    },
+    {
+      "id": "y0",
+      "label": "Y0",
+      "name": "output 0",
+      "x": 88,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "y1",
+      "label": "Y1",
+      "name": "output 1",
+      "x": 88,
+      "y": 30,
+      "kind": "pin"
+    },
+    {
+      "id": "y2",
+      "label": "Y2",
+      "name": "output 2",
+      "x": 88,
+      "y": 42,
+      "kind": "pin"
+    },
+    {
+      "id": "y3",
+      "label": "Y3",
+      "name": "output 3",
+      "x": 88,
+      "y": 54,
+      "kind": "pin"
+    },
+    {
+      "id": "y4",
+      "label": "Y4",
+      "name": "output 4",
+      "x": 88,
+      "y": 66,
+      "kind": "pin"
+    },
+    {
+      "id": "y5",
+      "label": "Y5",
+      "name": "output 5",
+      "x": 88,
+      "y": 78,
+      "kind": "pin"
+    },
+    {
+      "id": "y6",
+      "label": "Y6",
+      "name": "output 6",
+      "x": 88,
+      "y": 90,
+      "kind": "pin"
+    },
+    {
+      "id": "y7",
+      "label": "Y7",
+      "name": "output 7",
+      "x": 88,
+      "y": 102,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "decoder",
+    "params": {
+      "bits": 3
+    }
+  },
+  "properties": {
+    "family": "Decoder"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "decoder-3to8.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "a0": "input",
+    "a1": "input",
+    "a2": "input",
+    "y0": "output",
+    "y1": "output",
+    "y2": "output",
+    "y3": "output",
+    "y4": "output",
+    "y5": "output",
+    "y6": "output",
+    "y7": "output"
+  },
+  "parameters": [
+    {
+      "key": "bits",
+      "label": "Address bits",
+      "kind": "number",
+      "default": 3,
+      "unit": "",
+      "min": 1,
+      "max": 4
+    }
+  ],
+  "schematic": {
+    "shape": "ic",
+    "width": 50,
+    "height": 60,
+    "label": "3:8"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "gate-nand-2",
+  "name": "NAND gate (2 inputs)",
+  "category": "Digital logic",
+  "keywords": [
+    "nand",
+    "gate",
+    "logic",
+    "cmos",
+    "74hc"
+  ],
+  "description": "NAND gate (2 inputs). Inputs are read from the connected nets; the output drives its net with a 25 ohm CMOS-style output. Floating inputs produce an undefined output.",
+  "image": "gate-nand-2/part.svg",
+  "width": 80,
+  "height": 60,
+  "body": [
+    40.0,
+    30.0
+  ],
+  "terminals": [
+    {
+      "id": "in1",
+      "label": "1",
+      "name": "input 1",
+      "x": 4,
+      "y": 18.0,
+      "kind": "pin"
+    },
+    {
+      "id": "in2",
+      "label": "2",
+      "name": "input 2",
+      "x": 4,
+      "y": 42.0,
+      "kind": "pin"
+    },
+    {
+      "id": "out",
+      "label": "Y",
+      "name": "output",
+      "x": 76,
+      "y": 30.0,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "logic_gate",
+    "params": {
+      "gate": "nand",
+      "inputs": 2
+    }
+  },
+  "properties": {
+    "family": "Logic gate",
+    "inputs": "2",
+    "technology": "CMOS"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "gate-nand-2.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "in1": "input",
+    "in2": "input",
+    "out": "output"
+  },
+  "parameters": [
+    {
+      "key": "inputs",
+      "label": "Inputs",
+      "kind": "number",
+      "default": 2,
+      "unit": "",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "schematic": {
+    "shape": "gate",
+    "width": 40,
+    "height": 30,
+    "label": "NAND"
+  }
+}

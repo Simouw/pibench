@@ -1,0 +1,139 @@
+{
+  "id": "seven-segment",
+  "name": "Seven-segment display",
+  "category": "Display",
+  "keywords": [
+    "display",
+    "seven segment",
+    "led",
+    "digits"
+  ],
+  "description": "Single-digit seven-segment display. Segments A..G and DP are driven by the connected nets; common cathode.",
+  "image": "seven-segment/part.svg",
+  "width": 78,
+  "height": 118,
+  "body": [
+    39,
+    56
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "A",
+      "name": "segment a",
+      "x": 8,
+      "y": 114,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "name": "segment b",
+      "x": 17,
+      "y": 114,
+      "kind": "pin"
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "name": "segment c",
+      "x": 26,
+      "y": 114,
+      "kind": "pin"
+    },
+    {
+      "id": "d",
+      "label": "D",
+      "name": "segment d",
+      "x": 35,
+      "y": 114,
+      "kind": "pin"
+    },
+    {
+      "id": "e",
+      "label": "E",
+      "name": "segment e",
+      "x": 44,
+      "y": 114,
+      "kind": "pin"
+    },
+    {
+      "id": "f",
+      "label": "F",
+      "name": "segment f",
+      "x": 53,
+      "y": 114,
+      "kind": "pin"
+    },
+    {
+      "id": "g",
+      "label": "G",
+      "name": "segment g",
+      "x": 62,
+      "y": 114,
+      "kind": "pin"
+    },
+    {
+      "id": "dp",
+      "label": "DP",
+      "name": "decimal point",
+      "x": 71,
+      "y": 114,
+      "kind": "pin"
+    },
+    {
+      "id": "common",
+      "label": "COM",
+      "name": "common cathode",
+      "x": 39,
+      "y": 114,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "seven_seg",
+    "params": {
+      "common_anode": false,
+      "common_cathode": true
+    }
+  },
+  "properties": {
+    "family": "Display",
+    "type": "7-segment"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "seven-segment.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "a": "input",
+    "b": "input",
+    "c": "input",
+    "d": "input",
+    "e": "input",
+    "f": "input",
+    "g": "input",
+    "dp": "input",
+    "common": "ground"
+  },
+  "parameters": [
+    {
+      "key": "common_anode",
+      "label": "Common anode",
+      "kind": "boolean",
+      "default": false,
+      "unit": ""
+    }
+  ],
+  "schematic": {
+    "shape": "display",
+    "width": 30,
+    "height": 50,
+    "label": "7SEG"
+  }
+}

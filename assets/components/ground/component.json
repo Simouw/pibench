@@ -1,0 +1,54 @@
+{
+  "id": "ground",
+  "name": "Ground",
+  "category": "Power",
+  "keywords": [
+    "ground",
+    "gnd",
+    "reference",
+    "0v"
+  ],
+  "description": "Ground reference. Every ground symbol in a project denotes the same electrical reference node.",
+  "image": "ground/part.svg",
+  "width": 44,
+  "height": 48,
+  "body": [
+    22,
+    30
+  ],
+  "terminals": [
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "ground",
+      "x": 22,
+      "y": 6,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "ground",
+    "params": {}
+  },
+  "properties": {
+    "family": "Power symbol"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "ground.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "gnd": "ground"
+  },
+  "schematic": {
+    "shape": "ground",
+    "width": 20,
+    "height": 20,
+    "label": "GND"
+  }
+}

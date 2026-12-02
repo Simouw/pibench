@@ -74,11 +74,12 @@ pub fn build(
     cap_v: &FxHashMap<String, f64>,
     ind_i: &FxHashMap<String, f64>,
     time_s: f64,
+    dig: &crate::digital::DigitalState,
 ) -> Result<AnalogBuild, String> {
-    let ground = c
-        .netlist
-        .ground_net
-        .ok_or_else(|| "analog simulation needs a Raspberry Pi ground net".to_string())?;
+    let ground = c.netlist.ground_net.ok_or_else(|| {
+        "analog simulation needs a ground reference (a Raspberry Pi GND or a ground symbol)"
+            .to_string()
+    })?;
     let mut lines: Vec<String> = vec!["* PiBench hybrid analog circuit".to_string()];
     let mut used: BTreeSet<u32> = BTreeSet::new();
     let mut alters: Vec<(String, f64)> = Vec::new();
@@ -118,20 +119,13 @@ pub fn build(
         }
     }
 
-    // board rails
-    if let Some(r) = c.netlist.rail_3v3 {
-        let nd = node(r, ground);
-        lines.push("Vrail3 nsr3 0 0".to_string());
-        lines.push(format!("Rrail3 nsr3 {nd} 0.05"));
-        alters.push(("Vrail3".into(), 3.3));
-        used.insert(r);
-    }
-    if let Some(r) = c.netlist.rail_5v {
-        let nd = node(r, ground);
-        lines.push("Vrail5 nsr5 0 0".to_string());
-        lines.push(format!("Rrail5 nsr5 {nd} 0.05"));
-        alters.push(("Vrail5".into(), 5.0));
-        used.insert(r);
+    // explicit rails (board 3V3/5V and standalone supplies)
+    for (i, (net, volts)) in c.netlist.rails.iter().enumerate() {
+        let nd = node(*net, ground);
+        lines.push(format!("Vrail{i} nsr{i} 0 0"));
+        lines.push(format!("Rrail{i} nsr{i} {nd} 0.05"));
+        alters.push((format!("Vrail{i}"), *volts));
+        used.insert(*net);
     }
 
     for (i, r) in c.resistors.iter().enumerate() {
@@ -330,6 +324,21 @@ pub fn build(
         }
     }
 
+    // Digital kernel outputs are real drivers in the analog netlist too.
+    for (i, cfg) in c.digital.iter().enumerate() {
+        for (k, net) in cfg.outputs.iter().enumerate() {
+            let Some(level) = dig.output_level(&cfg.component, k) else {
+                continue;
+            };
+            let nd = node(*net, ground);
+            lines.push(format!("Vdig{i}_{k} nsdig{i}_{k} 0 0"));
+            lines.push(format!("Rdig{i}_{k} nsdig{i}_{k} {nd} 25"));
+            alters.push((format!("Vdig{i}_{k}"), if level { 3.3 } else { 0.0 }));
+            used.insert(*net);
+            interesting.insert(*net);
+        }
+    }
+
     // LEDs with a current sense source
     for (i, led) in c.leds.iter().enumerate() {
         let a = node(led.anode, ground);
@@ -460,7 +469,9 @@ impl AnalogRunner {
     fn request(&mut self, v: Value) -> Result<Value, String> {
         let line = serde_json::to_string(&v).map_err(|e| format!("json: {e}"))?;
         writeln!(self.stdin, "{line}").map_err(|e| format!("worker write: {e}"))?;
-        self.stdin.flush().map_err(|e| format!("worker flush: {e}"))?;
+        self.stdin
+            .flush()
+            .map_err(|e| format!("worker flush: {e}"))?;
         let mut line = String::new();
         let n = self
             .stdout

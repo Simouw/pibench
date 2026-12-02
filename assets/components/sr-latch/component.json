@@ -1,0 +1,83 @@
+{
+  "id": "sr-latch",
+  "name": "SR latch (NOR)",
+  "category": "Digital logic",
+  "keywords": [
+    "sr_latch",
+    "flip-flop",
+    "latch",
+    "sequential",
+    "memory"
+  ],
+  "description": "NOR SR latch. Q and Q\u0304 are available; asynchronous reset/preset inputs override the clock where present.",
+  "image": "sr-latch/part.svg",
+  "width": 100,
+  "height": 70,
+  "body": [
+    49,
+    35.0
+  ],
+  "terminals": [
+    {
+      "id": "s",
+      "label": "S",
+      "name": "S",
+      "x": 4,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "r",
+      "label": "R",
+      "name": "R",
+      "x": 4,
+      "y": 34,
+      "kind": "pin"
+    },
+    {
+      "id": "q",
+      "label": "Q",
+      "name": "Q",
+      "x": 96,
+      "y": 26,
+      "kind": "pin"
+    },
+    {
+      "id": "qn",
+      "label": "Q\u0304",
+      "name": "Q\u0304",
+      "x": 96,
+      "y": 44,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "sr_latch",
+    "params": {}
+  },
+  "properties": {
+    "family": "Sequential logic",
+    "trigger": "level"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "sr-latch.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "s": "input",
+    "r": "input",
+    "q": "output",
+    "qn": "output"
+  },
+  "schematic": {
+    "shape": "flipflop",
+    "width": 40,
+    "height": 40,
+    "label": "SR"
+  }
+}

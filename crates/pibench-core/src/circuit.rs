@@ -22,6 +22,7 @@
 //! voltages are the time-averaged ones (`avgL`), which is what a slow
 //! voltmeter or a polling `digitalRead` would see.
 
+use crate::digital::{DigitalState, Logic3};
 use crate::model::{self, Project};
 use crate::netlist::{Diagnostic, Netlist};
 use pibench_proto::ComponentManifest;
@@ -187,6 +188,8 @@ pub struct Circuit {
     pub npns: Vec<NpnCfg>,
     pub pots: Vec<PotCfg>,
     pub signals: Vec<SignalCfg>,
+    /// Registered digital kernels (gates, flip-flops, counters, displays, ...).
+    pub digital: Vec<crate::digital::DigitalCfg>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -199,6 +202,14 @@ impl Circuit {
             || !self.npns.is_empty()
             || !self.pots.is_empty()
             || !self.signals.is_empty()
+    }
+
+    /// True when the engine must advance simulation time even without external
+    /// events (a clock or another time-driven device is present).
+    pub fn needs_time(&self) -> bool {
+        self.digital
+            .iter()
+            .any(|d| matches!(d.kind, crate::digital::DigitalKind::Clock))
     }
 }
 
@@ -256,6 +267,7 @@ impl Circuit {
         let mut npns = Vec::new();
         let mut pots = Vec::new();
         let mut signals = Vec::new();
+        let mut digital = Vec::new();
         let mut per_instance: Vec<Option<Arc<ComponentManifest>>> =
             vec![None; project.components.len()];
 
@@ -483,8 +495,8 @@ impl Circuit {
                 },
                 "signal-generator" => match (net("pos"), net("neg")) {
                     (Some(pos), Some(neg)) => {
-                        let waveform = str_prop(inst, &man, "waveform", "sine")
-                            .to_ascii_lowercase();
+                        let waveform =
+                            str_prop(inst, &man, "waveform", "sine").to_ascii_lowercase();
                         let amplitude = inst
                             .props
                             .get("amplitude")
@@ -524,13 +536,26 @@ impl Circuit {
                     )),
                 },
                 "board" | "breadboard" => {}
-                other => diagnostics.push(Diagnostic::warning(
-                    "unknown-model",
-                    format!(
-                        "component '{}' uses unknown simulation model '{}'",
-                        inst.id, other
-                    ),
-                )),
+                // Power symbols are handled by the netlist (rails/ground).
+                "ground" | "vcc" | "dc_supply" | "ac_source" => {}
+                other => {
+                    if let Some(res) =
+                        crate::digital::build_cfg(&inst.id, &man, &|id| netlist.net_of(ci, id))
+                    {
+                        match res {
+                            Ok(cfg) => digital.push(cfg),
+                            Err(d) => diagnostics.push(d),
+                        }
+                    } else {
+                        diagnostics.push(Diagnostic::warning(
+                            "unknown-model",
+                            format!(
+                                "component '{}' uses unknown simulation model '{}'",
+                                inst.id, other
+                            ),
+                        ));
+                    }
+                }
             }
         }
 
@@ -602,6 +627,7 @@ impl Circuit {
             npns,
             pots,
             signals,
+            digital,
             diagnostics,
         }
     }
@@ -617,6 +643,8 @@ pub struct LiveState {
     pub switches: FxHashMap<String, u8>,
     /// runtime potentiometer positions (0..1), overriding the document property
     pub pots: FxHashMap<String, f64>,
+    /// runtime logic-input states for interactive digital sources
+    pub logic: FxHashMap<String, bool>,
 }
 
 #[derive(Debug, Clone)]
@@ -673,6 +701,10 @@ pub struct Solved {
     pub net_voltage: FxHashMap<u32, f64>,
     pub net_duty: FxHashMap<u32, f64>,
     pub net_used: FxHashSet<u32>,
+    /// nets that have at least one thing that defines a voltage (source,
+    /// resistor, closed switch, rail).  Used to distinguish a floating gate
+    /// input from a real LOW.
+    pub net_driven: FxHashSet<u32>,
     pub leds: FxHashMap<String, LedState>,
     pub motors: FxHashMap<String, MotorState>,
     pub drivers: FxHashMap<String, DriverOutputs>,
@@ -687,6 +719,8 @@ pub struct Solved {
     pub diodes: FxHashMap<String, f64>,
     /// true when the result came from ngspice
     pub analog: bool,
+    /// Per-component digital state for the UI (counter value, segments, ...).
+    pub digital: FxHashMap<String, crate::digital::DigitalReport>,
 }
 
 /* ------------------------------------------------------------------ */
@@ -885,6 +919,7 @@ fn net_v(map: &NetMap, v: &[f64], net: u32) -> f64 {
 
 struct Elements {
     els: Vec<RawEl>,
+    driven: FxHashSet<u32>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -895,9 +930,11 @@ fn build_elements(
     drivers: &FxHashMap<String, DriverOutputs>,
     led_on: &[bool],
     vdd: f64,
+    dig: &crate::digital::DigitalState,
 ) -> Elements {
     let nl = &c.netlist;
     let mut els: Vec<RawEl> = Vec::new();
+    let mut driven: FxHashSet<u32> = FxHashSet::default();
     let ground = nl.ground_net.unwrap_or(u32::MAX);
 
     for (bcm, net) in &nl.pin_net {
@@ -938,24 +975,14 @@ fn build_elements(
             _ => {}
         }
     }
-    if let Some(r3) = nl.rail_3v3 {
+    // Explicit power rails: board 3V3/5V and standalone VCC/DC supplies.
+    for (net, volts) in &nl.rails {
         els.push(RawEl {
-            a: r3,
+            a: *net,
             b: ground,
             kind: ElKind::V {
-                v_peak: vdd,
-                v_avg: vdd,
-                r: RAIL_R,
-            },
-        });
-    }
-    if let Some(r5) = nl.rail_5v {
-        els.push(RawEl {
-            a: r5,
-            b: ground,
-            kind: ElKind::V {
-                v_peak: 5.0,
-                v_avg: 5.0,
+                v_peak: *volts,
+                v_avg: *volts,
                 r: RAIL_R,
             },
         });
@@ -1044,19 +1071,49 @@ fn build_elements(
             },
         });
     }
-    Elements { els }
+    // Digital kernels drive their output nets like a real CMOS output: a
+    // 25 ohm source to the local ground reference, or high impedance.
+    for cfg in &c.digital {
+        let Some(outs) = dig.outputs.get(&cfg.component) else {
+            continue;
+        };
+        for (i, net) in cfg.outputs.iter().enumerate() {
+            let Some(level) = outs.get(i).copied().flatten() else {
+                continue;
+            };
+            els.push(RawEl {
+                a: *net,
+                b: ground,
+                kind: ElKind::V {
+                    v_peak: if level { vdd } else { 0.0 },
+                    v_avg: if level { vdd } else { 0.0 },
+                    r: GPIO_R_ON,
+                },
+            });
+        }
+    }
+    for e in &els {
+        if matches!(e.kind, ElKind::V { .. } | ElKind::R(_)) {
+            driven.insert(e.a);
+            if e.b != ground {
+                driven.insert(e.b);
+            }
+        }
+    }
+    Elements { els, driven }
 }
 
 /* ------------------------------------------------------------------ */
 /* public solve                                                        */
 /* ------------------------------------------------------------------ */
 
-pub fn solve(
+fn solve_electrical(
     c: &Circuit,
     pins: &FxHashMap<i32, PinState>,
     live: &LiveState,
     vdd: f64,
     settle_iterations: u32,
+    dig: &crate::digital::DigitalState,
 ) -> Solved {
     let ground = c.netlist.ground_net;
     let mut diagnostics: Vec<Diagnostic> = Vec::new();
@@ -1084,7 +1141,7 @@ pub fn solve(
     for _round in 0..rounds {
         // --- diode fixed point using the peak model
         for _ in 0..7 {
-            let built = build_elements(c, pins, live, &drivers, &led_on, vdd);
+            let built = build_elements(c, pins, live, &drivers, &led_on, vdd, dig);
             let (m, vp) = solve_network(&built.els, ground, Variant::PeakDiode);
             let mut changed = false;
             for (i, led) in c.leds.iter().enumerate() {
@@ -1102,7 +1159,7 @@ pub fn solve(
             }
         }
 
-        let built = build_elements(c, pins, live, &drivers, &led_on, vdd);
+        let built = build_elements(c, pins, live, &drivers, &led_on, vdd, dig);
         let (m, vp) = solve_network(&built.els, ground, Variant::PeakDiode);
 
         // --- driver outputs
@@ -1199,7 +1256,7 @@ pub fn solve(
     }
 
     // ---- final solves with the converged state
-    let built = build_elements(c, pins, live, &drivers, &led_on, vdd);
+    let built = build_elements(c, pins, live, &drivers, &led_on, vdd, dig);
     let (m, peak_nl) = solve_network(&built.els, ground, Variant::PeakDiode);
     let (_, peak_lin) = solve_network(&built.els, ground, Variant::PeakLinear);
     let (_, avg_lin) = solve_network(&built.els, ground, Variant::AvgLinear);
@@ -1209,6 +1266,7 @@ pub fn solve(
 
     let used: FxHashSet<u32> = built.els.iter().flat_map(|e| [e.a, e.b]).collect();
     out.net_used = used.clone();
+    out.net_driven = built.driven.clone();
 
     let duty_ratio = |anode: u32, cathode: u32, ron: f64| -> f64 {
         let ip = (net_v(&m, &peak_lin, anode) - net_v(&m, &peak_lin, cathode)) / ron.max(1e-3);
@@ -1466,4 +1524,138 @@ fn group_pins_by_net(nl: &Netlist) -> FxHashMap<u32, Vec<i32>> {
         map.entry(*net).or_default().push(*bcm);
     }
     map
+}
+
+/// Convert solved net voltages into three-valued logic.  A net is only
+/// considered defined when something in the circuit actually drives or pulls
+/// it; a floating input stays `None` (undefined) rather than being read LOW.
+fn logic_levels(c: &Circuit, s: &Solved, vdd: f64) -> FxHashMap<u32, Logic3> {
+    let ground = c.netlist.ground_net;
+    let mut map = FxHashMap::default();
+    for (net, v) in &s.net_voltage {
+        if Some(*net) == ground {
+            map.insert(*net, Some(false));
+            continue;
+        }
+        if !s.net_driven.contains(net) {
+            map.insert(*net, None);
+            continue;
+        }
+        let level = if *v >= 0.55 * vdd {
+            Some(true)
+        } else if *v <= 0.30 * vdd {
+            Some(false)
+        } else {
+            None
+        };
+        map.insert(*net, level);
+    }
+    map
+}
+
+/// Backwards-compatible solve: a stateless digital evaluation.
+pub fn solve(
+    c: &Circuit,
+    pins: &FxHashMap<i32, PinState>,
+    live: &LiveState,
+    vdd: f64,
+    settle_iterations: u32,
+) -> Solved {
+    let mut dig = DigitalState::default();
+    solve_with(c, pins, live, vdd, settle_iterations, &mut dig, 0.0)
+}
+
+/// Full mixed digital/electrical settle.
+///
+/// The electrical network and the digital kernels share one netlist.  We
+/// iterate to a fixed point: solve the network, read net levels, evaluate the
+/// logic, and rebuild until the outputs stop changing.  Only then is
+/// sequential state committed, so a flip-flop cannot capture a value from a
+/// half-settled combinational network.
+pub fn solve_with(
+    c: &Circuit,
+    pins: &FxHashMap<i32, PinState>,
+    live: &LiveState,
+    vdd: f64,
+    settle_iterations: u32,
+    dig: &mut DigitalState,
+    now_s: f64,
+) -> Solved {
+    let mut solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig);
+    if c.digital.is_empty() {
+        return solved;
+    }
+    for cfg in &c.digital {
+        dig.ensure(cfg);
+    }
+    for _outer in 0..32 {
+        solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig);
+        let mut levels = logic_levels(c, &solved, vdd);
+        // Converge the combinational network with sequential state frozen.
+        let mut converged = false;
+        for _ in 0..24 {
+            let changed = crate::digital::evaluate_comb(&c.digital, dig, &levels, now_s, live);
+            if !changed {
+                converged = true;
+                break;
+            }
+            solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig);
+            levels = logic_levels(c, &solved, vdd);
+        }
+        if !converged {
+            solved.diagnostics.push(crate::netlist::Diagnostic::warning(
+                "digital-oscillation",
+                "the combinational logic did not settle (oscillation or a shorted feedback loop)",
+            ));
+            break;
+        }
+        // Commit one clock edge / latch update, then settle again if it moved.
+        let changed = crate::digital::evaluate(&c.digital, dig, &levels, now_s, live, true);
+        if !changed {
+            break;
+        }
+    }
+    solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig);
+    // Refresh reports against the final electrical state.  The last evaluation
+    // inside the loop may have run before the final solve.
+    {
+        let mut levels = logic_levels(c, &solved, vdd);
+        for _ in 0..8 {
+            if !crate::digital::evaluate_comb(&c.digital, dig, &levels, now_s, live) {
+                break;
+            }
+            solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig);
+            levels = logic_levels(c, &solved, vdd);
+        }
+    }
+    solved.digital = dig.reports.clone();
+
+    // Highlight outputs that fight each other or a GPIO.
+    let mut by_net: FxHashMap<u32, Vec<String>> = FxHashMap::default();
+    for cfg in &c.digital {
+        for (i, net) in cfg.outputs.iter().enumerate() {
+            if dig.output_level(&cfg.component, i).is_some() {
+                by_net
+                    .entry(*net)
+                    .or_default()
+                    .push(format!("{} out{}", cfg.component, i));
+            }
+        }
+    }
+    for (net, names) in by_net {
+        if names.len() > 1 {
+            solved.diagnostics.push(
+                crate::netlist::Diagnostic::error(
+                    "output-conflict",
+                    format!(
+                        "digital outputs drive the same net ({}): {}",
+                        net,
+                        names.join(", ")
+                    ),
+                )
+                .hint("only one output may drive a net unless it is tri-stated"),
+            );
+        }
+    }
+    solved
 }

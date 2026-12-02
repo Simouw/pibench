@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="52" viewBox="0 0 84 52">
+<g stroke-linecap="round" stroke-linejoin="round">
+<rect x="10" y="8" width="52" height="36" rx="3" fill="#2b3138" stroke="#8a949e" stroke-width="1.4"/><path d="M18 32 h8 v-14 h10 v14 h10 v-14 h8" fill="none" stroke="#7fd18a" stroke-width="2"/><text x="40" y="20" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" font-weight="600" text-anchor="middle" fill="#e6e6e6">CLK</text>
+<line x1="80" y1="26" x2="70" y2="26" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="80" cy="26" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+</g>
+</svg>

@@ -1,0 +1,144 @@
+{
+  "id": "bcd-7seg",
+  "name": "BCD to 7-segment decoder",
+  "category": "Digital logic",
+  "keywords": [
+    "bcd",
+    "seven segment",
+    "decoder",
+    "7447"
+  ],
+  "description": "BCD to seven-segment decoder. Inputs D0..D3; outputs A..G drive a display or LEDs directly.",
+  "image": "bcd-7seg/part.svg",
+  "width": 108,
+  "height": 92,
+  "body": [
+    54,
+    46
+  ],
+  "terminals": [
+    {
+      "id": "d0",
+      "label": "D0",
+      "name": "D0",
+      "x": 4,
+      "y": 18,
+      "kind": "pin"
+    },
+    {
+      "id": "d1",
+      "label": "D1",
+      "name": "D1",
+      "x": 4,
+      "y": 32,
+      "kind": "pin"
+    },
+    {
+      "id": "d2",
+      "label": "D2",
+      "name": "D2",
+      "x": 4,
+      "y": 46,
+      "kind": "pin"
+    },
+    {
+      "id": "d3",
+      "label": "D3",
+      "name": "D3",
+      "x": 4,
+      "y": 60,
+      "kind": "pin"
+    },
+    {
+      "id": "a",
+      "label": "A",
+      "name": "segment a",
+      "x": 104,
+      "y": 14,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "name": "segment b",
+      "x": 104,
+      "y": 25,
+      "kind": "pin"
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "name": "segment c",
+      "x": 104,
+      "y": 36,
+      "kind": "pin"
+    },
+    {
+      "id": "d",
+      "label": "D",
+      "name": "segment d",
+      "x": 104,
+      "y": 47,
+      "kind": "pin"
+    },
+    {
+      "id": "e",
+      "label": "E",
+      "name": "segment e",
+      "x": 104,
+      "y": 58,
+      "kind": "pin"
+    },
+    {
+      "id": "f",
+      "label": "F",
+      "name": "segment f",
+      "x": 104,
+      "y": 69,
+      "kind": "pin"
+    },
+    {
+      "id": "g",
+      "label": "G",
+      "name": "segment g",
+      "x": 104,
+      "y": 80,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "bcd7seg",
+    "params": {}
+  },
+  "properties": {
+    "family": "Decoder"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "bcd-7seg.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "d0": "input",
+    "d1": "input",
+    "d2": "input",
+    "d3": "input",
+    "a": "output",
+    "b": "output",
+    "c": "output",
+    "d": "output",
+    "e": "output",
+    "f": "output",
+    "g": "output"
+  },
+  "schematic": {
+    "shape": "ic",
+    "width": 40,
+    "height": 40,
+    "label": "BCD"
+  }
+}

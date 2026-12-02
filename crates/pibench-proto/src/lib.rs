@@ -13,7 +13,9 @@
 use serde::{Deserialize, Serialize};
 
 pub mod manifest;
+pub mod pins;
 pub use manifest::*;
+pub use pins::*;
 
 /// Numbering mode selected by one of the wiringPiSetup*() calls.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

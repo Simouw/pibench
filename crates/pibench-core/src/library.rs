@@ -28,6 +28,14 @@ impl Library {
                     .with_context(|| format!("reading component {}", path.display()))?,
             )
             .with_context(|| format!("parsing component {}", path.display()))?;
+            let problems = crate::catalog::validate(&man);
+            if !problems.is_empty() {
+                anyhow::bail!(
+                    "invalid component manifest {}: {}",
+                    path.display(),
+                    problems.join("; ")
+                );
+            }
             manifests.insert(man.id.clone(), Arc::new(man));
         }
         Ok(Self {

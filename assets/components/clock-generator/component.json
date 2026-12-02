@@ -1,0 +1,68 @@
+{
+  "id": "clock-generator",
+  "name": "Clock generator",
+  "category": "Digital logic",
+  "keywords": [
+    "clock",
+    "oscillator",
+    "square",
+    "timing"
+  ],
+  "description": "Free-running digital clock. The engine advances it in real simulation time; frequency is editable.",
+  "image": "clock-generator/part.svg",
+  "width": 84,
+  "height": 52,
+  "body": [
+    42,
+    26
+  ],
+  "terminals": [
+    {
+      "id": "out",
+      "label": "CLK",
+      "name": "clock output",
+      "x": 80,
+      "y": 26,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "clock",
+    "params": {
+      "frequency": 10.0
+    }
+  },
+  "properties": {
+    "family": "Clock",
+    "output": "CMOS"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "clock-generator.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "out": "output"
+  },
+  "parameters": [
+    {
+      "key": "frequency",
+      "label": "Frequency",
+      "kind": "number",
+      "default": 10.0,
+      "unit": "Hz",
+      "min": 0.01,
+      "max": 1000000.0
+    }
+  ],
+  "schematic": {
+    "shape": "clock",
+    "width": 24,
+    "height": 20,
+    "label": "CLK"
+  }
+}

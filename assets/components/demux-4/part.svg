@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="92" height="96" viewBox="0 0 92 96">
+<g stroke-linecap="round" stroke-linejoin="round">
+
+<line x1="4" y1="18" x2="14" y2="18" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="4" cy="18" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="4" y1="50" x2="14" y2="50" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="4" cy="50" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="4" y1="62" x2="14" y2="62" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="4" cy="62" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="88" y1="18" x2="78" y2="18" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="88" cy="18" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="88" y1="36" x2="78" y2="36" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="88" cy="36" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="88" y1="54" x2="78" y2="54" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="88" cy="54" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="88" y1="72" x2="78" y2="72" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="88" cy="72" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+</g>
+</svg>

@@ -533,6 +533,15 @@ pub fn import_fzp_package(
         buses,
         sim: opts.sim.clone(),
         properties,
+        pin_types: Default::default(),
+        limits: None,
+        capability: if opts.sim.is_some() {
+            pibench_proto::Capability::Validated
+        } else {
+            pibench_proto::Capability::VisualOnly
+        },
+        parameters: Vec::new(),
+        schematic: None,
         source: Some(SourceInfo {
             provider: if source.provider.is_empty() {
                 "Fritzing".to_string()
@@ -616,6 +625,11 @@ pub fn import_svg(svg: &[u8], opts: &ImportOptions, source: SourceInfo) -> Resul
         buses: Vec::new(),
         sim: None,
         properties: opts.properties.clone(),
+        pin_types: Default::default(),
+        limits: None,
+        capability: pibench_proto::Capability::VisualOnly,
+        parameters: Vec::new(),
+        schematic: None,
         source: Some(source),
     };
     Ok(ImportedPart {

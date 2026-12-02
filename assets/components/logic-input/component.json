@@ -1,0 +1,55 @@
+{
+  "id": "logic-input",
+  "name": "Logic input switch",
+  "category": "Digital logic",
+  "keywords": [
+    "logic",
+    "input",
+    "switch",
+    "source"
+  ],
+  "description": "Interactive single-bit logic source. Toggle it while the program runs; it drives its output net HIGH or LOW.",
+  "image": "logic-input/part.svg",
+  "width": 70,
+  "height": 46,
+  "body": [
+    35,
+    23
+  ],
+  "terminals": [
+    {
+      "id": "out",
+      "label": "Y",
+      "name": "output",
+      "x": 66,
+      "y": 23,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "logic_input",
+    "params": {}
+  },
+  "properties": {
+    "family": "Logic source",
+    "states": "LOW/HIGH"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "logic-input.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "out": "output"
+  },
+  "schematic": {
+    "shape": "input",
+    "width": 20,
+    "height": 20,
+    "label": "IN"
+  }
+}

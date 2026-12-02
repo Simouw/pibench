@@ -1,0 +1,107 @@
+{
+  "id": "gate-or-4",
+  "name": "OR gate (4 inputs)",
+  "category": "Digital logic",
+  "keywords": [
+    "or",
+    "gate",
+    "logic",
+    "cmos",
+    "74hc"
+  ],
+  "description": "OR gate (4 inputs). Inputs are read from the connected nets; the output drives its net with a 25 ohm CMOS-style output. Floating inputs produce an undefined output.",
+  "image": "gate-or-4/part.svg",
+  "width": 80,
+  "height": 92,
+  "body": [
+    40.0,
+    46.0
+  ],
+  "terminals": [
+    {
+      "id": "in1",
+      "label": "1",
+      "name": "input 1",
+      "x": 4,
+      "y": 18.0,
+      "kind": "pin"
+    },
+    {
+      "id": "in2",
+      "label": "2",
+      "name": "input 2",
+      "x": 4,
+      "y": 36.66666666666667,
+      "kind": "pin"
+    },
+    {
+      "id": "in3",
+      "label": "3",
+      "name": "input 3",
+      "x": 4,
+      "y": 55.333333333333336,
+      "kind": "pin"
+    },
+    {
+      "id": "in4",
+      "label": "4",
+      "name": "input 4",
+      "x": 4,
+      "y": 74.0,
+      "kind": "pin"
+    },
+    {
+      "id": "out",
+      "label": "Y",
+      "name": "output",
+      "x": 76,
+      "y": 46.0,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "logic_gate",
+    "params": {
+      "gate": "or",
+      "inputs": 4
+    }
+  },
+  "properties": {
+    "family": "Logic gate",
+    "inputs": "4",
+    "technology": "CMOS"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "gate-or-4.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "in1": "input",
+    "in2": "input",
+    "in3": "input",
+    "in4": "input",
+    "out": "output"
+  },
+  "parameters": [
+    {
+      "key": "inputs",
+      "label": "Inputs",
+      "kind": "number",
+      "default": 4,
+      "unit": "",
+      "min": 1,
+      "max": 8
+    }
+  ],
+  "schematic": {
+    "shape": "gate",
+    "width": 40,
+    "height": 30,
+    "label": "OR"
+  }
+}

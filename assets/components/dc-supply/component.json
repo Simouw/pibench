@@ -1,0 +1,87 @@
+{
+  "id": "dc-supply",
+  "name": "Adjustable DC power supply",
+  "category": "Power",
+  "keywords": [
+    "supply",
+    "psu",
+    "dc",
+    "bench",
+    "adjustable"
+  ],
+  "description": "Adjustable, current-limited bench supply. The voltage is a component property.",
+  "image": "dc-supply/part.svg",
+  "width": 90,
+  "height": 74,
+  "body": [
+    45,
+    37
+  ],
+  "terminals": [
+    {
+      "id": "pos",
+      "label": "+",
+      "name": "positive",
+      "x": 82,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "neg",
+      "label": "\u2212",
+      "name": "negative",
+      "x": 82,
+      "y": 52,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "dc_supply",
+    "params": {
+      "volts": 5.0,
+      "current_limit": 1.0
+    }
+  },
+  "properties": {
+    "family": "Bench supply"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "dc-supply.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "pos": "power",
+    "neg": "ground"
+  },
+  "parameters": [
+    {
+      "key": "volts",
+      "label": "Voltage",
+      "kind": "number",
+      "default": 5.0,
+      "unit": "V",
+      "min": 0.0,
+      "max": 30.0
+    },
+    {
+      "key": "current_limit",
+      "label": "Current limit",
+      "kind": "number",
+      "default": 1.0,
+      "unit": "A",
+      "min": 0.01,
+      "max": 5.0
+    }
+  ],
+  "schematic": {
+    "shape": "supply",
+    "width": 40,
+    "height": 32,
+    "label": "+ \u2212"
+  }
+}
