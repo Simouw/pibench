@@ -359,6 +359,8 @@ pub struct Circuit {
     pub digital: Vec<crate::digital::DigitalCfg>,
     /// I2C/SPI protocol devices.
     pub protocols: Vec<crate::protocol::ProtocolCfg>,
+    /// 1-Wire devices (open-drain bus, decoded from GPIO transitions).
+    pub onewire: Vec<crate::onewire::OneWireCfg>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -459,6 +461,7 @@ impl Circuit {
         let mut current_sources = Vec::new();
         let mut digital = Vec::new();
         let mut protocols = Vec::new();
+        let mut onewire = Vec::new();
         let mut per_instance: Vec<Option<Arc<ComponentManifest>>> =
             vec![None; project.components.len()];
 
@@ -746,6 +749,51 @@ impl Circuit {
                     _ => diagnostics.push(Diagnostic::error(
                         "hc-sr04-terminals",
                         format!("HC-SR04 '{}' is missing trig/echo/vcc/gnd", inst.id),
+                    )),
+                },
+                "ds18b20" => match (net("dq"), net("vcc"), net("gnd")) {
+                    (Some(dq), Some(vcc), Some(gnd)) => {
+                        let temp = inst
+                            .props
+                            .get("temperature")
+                            .and_then(|v| v.as_f64())
+                            .or_else(|| {
+                                man.sim
+                                    .as_ref()
+                                    .and_then(|s| s.params.get("temperature"))
+                                    .and_then(|v| v.as_f64())
+                            })
+                            .unwrap_or(25.0);
+                        let resolution = inst
+                            .props
+                            .get("resolution")
+                            .and_then(|v| v.as_u64())
+                            .or_else(|| {
+                                man.sim
+                                    .as_ref()
+                                    .and_then(|s| s.params.get("resolution"))
+                                    .and_then(|v| v.as_u64())
+                            })
+                            .unwrap_or(12) as u8;
+                        let crc_error = inst
+                            .props
+                            .get("crc_error")
+                            .and_then(|v| v.as_bool())
+                            .unwrap_or(false);
+                        onewire.push(crate::onewire::OneWireCfg {
+                            component: inst.id.clone(),
+                            dq,
+                            vcc,
+                            gnd,
+                            rom: crate::onewire::rom_from_property(&inst.id, inst),
+                            temperature_c: temp.clamp(-55.0, 125.0),
+                            resolution: resolution.clamp(9, 12),
+                            crc_error,
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "ds18b20-terminals",
+                        format!("DS18B20 '{}' is missing dq/vcc/gnd", inst.id),
                     )),
                 },
                 "servo" => match (net("pwm"), net("vcc"), net("gnd")) {
@@ -1138,6 +1186,7 @@ impl Circuit {
             current_sources,
             digital,
             protocols,
+            onewire,
             diagnostics,
         }
     }

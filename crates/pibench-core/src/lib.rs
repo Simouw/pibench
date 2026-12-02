@@ -10,6 +10,7 @@ pub mod engine;
 pub mod library;
 pub mod model;
 pub mod netlist;
+pub mod onewire;
 pub mod protocol;
 pub mod runtime;
 

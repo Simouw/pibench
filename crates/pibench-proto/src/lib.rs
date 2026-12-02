@@ -105,6 +105,11 @@ pub mod edge {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Request {
     pub id: u64,
+    /// Microseconds elapsed inside the program since the previous GPIO RPC
+    /// returned.  Measured by the virtual WiringPi client, not by the engine,
+    /// so IPC latency does not distort bit-banged bus timing (1-Wire).
+    #[serde(default)]
+    pub gap_us: u64,
     #[serde(flatten)]
     pub op: Op,
 }

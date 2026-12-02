@@ -1,0 +1,98 @@
+{
+  "id": "ds18b20",
+  "name": "DS18B20 1-Wire temperature sensor",
+  "category": "Sensors",
+  "keywords": [
+    "ds18b20",
+    "1-wire",
+    "onewire",
+    "temperature",
+    "sensor",
+    "dallas"
+  ],
+  "description": "DS18B20 digital temperature sensor on a genuine 1-Wire bus. The ROM address, scratchpad, CRC and conversion timing are modelled; the program must bit-bang the bus through GPIO.",
+  "image": "ds18b20/part.svg",
+  "width": 110,
+  "height": 112,
+  "body": [
+    55.0,
+    42.0
+  ],
+  "terminals": [
+    {
+      "id": "dq",
+      "label": "DQ",
+      "name": "DQ",
+      "x": 14.0,
+      "y": 104,
+      "kind": "pin"
+    },
+    {
+      "id": "vcc",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 55.0,
+      "y": 104,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 96.0,
+      "y": 104,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "ds18b20",
+    "params": {
+      "temperature": 25.0,
+      "resolution": 12
+    }
+  },
+  "properties": {
+    "family": "Temperature sensor",
+    "range": "-55 to +125 C"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "ds18b20.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "dq": "bidirectional",
+    "vcc": "power",
+    "gnd": "ground"
+  },
+  "parameters": [
+    {
+      "key": "temperature",
+      "label": "Temperature",
+      "kind": "number",
+      "default": 25.0,
+      "unit": "C",
+      "min": -55.0,
+      "max": 125.0
+    },
+    {
+      "key": "resolution",
+      "label": "Resolution",
+      "kind": "number",
+      "default": 12,
+      "unit": "bit",
+      "min": 9,
+      "max": 12
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "DS18B20 1-Wire temperature sensor"
+  }
+}

@@ -1,6 +1,6 @@
 # Component catalogue
 
-PiBench has **107 placeable components** built from **70 registered simulation
+PiBench has **108 placeable components** built from **70 registered simulation
 models**.  A part is only listed as simulatable when a kernel exists and is
 covered by tests; the manifest format also carries an explicit `capability`
 field so documentation and the UI cannot silently over-claim.
@@ -97,14 +97,54 @@ a part means: manifest + artwork, a registered model in
 | MCP23017 | I2C | 16-bit expander, IODIR/OLAT/GPIO/GPPU registers |
 | PCA9685 | I2C | 16-channel 12-bit PWM, outputs carry duty |
 | 74HC595 | SPI and bit-banged | shift/latch, Q0–Q7 drive nets |
-| SSD1306 | I2C | command/data stream into a 128×64 framebuffer |
+| SSD1306 | I2C | command/data stream into a rendered 128×64 or 128×32 framebuffer |
 | LCD1602 I2C | I2C via PCF8574 | 4-bit HD44780 commands/data into visible text |
-| TM1638 | bit-banged | STB/CLK/DIO stream into eight 7-segment digits |
+| TM1638 | bit-banged | eight 7-segment digits, LEDs and 8-key scan over bidirectional DIO |
 | UART terminal | serial | bytes written by the program, bytes injected from the panel |
 
 ## Not implemented (not advertised as functional)
 
-DHT11/DHT22, DS18B20 1-Wire, HX711/load cell, WS2812B, LED matrix, TM1637,
-parallel HD44780, matrix keypad scanning, solenoid dynamics and 74HC-series
-multi-gate packages.  The model names are registered in the catalogue where
+DHT11/DHT22, HX711/load cell, WS2812B, LED matrix, TM1637, parallel HD44780,
+matrix keypad scanning, solenoid dynamics and 74HC-series multi-gate
+packages.  (DS18B20 is implemented and listed below.)  The model names are registered in the catalogue where
 useful, but no manifest is shipped until a kernel and test exist.
+
+## Consolidated release additions
+
+### DS18B20
+
+* Part id: `ds18b20`, terminals `dq`, `vcc`, `gnd`.
+* Family code 0x28, unique 64-bit ROM derived from the instance id (override
+  with the `rom` property if a specific address is required).
+* Configurable ambient temperature (`temperature`) and resolution
+  (9/10/11/12 bit), plus a deliberate `crc_error` fault injection for testing
+  error handling.
+* Implements READ ROM, MATCH ROM, SKIP ROM, SEARCH ROM, ALARM SEARCH,
+  CONVERT T, READ/WRITE/COPY SCRATCHPAD and READ POWER SUPPLY.
+* Conversion timing: 94/188/375/750 ms for 9/10/11/12 bit.
+* Externally powered only; parasite power is not modelled.
+
+### SSD1306
+
+* 128x64 by default; set the instance `height` to 32 for a 128x32 panel.
+* The actual framebuffer is visible on the OLED part and in the inspector.
+* Supported commands include addressing mode/windows, display on/off, invert,
+  segment remap, COM scan direction, contrast and offset.
+* I2C address is configurable (default 0x3C).
+
+### TM1638
+
+* Eight 7-segment digits, eight LEDs and eight virtual keys.
+* Display writes use the normal 0x40/0xC0 data protocol.
+* Key reads use 0x42 and the real bidirectional DIO sequence; keys are also
+  clickable in the inspector and on the module.
+* DIO is open drain and needs a pull-up (many modules include one).
+
+### Schematic symbols
+
+Every manifest has a schematic shape derived from its model, category and
+terminal pin types.  The symbol renderer covers two-terminal passives,
+transistors, op-amps/comparators, logic gates, generic ICs/modules, the
+Raspberry Pi header, power/ground symbols and custom blocks.  Pins are keyed by
+the same terminal ids as the netlist, so symbol pin mappings cannot drift from
+the electrical part.

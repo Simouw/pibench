@@ -1225,7 +1225,7 @@ fn serve_connection(stream: IpcStream, bus: Bus, engine: EngineHandle) {
             }
         };
         let is_bye = matches!(req.op, Op::Bye);
-        let result = engine.ipc_full(req.op);
+        let result = engine.ipc_timed(req.op, req.gap_us);
         let reply = match result {
             Ok(r) => Reply::bytes(req.id, Some(r.value), r.data),
             Err(e) => Reply::err(req.id, e),

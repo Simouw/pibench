@@ -498,6 +498,7 @@ fn bit_banged_tm1638_shows_digits_from_real_c() {
         inst("vcc", "vcc-3v3"),
         inst("gnd", "ground"),
         inst("tm", "tm1638"),
+        ohms("pull", "resistor", 10_000.0),
     ];
     p.wires = vec![
         w(("tm", "vdd"), ("vcc", "vcc")),
@@ -568,6 +569,131 @@ int main(void) {
 }
 
 #[test]
+fn tm1638_key_scan_returns_pressed_buttons_through_dio() {
+    let mut p = Project::default();
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("vcc", "vcc-3v3"),
+        inst("gnd", "ground"),
+        inst("tm", "tm1638"),
+        ohms("pull", "resistor", 10_000.0),
+    ];
+    p.wires = vec![
+        w(("tm", "vdd"), ("vcc", "vcc")),
+        w(("tm", "gnd"), ("gnd", "gnd")),
+        w(("tm", "stb"), ("pi", "phys15")),
+        w(("tm", "clk"), ("pi", "phys11")),
+        w(("tm", "dio"), ("pi", "phys13")),
+        w(("vcc", "vcc"), ("pull", "a")),
+        w(("pull", "b"), ("tm", "dio")),
+    ];
+    p.source.files.clear();
+    p.source.files.insert(
+        "main.c".into(),
+        r#"#include <wiringPi.h>
+#include <stdio.h>
+#define STB 3
+#define CLK 0
+#define DIO 2
+static void send(unsigned char b) {
+  for (int i = 0; i < 8; i++) {
+    digitalWrite(DIO, (b >> i) & 1);
+    digitalWrite(CLK, HIGH);
+    digitalWrite(CLK, LOW);
+  }
+}
+static unsigned char receive(void) {
+  unsigned char v = 0;
+  pinMode(DIO, INPUT);
+  digitalWrite(DIO, HIGH);
+  for (int i = 0; i < 8; i++) {
+    digitalWrite(CLK, LOW);
+    if (digitalRead(DIO)) v |= 1 << i;
+    digitalWrite(CLK, HIGH);
+  }
+  pinMode(DIO, OUTPUT);
+  digitalWrite(DIO, LOW);
+  return v;
+}
+int main(void) {
+  wiringPiSetup();
+  pinMode(CLK, OUTPUT);
+  pinMode(STB, OUTPUT);
+  pinMode(DIO, OUTPUT);
+  for (int round = 0; round < 80; round++) {
+    digitalWrite(STB, LOW);
+    send(0x42);
+    unsigned char b[4];
+    for (int i = 0; i < 4; i++) b[i] = receive();
+    digitalWrite(STB, HIGH);
+    unsigned mask = 0;
+    for (int i = 0; i < 4; i++) {
+      if (b[i] & 0x04) mask |= 1u << (i * 2);
+      if (b[i] & 0x40) mask |= 1u << (i * 2 + 1);
+    }
+    printf("keys=%u bytes=%02X %02X %02X %02X\n", mask, b[0], b[1], b[2], b[3]);
+    fflush(stdout);
+    delay(60);
+  }
+  return 0;
+}
+"#
+        .into(),
+    );
+    p.source.active = "main.c".into();
+    let (engine, bus) = start_engine(&p);
+    let runtime = Runtime::new(engine.clone(), bus.clone());
+    let mut logs: Vec<String> = Vec::new();
+    let mut rx = bus.subscribe();
+    runtime.start(p).expect("start");
+    assert!(
+        wait_until(
+            || runtime.status().phase == RunPhase::Running,
+            Duration::from_secs(20)
+        ),
+        "program did not start"
+    );
+    std::thread::sleep(Duration::from_millis(250));
+    engine.interact("tm", "keys", Some(1.0));
+    let saw_one = wait_until(
+        || {
+            while let Ok(ev) = rx.try_recv() {
+                if let pibench_core::engine::BusEvent::Log { stream, line, .. } = ev {
+                    if stream == "stdout" {
+                        logs.push(line);
+                    }
+                }
+            }
+            logs.iter().any(|l| l.contains("keys=1 "))
+        },
+        Duration::from_secs(4),
+    );
+    engine.interact("tm", "keys", Some(3.0));
+    let saw_multi = wait_until(
+        || {
+            while let Ok(ev) = rx.try_recv() {
+                if let pibench_core::engine::BusEvent::Log { stream, line, .. } = ev {
+                    if stream == "stdout" {
+                        logs.push(line);
+                    }
+                }
+            }
+            logs.iter().any(|l| l.contains("keys=3 "))
+        },
+        Duration::from_secs(4),
+    );
+    let saw_none = logs.iter().any(|l| l.contains("keys=0 "));
+    runtime.stop();
+    println!("{}", logs.join("\n"));
+    assert!(saw_none, "no unpressed scan: {logs:?}");
+    assert!(saw_one, "single key was not reported: {logs:?}");
+    assert!(
+        saw_multi,
+        "two simultaneous keys were not reported: {logs:?}"
+    );
+}
+
+#[test]
 fn mcp23017_output_latch_drives_a_pin() {
     let mut p = Project::default();
     p.components = vec![
@@ -623,4 +749,141 @@ fn mcp23017_output_latch_drives_a_pin() {
         .ipc(Op::I2cReadReg8 { fd, reg: 0x12 })
         .expect("read gpio");
     assert_eq!(read & 1, 1);
+}
+
+fn b64decode(s: &str) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut buf = 0u32;
+    let mut bits = 0u8;
+    for c in s.bytes() {
+        let v = match c {
+            b'A'..=b'Z' => c - b'A',
+            b'a'..=b'z' => c - b'a' + 26,
+            b'0'..=b'9' => c - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            b'=' => break,
+            _ => continue,
+        } as u32;
+        buf = (buf << 6) | v;
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            out.push(((buf >> bits) & 0xFF) as u8);
+            buf &= (1u32 << bits) - 1;
+        }
+    }
+    out
+}
+
+#[test]
+fn ssd1306_commands_and_framebuffer_are_decoded() {
+    let mut p = Project::default();
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("vcc", "vcc-3v3"),
+        inst("gnd", "ground"),
+        inst("oled", "ssd1306"),
+    ];
+    p.wires = vec![
+        w(("oled", "vdd"), ("vcc", "vcc")),
+        w(("oled", "gnd"), ("gnd", "gnd")),
+        w(("oled", "sda"), ("pi", "phys3")),
+        w(("oled", "scl"), ("pi", "phys5")),
+    ];
+    let (engine, _bus) = start_engine(&p);
+    std::thread::sleep(Duration::from_millis(40));
+    let fd = engine.ipc(Op::I2cSetup { dev_id: 0x3C }).expect("setup");
+    // horizontal addressing, full column/page range, display on
+    engine
+        .ipc(Op::I2cWrite {
+            fd: fd as i32,
+            data: vec![0x00, 0x20, 0x00, 0x21, 0x00, 0x7F, 0x22, 0x00, 0x07, 0xAF],
+        })
+        .expect("commands");
+    let mut fb = vec![0u8; 1024];
+    fb[0] = 0xAA;
+    fb[1] = 0x55;
+    fb[128] = 0x0F;
+    fb[1023] = 0x80;
+    let mut data = vec![0x40];
+    data.extend_from_slice(&fb);
+    engine
+        .ipc(Op::I2cWrite {
+            fd: fd as i32,
+            data,
+        })
+        .expect("framebuffer");
+    std::thread::sleep(Duration::from_millis(60));
+    let rep = engine
+        .current()
+        .components
+        .get("oled")
+        .and_then(|c| c.protocol.clone())
+        .expect("report");
+    assert_eq!(rep.width, Some(128));
+    assert_eq!(rep.height, Some(64));
+    assert_eq!(rep.inverted, Some(false));
+    let pixels = b64decode(rep.pixels.as_deref().expect("pixels"));
+    assert_eq!(&pixels[..3], &[0xAA, 0x55, 0x00]);
+    assert_eq!(pixels[128], 0x0F);
+    assert_eq!(pixels[1023], 0x80);
+    // Invert and display-off commands must be reflected in the snapshot.
+    engine
+        .ipc(Op::I2cWrite {
+            fd: fd as i32,
+            data: vec![0x00, 0xA7, 0xAE, 0xA1, 0xC8],
+        })
+        .expect("invert/off");
+    std::thread::sleep(Duration::from_millis(60));
+    let rep = engine
+        .current()
+        .components
+        .get("oled")
+        .and_then(|c| c.protocol.clone())
+        .expect("report");
+    assert_eq!(rep.inverted, Some(true));
+    assert!(rep.detail.as_deref().unwrap_or("").contains("off"));
+    assert!(rep.detail.as_deref().unwrap_or("").contains("inverted"));
+}
+
+#[test]
+fn ssd1306_supports_128x32_panels() {
+    let mut p = Project::default();
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("vcc", "vcc-3v3"),
+        inst("gnd", "ground"),
+        {
+            let mut o = inst("oled", "ssd1306");
+            o.props.insert("height".into(), serde_json::json!(32));
+            o
+        },
+    ];
+    p.wires = vec![
+        w(("oled", "vdd"), ("vcc", "vcc")),
+        w(("oled", "gnd"), ("gnd", "gnd")),
+        w(("oled", "sda"), ("pi", "phys3")),
+        w(("oled", "scl"), ("pi", "phys5")),
+    ];
+    let (engine, _bus) = start_engine(&p);
+    std::thread::sleep(Duration::from_millis(40));
+    let fd = engine.ipc(Op::I2cSetup { dev_id: 0x3C }).expect("setup");
+    engine
+        .ipc(Op::I2cWrite {
+            fd: fd as i32,
+            data: vec![0x00, 0x20, 0x00, 0x21, 0x00, 0x7F, 0x22, 0x00, 0x03, 0xAF],
+        })
+        .expect("commands");
+    std::thread::sleep(Duration::from_millis(60));
+    let rep = engine
+        .current()
+        .components
+        .get("oled")
+        .and_then(|c| c.protocol.clone())
+        .expect("report");
+    assert_eq!(rep.width, Some(128));
+    assert_eq!(rep.height, Some(32));
+    let pixels = b64decode(rep.pixels.as_deref().expect("pixels"));
+    assert_eq!(pixels.len(), 128 * 4);
 }

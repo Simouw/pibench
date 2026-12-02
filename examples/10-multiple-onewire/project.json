@@ -1,0 +1,203 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "Multiple 1-Wire sensors",
+    "description": "Two DS18B20 devices share one 1-Wire bus. The program enumerates their unique ROM addresses with SEARCH ROM and reads each with MATCH ROM.",
+    "created": "2026-12-02T00:00:00Z",
+    "modified": "2026-12-02T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 260,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 260,
+      "y": 270,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 430,
+      "y": 80,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 4700
+      }
+    },
+    {
+      "id": "T1",
+      "part": "ds18b20",
+      "x": 520,
+      "y": 130,
+      "rotation": 0,
+      "label": "T1",
+      "props": {
+        "temperature": 21.5,
+        "resolution": 12
+      }
+    },
+    {
+      "id": "T2",
+      "part": "ds18b20",
+      "x": 650,
+      "y": 130,
+      "rotation": 0,
+      "label": "T2",
+      "props": {
+        "temperature": 38.25,
+        "resolution": 11
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "b": {
+        "component": "T1",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "T1",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "b": {
+        "component": "T2",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "T2",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w6",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "T1",
+        "terminal": "dq"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w7",
+      "a": {
+        "component": "T1",
+        "terminal": "dq"
+      },
+      "b": {
+        "component": "T2",
+        "terminal": "dq"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w8",
+      "a": {
+        "component": "T1",
+        "terminal": "dq"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "color": "#3fb950",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "/*\n * Multiple DS18B20 sensors on one 1-Wire bus.\n *\n * Both sensors share DQ (GPIO 17) and the same 4.7 kOhm pull-up. The program\n * enumerates their 64-bit ROM addresses with SEARCH ROM, then selects each\n * device with MATCH ROM to read its own scratchpad.\n */\n#include <wiringPi.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n\n#define DQ 0\n\nstatic void ow_low(void) { pinMode(DQ, OUTPUT); digitalWrite(DQ, LOW); }\nstatic void ow_release(void) { pinMode(DQ, INPUT); }\nstatic int ow_reset(void) {\n  ow_low(); delayMicroseconds(480); ow_release();\n  delayMicroseconds(70); int p = !digitalRead(DQ);\n  delayMicroseconds(410); return p;\n}\nstatic void ow_write_bit(int b) {\n  ow_low(); delayMicroseconds(b ? 6 : 60); ow_release();\n  delayMicroseconds(b ? 64 : 10);\n}\nstatic void ow_write_byte(uint8_t v) { for (int i = 0; i < 8; i++) ow_write_bit((v >> i) & 1); }\nstatic int ow_read_bit(void) {\n  ow_low(); delayMicroseconds(3); ow_release();\n  delayMicroseconds(10); int b = digitalRead(DQ);\n  delayMicroseconds(50); return b;\n}\nstatic uint8_t ow_read_byte(void) {\n  uint8_t v = 0; for (int i = 0; i < 8; i++) if (ow_read_bit()) v |= 1 << i; return v;\n}\nstatic uint8_t crc8(const uint8_t *d, int n) {\n  uint8_t c = 0; while (n--) { uint8_t b = *d++; for (int i = 0; i < 8; i++) {\n    uint8_t m = (c ^ b) & 1; c >>= 1; if (m) c ^= 0x8C; b >>= 1; } } return c;\n}\n\nstatic int search(uint8_t rom[8], int *last_zero) {\n  if (!ow_reset()) return 0;\n  ow_write_byte(0xF0);\n  memset(rom, 0, 8);\n  int lz = 0;\n  for (int bit = 0; bit < 64; bit++) {\n    int b = ow_read_bit();\n    int cb = ow_read_bit();\n    int dir;\n    if (b != cb) dir = b;\n    else if (bit < *last_zero) dir = (rom[bit / 8] >> (bit % 8)) & 1;\n    else dir = (bit == *last_zero);\n    if (b == cb && !dir) lz = bit;\n    if (dir) rom[bit / 8] |= 1 << (bit % 8);\n    ow_write_bit(dir);\n  }\n  *last_zero = lz;\n  return 1;\n}\n\nstatic int read_sensor(const uint8_t rom[8], float *out) {\n  if (!ow_reset()) return 0;\n  ow_write_byte(0x55); /* MATCH ROM */\n  for (int i = 0; i < 8; i++) ow_write_byte(rom[i]);\n  ow_write_byte(0x44);\n  delay(800);\n  if (!ow_reset()) return 0;\n  ow_write_byte(0x55);\n  for (int i = 0; i < 8; i++) ow_write_byte(rom[i]);\n  ow_write_byte(0xBE);\n  uint8_t s[9];\n  for (int i = 0; i < 9; i++) s[i] = ow_read_byte();\n  if (crc8(s, 8) != s[8]) return 0;\n  int16_t raw = (int16_t)(s[0] | (s[1] << 8));\n  *out = raw / 16.0;\n  return 1;\n}\n\nint main(void) {\n  wiringPiSetup();\n  pinMode(DQ, INPUT);\n  uint8_t roms[8][8];\n  int count = 0, last_zero = 0;\n  while (count < 8 && search(roms[count], &last_zero)) {\n    printf(\"found %02X%02X%02X%02X%02X%02X%02X%02X\\n\",\n      roms[count][0],roms[count][1],roms[count][2],roms[count][3],\n      roms[count][4],roms[count][5],roms[count][6],roms[count][7]);\n    count++;\n    if (last_zero == 0) break;\n  }\n  for (int n = 0; n < 3; n++) {\n    for (int i = 0; i < count; i++) {\n      float t = 0;\n      if (read_sensor(roms[i], &t))\n        printf(\"sensor %d = %.4f C\\n\", i + 1, t);\n      else\n        printf(\"sensor %d read failed\\n\", i + 1);\n    }\n    fflush(stdout);\n  }\n  return 0;\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

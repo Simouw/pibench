@@ -85,6 +85,15 @@
       "unit": "",
       "min": 0,
       "max": 127
+    },
+    {
+      "key": "height",
+      "label": "Panel height",
+      "kind": "number",
+      "default": 64,
+      "unit": "px",
+      "min": 32,
+      "max": 64
     }
   ],
   "schematic": {

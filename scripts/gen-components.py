@@ -700,6 +700,19 @@ def main():
         width=120, height=120, style="sensor",
     ))
     entries.append(module_part(
+        "ds18b20", "DS18B20 1-Wire temperature sensor", "Sensors", ["ds18b20", "1-wire", "onewire", "temperature", "sensor", "dallas"],
+        "DS18B20 digital temperature sensor on a genuine 1-Wire bus. The ROM address, scratchpad, CRC and conversion timing are modelled; the program must bit-bang the bus through GPIO.",
+        {"model": "ds18b20", "params": {"temperature": 25.0, "resolution": 12}},
+        [("dq", "DQ"), ("vcc", "VDD"), ("gnd", "GND")],
+        properties={"family": "Temperature sensor", "range": "-55 to +125 C"},
+        pin_types={"dq": "bidirectional", "vcc": "power", "gnd": "ground"},
+        parameters=[
+            param("temperature", "Temperature", 25.0, -55.0, 125.0, "C"),
+            param("resolution", "Resolution", 12, 9, 12, "bit"),
+        ],
+        width=110, height=112, style="sensor",
+    ))
+    entries.append(module_part(
         "mpu6050", "MPU-6050 accelerometer/gyroscope", "Sensors", ["imu", "mpu6050", "i2c", "accel", "gyro"],
         "6-axis MEMS IMU on I2C. WHO_AM_I and the acceleration/gyroscope registers are implemented; orientation is interactive.",
         {"model": "mpu6050", "params": {"address": 104}},
@@ -894,7 +907,7 @@ def main():
         [("vdd", "VDD"), ("gnd", "GND"), ("scl", "SCL"), ("sda", "SDA")],
         properties={"family": "OLED", "resolution": "128x64"},
         pin_types={"vdd": "power", "gnd": "ground", "scl": "input", "sda": "bidirectional"},
-        parameters=[param("address", "I2C address", 60, 0, 127)],
+        parameters=[param("address", "I2C address", 60, 0, 127), param("height", "Panel height", 64, 32, 64, "px")],
         width=120, height=110, style="display",
     ))
     entries.append(module_part(

@@ -78,6 +78,14 @@ static pthread_mutex_t g_conn_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t g_write_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t g_pend_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_pend_cv = PTHREAD_COND_INITIALIZER;
+/* Local timing between GPIO calls.  It excludes the socket round trip, so a
+ * bit-banged signal keeps the pulse widths the program actually requested.
+ * Thread-local because the ISR thread also issues GPIO calls. */
+#if defined(_MSC_VER)
+static __declspec(thread) uint64_t t_last_rpc_done_us;
+#else
+static __thread uint64_t t_last_rpc_done_us;
+#endif
 
 static fd_t g_fd = FD_INVALID;
 static int g_connected = 0;
@@ -605,6 +613,8 @@ static int connect_engine(void) {
 static int rpc(const char *body, long *out, char *errbuf, size_t errlen) {
   if (!g_connected)
     return -1;
+  uint64_t now = now_us();
+  uint64_t gap = t_last_rpc_done_us ? now - t_last_rpc_done_us : 0;
 
   char msg[IO_BUF];
   pthread_mutex_lock(&g_pend_lock);
@@ -633,8 +643,9 @@ static int rpc(const char *body, long *out, char *errbuf, size_t errlen) {
   s->error[0] = 0;
   pthread_mutex_unlock(&g_pend_lock);
 
-  int n = snprintf(msg, sizeof msg, "{\"id\":%llu,%s}\n",
-                   (unsigned long long)id, body);
+  int n = snprintf(msg, sizeof msg,
+                   "{\"id\":%llu,\"gap_us\":%llu,%s}\n",
+                   (unsigned long long)id, (unsigned long long)gap, body);
   if (n <= 0 || (size_t)n >= sizeof msg) {
     pthread_mutex_lock(&g_pend_lock);
     s->busy = 0;
@@ -652,6 +663,7 @@ static int rpc(const char *body, long *out, char *errbuf, size_t errlen) {
     g_connected = 0;
     if (errbuf)
       snprintf(errbuf, errlen, "simulation engine connection lost");
+    t_last_rpc_done_us = now_us();
     return -1;
   }
 
@@ -677,10 +689,12 @@ static int rpc(const char *body, long *out, char *errbuf, size_t errlen) {
   if (!ok) {
     if (errbuf)
       snprintf(errbuf, errlen, "%s", err[0] ? err : "request failed");
+    t_last_rpc_done_us = now_us();
     return -1;
   }
   if (out)
     *out = value;
+  t_last_rpc_done_us = now_us();
   return 0;
 }
 
@@ -706,6 +720,8 @@ static int rpc_bytes(const char *body, unsigned char *out, int outcap,
                      long *value, const char *what) {
   if (!g_connected)
     return -1;
+  uint64_t now = now_us();
+  uint64_t gap = t_last_rpc_done_us ? now - t_last_rpc_done_us : 0;
   char msg[IO_BUF];
   pthread_mutex_lock(&g_pend_lock);
   uint64_t id = g_next_id++;
@@ -730,8 +746,9 @@ static int rpc_bytes(const char *body, unsigned char *out, int outcap,
   s->data_len = 0;
   s->error[0] = 0;
   pthread_mutex_unlock(&g_pend_lock);
-  int n = snprintf(msg, sizeof msg, "{\"id\":%llu,%s}\n",
-                   (unsigned long long)id, body);
+  int n = snprintf(msg, sizeof msg,
+                   "{\"id\":%llu,\"gap_us\":%llu,%s}\n",
+                   (unsigned long long)id, (unsigned long long)gap, body);
   if (n <= 0 || (size_t)n >= sizeof msg) {
     pthread_mutex_lock(&g_pend_lock);
     s->busy = 0;
@@ -773,8 +790,10 @@ static int rpc_bytes(const char *body, unsigned char *out, int outcap,
   if (!ok) {
     if (err[0])
       fprintf(stderr, "pibench-wiringpi: %s: %s\n", what, err);
+    t_last_rpc_done_us = now_us();
     return -1;
   }
+  t_last_rpc_done_us = now_us();
   return len;
 }
 

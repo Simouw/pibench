@@ -1,0 +1,175 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "TM1638 interactive keys",
+    "description": "The TM1638 display and key-scan protocol. Hold the virtual keys and the C program reads the key mask through DIO, updates the display and prints press/release events.",
+    "created": "2026-12-02T00:00:00Z",
+    "modified": "2026-12-02T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 250,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 250,
+      "y": 270,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 430,
+      "y": 80,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "TM",
+      "part": "tm1638",
+      "x": 520,
+      "y": 120,
+      "rotation": 0,
+      "label": "TM",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "TM",
+        "terminal": "vdd"
+      },
+      "b": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "TM",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "TM",
+        "terminal": "stb"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys15"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "TM",
+        "terminal": "clk"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "TM",
+        "terminal": "dio"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w6",
+      "a": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w7",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "TM",
+        "terminal": "dio"
+      },
+      "color": "#3fb950",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "/*\n * TM1638 key scan and display.\n *\n * STB/CLK/DIO are ordinary GPIOs. Writing uses the real serial protocol;\n * pressed keys are read back through DIO after the 0x42 read-key command.\n * Click and hold the virtual keys in the inspector or on the module.\n */\n#include <wiringPi.h>\n#include <stdint.h>\n#include <stdio.h>\n\n#define STB 3   /* wPi 3 = BCM 22 = physical 15 */\n#define CLK 0   /* wPi 0 = BCM 17 = physical 11 */\n#define DIO 2   /* wPi 2 = BCM 27 = physical 13 */\n\nstatic void send(uint8_t b) {\n  for (int i = 0; i < 8; i++) {\n    digitalWrite(DIO, (b >> i) & 1);\n    digitalWrite(CLK, HIGH);\n    digitalWrite(CLK, LOW);\n  }\n}\nstatic uint8_t receive(void) {\n  uint8_t v = 0;\n  pinMode(DIO, INPUT);\n  digitalWrite(DIO, HIGH);\n  for (int i = 0; i < 8; i++) {\n    digitalWrite(CLK, LOW);\n    if (digitalRead(DIO)) v |= 1 << i;\n    digitalWrite(CLK, HIGH);\n  }\n  pinMode(DIO, OUTPUT);\n  digitalWrite(DIO, LOW);\n  return v;\n}\nstatic void display(uint8_t pos, uint8_t value) {\n  digitalWrite(STB, LOW);\n  send(0x44);\n  send(0xC0 | (pos << 1));\n  send(value);\n  digitalWrite(STB, HIGH);\n}\nstatic unsigned scan(void) {\n  digitalWrite(STB, LOW);\n  send(0x42);\n  uint8_t b[4];\n  for (int i = 0; i < 4; i++) b[i] = receive();\n  digitalWrite(STB, HIGH);\n  unsigned mask = 0;\n  for (int i = 0; i < 4; i++) {\n    if (b[i] & 0x04) mask |= 1u << (i * 2);\n    if (b[i] & 0x40) mask |= 1u << (i * 2 + 1);\n  }\n  return mask;\n}\nstatic const uint8_t SEG[10] = {0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F};\n\nint main(void) {\n  wiringPiSetup();\n  pinMode(STB, OUTPUT); pinMode(CLK, OUTPUT); pinMode(DIO, OUTPUT);\n  digitalWrite(STB, HIGH);\n  unsigned last = 0;\n  int count = 0;\n  for (int n = 0; n < 400; n++) {\n    unsigned now = scan();\n    if (now != last) {\n      if (now && now != last) count++;\n      printf(\"keys=%02X count=%d\\n\", now, count);\n      fflush(stdout);\n      last = now;\n    }\n    /* show the number of key presses on digit 7 and the mask on digit 0 */\n    display(0, (count / 10) % 10 >= 0 ? SEG[(count / 10) % 10] : 0);\n    display(1, SEG[count % 10]);\n    display(2, SEG[(now & 0xF) % 10]);\n    display(3, (now >> 4) ? 0x40 : 0);\n    delay(50);\n  }\n  return 0;\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

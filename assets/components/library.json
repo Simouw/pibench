@@ -1572,6 +1572,22 @@
       "image": "tm1638/part.svg",
       "simulatable": true,
       "path": "tm1638/component.json"
+    },
+    {
+      "id": "ds18b20",
+      "name": "DS18B20 1-Wire temperature sensor",
+      "category": "Sensors",
+      "keywords": [
+        "ds18b20",
+        "1-wire",
+        "onewire",
+        "temperature",
+        "sensor",
+        "dallas"
+      ],
+      "image": "ds18b20/part.svg",
+      "simulatable": true,
+      "path": "ds18b20/component.json"
     }
   ]
 }

@@ -1,0 +1,125 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "SSD1306 graphics",
+    "description": "A 128x64 I2C OLED driven by a real C program: text, pixels, a line, rectangles, a bitmap and a moving element, all from the controller framebuffer.",
+    "created": "2026-12-02T00:00:00Z",
+    "modified": "2026-12-02T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 250,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 250,
+      "y": 250,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "OLED",
+      "part": "ssd1306",
+      "x": 430,
+      "y": 110,
+      "rotation": 0,
+      "label": "OLED",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "OLED",
+        "terminal": "vdd"
+      },
+      "b": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "OLED",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "OLED",
+        "terminal": "sda"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys3"
+      },
+      "color": "#4c8dff",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "OLED",
+        "terminal": "scl"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys5"
+      },
+      "color": "#f2b544",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "/*\n * SSD1306 128x64 OLED: real I2C graphics from a C program.\n *\n * The framebuffer is sent with the controller's horizontal addressing mode.\n * Text, pixels, lines, rectangles, a bitmap and a moving element are all\n * drawn here; PiBench renders the resulting framebuffer on the OLED part.\n */\n#include <wiringPi.h>\n#include <wiringPiI2C.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n\n#define OLED_W 128\n#define OLED_H 64\nstatic int fd;\nstatic uint8_t fb[OLED_W * OLED_H / 8];\n\nstatic void cmd(uint8_t c) { wiringPiI2CWriteReg8(fd, 0x00, c); }\nstatic void data(uint8_t b) { wiringPiI2CWriteReg8(fd, 0x40, b); }\n\nstatic void clear(void) { memset(fb, 0, sizeof fb); }\nstatic void pixel(int x, int y, int on) {\n  if (x < 0 || x >= OLED_W || y < 0 || y >= OLED_H) return;\n  int i = (y / 8) * OLED_W + x;\n  if (on) fb[i] |= 1 << (y & 7); else fb[i] &= ~(1 << (y & 7));\n}\nstatic void line(int x0, int y0, int x1, int y1) {\n  int dx = x1 - x0, dy = y1 - y0;\n  int sx = dx < 0 ? -1 : 1, sy = dy < 0 ? -1 : 1;\n  dx = dx < 0 ? -dx : dx; dy = dy < 0 ? -dy : dy;\n  int err = (dx > dy ? dx : -dy) / 2;\n  for (;;) {\n    pixel(x0, y0, 1);\n    if (x0 == x1 && y0 == y1) break;\n    int e2 = err;\n    if (e2 > -dx) { err -= dy; x0 += sx; }\n    if (e2 < dy) { err += dx; y0 += sy; }\n  }\n}\nstatic void rect(int x, int y, int w, int h) {\n  line(x, y, x + w - 1, y); line(x, y + h - 1, x + w - 1, y + h - 1);\n  line(x, y, x, y + h - 1); line(x + w - 1, y, x + w - 1, y + h - 1);\n}\n/* 5x7 font for the characters used in this example. */\nstatic const uint8_t *glyph(char c) {\n  static const uint8_t A[5]={0x7E,0x11,0x11,0x11,0x7E}, B[5]={0x7F,0x49,0x49,0x49,0x36},\n    C[5]={0x3E,0x41,0x41,0x41,0x22}, E[5]={0x7F,0x49,0x49,0x49,0x41},\n    H[5]={0x7F,0x08,0x08,0x08,0x7F}, I[5]={0x00,0x41,0x7F,0x41,0x00},\n    N[5]={0x7F,0x02,0x0C,0x02,0x7F}, O[5]={0x3E,0x41,0x41,0x41,0x3E},\n    P[5]={0x7F,0x09,0x09,0x09,0x06}, S[5]={0x46,0x49,0x49,0x49,0x31},\n    T[5]={0x01,0x01,0x7F,0x01,0x01}, U[5]={0x3F,0x40,0x40,0x40,0x3F},\n    D[5]={0x7F,0x41,0x41,0x22,0x1C}, M[5]={0x7F,0x02,0x04,0x02,0x7F};\n  switch (c) {\n    case 'A': return A; case 'B': return B; case 'C': return C; case 'D': return D;\n    case 'E': return E; case 'H': return H; case 'I': return I; case 'M': return M;\n    case 'N': return N; case 'O': return O; case 'P': return P; case 'S': return S;\n    case 'T': return T; case 'U': return U; default: return 0;\n  }\n}\nstatic void text(int x, int y, const char *s) {\n  for (; *s; s++) {\n    const uint8_t *g = glyph(*s);\n    if (g) for (int col = 0; col < 5; col++)\n      for (int row = 0; row < 7; row++)\n        if (g[col] & (1 << row)) pixel(x + col, y + row, 1);\n    x += 6;\n  }\n}\nstatic void flush(void) {\n  cmd(0x21); cmd(0x00); cmd(0x7F);\n  cmd(0x22); cmd(0x00); cmd(0x07);\n  for (int i = 0; i < (int)sizeof fb; i++) data(fb[i]);\n}\nstatic void init(void) {\n  cmd(0xAE); cmd(0x20); cmd(0x00); cmd(0xB0); cmd(0xC8); cmd(0x00);\n  cmd(0x10); cmd(0x40); cmd(0x81); cmd(0xCF); cmd(0xA1); cmd(0xA6);\n  cmd(0xA8); cmd(0x3F); cmd(0xA4); cmd(0xD3); cmd(0x00); cmd(0xD5);\n  cmd(0x80); cmd(0xD9); cmd(0xF1); cmd(0xDA); cmd(0x12);\n  cmd(0xDB); cmd(0x40); cmd(0x8D); cmd(0x14); cmd(0xAF);\n}\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  fd = wiringPiI2CSetup(0x3C);\n  if (fd < 0) { printf(\"SSD1306 not found\\n\"); return 1; }\n  init();\n  clear();\n  text(8, 4, \"PIBENCH\");\n  rect(7, 2, 58, 13);\n  pixel(70, 8, 1); pixel(72, 8, 1); pixel(74, 8, 1);\n  line(8, 24, 120, 24);\n  rect(8, 30, 30, 18);\n  /* a small bitmap (heart) */\n  static const uint8_t heart[8] = {0x0C,0x1E,0x3E,0x7C,0x7C,0x3E,0x1E,0x0C};\n  for (int r = 0; r < 8; r++)\n    for (int c = 0; c < 8; c++)\n      if (heart[r] & (1 << c)) pixel(70 + c, 32 + r, 1);\n  for (int frame = 0; frame < 24; frame++) {\n    rect(8, 54, 108, 8);         /* erase previous bar */\n    rect(8, 54, 108, 8);\n    for (int x = 12 + (frame % 96); x < 12 + (frame % 96) + 20; x++)\n      for (int y = 56; y < 61; y++) pixel(x, y, 1);\n    flush();\n    delay(80);\n  }\n  clear();\n  flush();\n  printf(\"SSD1306 animation finished\\n\");\n  return 0;\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

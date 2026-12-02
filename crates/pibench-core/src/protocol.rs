@@ -79,6 +79,19 @@ pub struct ProtocolReport {
     pub address: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<String>,
+    /// Base64 framebuffer for graphical displays (SSD1306).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pixels: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub width: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub height: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inverted: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub seg_remap: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub com_scan_dec: Option<bool>,
 }
 
 #[derive(Debug, Clone)]
@@ -111,6 +124,17 @@ pub enum DeviceState {
         col: u8,
         on: bool,
         addr_mode: u8,
+        col_start: u8,
+        col_end: u8,
+        page_start: u8,
+        page_end: u8,
+        height_pages: u8,
+        inverted: bool,
+        contrast: u8,
+        seg_remap: bool,
+        com_scan_dec: bool,
+        offset: u8,
+        pending_arg: Option<u8>,
     },
     Lcd1602 {
         prev_en: bool,
@@ -139,6 +163,11 @@ pub enum DeviceState {
         shift: u8,
         bits: u8,
         bytes: Vec<u8>,
+        /// Bitmask of the eight virtual keys (bit 0 = KS1 ... bit 7 = KS8).
+        keys: u16,
+        read_mode: bool,
+        read_bit: u8,
+        dio_low: bool,
     },
 }
 
@@ -165,13 +194,33 @@ impl DeviceState {
                 bb_shift: 0,
                 bb_count: 0,
             },
-            ProtocolKind::Ssd1306 => DeviceState::Ssd1306 {
-                fb: vec![0; 128 * 8],
-                page: 0,
-                col: 0,
-                on: false,
-                addr_mode: 2,
-            },
+            ProtocolKind::Ssd1306 => {
+                let height = cfg
+                    .params
+                    .get("height")
+                    .and_then(|v| v.as_u64())
+                    .unwrap_or(64)
+                    .clamp(16, 64) as u8;
+                let pages = (height / 8).clamp(2, 8);
+                DeviceState::Ssd1306 {
+                    fb: vec![0; 128 * 8],
+                    page: 0,
+                    col: 0,
+                    on: false,
+                    addr_mode: 2,
+                    col_start: 0,
+                    col_end: 127,
+                    page_start: 0,
+                    page_end: pages - 1,
+                    height_pages: pages,
+                    inverted: false,
+                    contrast: 0x7F,
+                    seg_remap: false,
+                    com_scan_dec: false,
+                    offset: 0,
+                    pending_arg: None,
+                }
+            }
             ProtocolKind::Lcd1602 => DeviceState::Lcd1602 {
                 prev_en: false,
                 high_nibble: None,
@@ -195,6 +244,10 @@ impl DeviceState {
                 shift: 0,
                 bits: 0,
                 bytes: Vec::new(),
+                keys: 0,
+                read_mode: false,
+                read_bit: 0,
+                dio_low: false,
             },
         }
     }
@@ -402,6 +455,20 @@ pub fn build_cfg(
             format!("'{}': {}", component, problems.join(", ")),
         ))
     };
+    let mut params = man
+        .sim
+        .as_ref()
+        .map(|s| s.params.clone())
+        .unwrap_or_default();
+    // A few display properties are per-instance (for example a 128x32 panel
+    // using the same controller manifest).
+    if let Some(obj) = params.as_object_mut() {
+        for key in ["height", "width"] {
+            if let Some(v) = inst.props.get(key) {
+                obj.insert(key.to_string(), v.clone());
+            }
+        }
+    }
     let cfg = ProtocolCfg {
         component: component.to_string(),
         kind,
@@ -411,11 +478,7 @@ pub fn build_cfg(
         analog_inputs,
         analog_outputs,
         pwm_outputs,
-        params: man
-            .sim
-            .as_ref()
-            .map(|s| s.params.clone())
-            .unwrap_or_default(),
+        params,
         bb_pins,
         bb3,
     };
@@ -546,6 +609,32 @@ fn tm_digit(bits: u8) -> char {
     }
 }
 
+fn base64(data: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity((data.len() + 2) / 3 * 4);
+    for chunk in data.chunks(3) {
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
+        let n = ((b[0] as u32) << 16) | ((b[1] as u32) << 8) | b[2] as u32;
+        out.push(T[(n >> 18) as usize & 63] as char);
+        out.push(T[(n >> 12) as usize & 63] as char);
+        out.push(if chunk.len() > 1 {
+            T[(n >> 6) as usize & 63] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            T[n as usize & 63] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
+
 fn make_report(cfg: &ProtocolCfg, state: &ProtocolState) -> ProtocolReport {
     let kind = format!("{:?}", cfg.kind);
     let mut rep = ProtocolReport {
@@ -594,16 +683,41 @@ fn make_report(cfg: &ProtocolCfg, state: &ProtocolState) -> ProtocolReport {
             ));
         }
         Some(DeviceState::Ssd1306 {
-            fb, on, page, col, ..
+            fb,
+            on,
+            page,
+            col,
+            height_pages,
+            inverted,
+            seg_remap,
+            com_scan_dec,
+            ..
         }) => {
             let pixels: u32 = fb.iter().map(|b| b.count_ones()).sum();
             rep.value = Some(pixels as i64);
+            rep.width = Some(128);
+            rep.height = Some(*height_pages as u32 * 8);
+            rep.inverted = Some(*inverted);
+            rep.seg_remap = Some(*seg_remap);
+            rep.com_scan_dec = Some(*com_scan_dec);
+            // Store only the visible pages, so a 128x32 panel sends 512 bytes.
+            let len = (*height_pages as usize * 128).min(fb.len());
+            rep.pixels = Some(base64(&fb[..len]));
             rep.detail = Some(format!(
-                "{} {}x64, page {}, col {}",
+                "{} 128x{}, page {}, col {}, contrast {}, {}",
                 if *on { "on" } else { "off" },
-                128,
+                *height_pages as u32 * 8,
                 page,
-                col
+                col,
+                state
+                    .devices
+                    .get(&cfg.component)
+                    .and_then(|d| match d {
+                        DeviceState::Ssd1306 { contrast, .. } => Some(*contrast),
+                        _ => None,
+                    })
+                    .unwrap_or(0x7F),
+                if *inverted { "inverted" } else { "normal" }
             ));
         }
         Some(DeviceState::Mcp4725 { value }) => {
@@ -620,11 +734,14 @@ fn make_report(cfg: &ProtocolCfg, state: &ProtocolState) -> ProtocolReport {
         Some(DeviceState::UartTerminal) => {
             rep.detail = Some("virtual UART terminal".to_string());
         }
-        Some(DeviceState::Tm1638 { grid, leds, .. }) => {
+        Some(DeviceState::Tm1638 {
+            grid, leds, keys, ..
+        }) => {
             let digits: String = (0..8).map(|i| tm_digit(grid[i * 2])).collect();
             rep.text = Some(digits);
             rep.value = Some(*leds as i64);
-            rep.detail = Some(format!("grid {:02X?}", &grid[..8]));
+            rep.values = Some(vec![*keys as i64]);
+            rep.detail = Some(format!("grid {:02X?}, keys {:08b}", &grid[..8], keys));
         }
         Some(DeviceState::Mpu6050 { accel, gyro, .. }) => {
             rep.values = Some(vec![
@@ -864,6 +981,17 @@ pub fn i2c_transaction(
             col,
             on,
             addr_mode,
+            col_start,
+            col_end,
+            page_start,
+            page_end,
+            height_pages,
+            inverted,
+            contrast,
+            seg_remap,
+            com_scan_dec,
+            offset,
+            pending_arg,
         } => {
             if !write.is_empty() {
                 let control = write[0];
@@ -871,42 +999,92 @@ pub fn i2c_transaction(
                     for b in &write[1..] {
                         let idx = (*page as usize * 128 + *col as usize).min(fb.len() - 1);
                         fb[idx] = *b;
-                        if *addr_mode == 2 {
-                            *col = (*col + 1) % 128;
-                            if *col == 0 {
-                                *page = (*page + 1) % 8;
+                        match *addr_mode {
+                            0 => {
+                                // horizontal addressing
+                                if *col >= *col_end {
+                                    *col = *col_start;
+                                    if *page >= *page_end {
+                                        *page = *page_start;
+                                    } else {
+                                        *page += 1;
+                                    }
+                                } else {
+                                    *col += 1;
+                                }
                             }
-                        } else if *addr_mode == 0 {
-                            *col = (*col + 1) % 128;
+                            1 => {
+                                // vertical addressing
+                                if *page >= *page_end {
+                                    *page = *page_start;
+                                    if *col >= *col_end {
+                                        *col = *col_start;
+                                    } else {
+                                        *col += 1;
+                                    }
+                                } else {
+                                    *page += 1;
+                                }
+                            }
+                            _ => {
+                                // page addressing
+                                *col = if *col >= *col_end {
+                                    *col_start
+                                } else {
+                                    *col + 1
+                                };
+                            }
                         }
                     }
                 } else {
                     let mut i = 1;
                     while i < write.len() {
                         let c = write[i];
+                        if let Some(arg) = pending_arg.take() {
+                            match arg {
+                                0x81 => *contrast = c,
+                                0x20 => *addr_mode = c & 0x03,
+                                0x21 => {
+                                    *col_start = c.min(127);
+                                    if i + 1 < write.len() {
+                                        i += 1;
+                                        *col_end = write[i].min(127);
+                                        *col = *col_start;
+                                    }
+                                }
+                                0x22 => {
+                                    *page_start = c.min(*height_pages - 1);
+                                    if i + 1 < write.len() {
+                                        i += 1;
+                                        *page_end = write[i].min(*height_pages - 1);
+                                        *page = *page_start;
+                                    }
+                                }
+                                0xD3 => *offset = c & 0x3F,
+                                // multi-byte setup commands we accept but do
+                                // not need to model beyond consuming the arg
+                                0xD5 | 0xD9 | 0xDA | 0xDB | 0xA8 => {}
+                                _ => {}
+                            }
+                            i += 1;
+                            continue;
+                        }
                         match c {
                             0x00..=0x0F => *col = (*col & 0xF0) | c,
                             0x10..=0x1F => *col = (*col & 0x0F) | ((c & 0x0F) << 4),
-                            0x20 => {
-                                if i + 1 < write.len() {
-                                    *addr_mode = write[i + 1] & 3;
-                                    i += 1;
-                                }
+                            0x20 | 0x21 | 0x22 | 0x81 | 0xD3 | 0xD5 | 0xD9 | 0xDA | 0xDB | 0xA8 => {
+                                *pending_arg = Some(c)
                             }
-                            0x21 => {
-                                if i + 2 < write.len() {
-                                    i += 2;
-                                }
-                            }
-                            0x22 => {
-                                if i + 2 < write.len() {
-                                    *page = write[i + 1] & 7;
-                                    i += 2;
-                                }
-                            }
-                            0xB0..=0xB7 => *page = c & 7,
+                            0xA0 => *seg_remap = false,
+                            0xA1 => *seg_remap = true,
+                            0xA6 => *inverted = false,
+                            0xA7 => *inverted = true,
+                            0xC0 => *com_scan_dec = false,
+                            0xC8 => *com_scan_dec = true,
+                            0xB0..=0xB7 => *page = (c & 7).min(*height_pages - 1),
                             0xAE => *on = false,
                             0xAF => *on = true,
+                            0x40..=0x7F => {}
                             _ => {}
                         }
                         i += 1;
@@ -1023,6 +1201,7 @@ pub fn spi_transaction(
                             "channel {ch}, {:.3} V",
                             value as f64 / 1023.0 * vdd
                         )),
+                        ..Default::default()
                     });
                 }
                 DeviceState::Shift595 { shift, storage, .. } => {
@@ -1039,6 +1218,7 @@ pub fn spi_transaction(
                         address: None,
                         text: None,
                         detail: Some(format!("Q7..Q0 = {:08b}", storage)),
+                        ..Default::default()
                     });
                 }
                 _ => {
@@ -1068,22 +1248,45 @@ pub fn set_motion(state: &mut ProtocolState, component: &str, ax: f64, ay: f64, 
     }
 }
 
-/// Feed a GPIO edge to bit-banged protocol devices.  The 74HC595 is the first
-/// user: `shiftOut()` is ordinary wiringPi code, so PiBench must understand the
-/// clock/data sequence at the pins, not just the SPI API.
+/// Result of a bit-banged protocol edge.  `drive` asks the engine to make a
+/// net follow the device's open-drain output (true = pull low, false = release
+/// to the bus pull-up).  This is how TM1638 key data is returned to the
+/// student program through the real DIO net instead of an API shortcut.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct BitbangEffect {
+    pub changed: bool,
+    pub drive: Option<(u32, bool)>,
+}
+
+fn tm_key_bytes(keys: u16) -> [u8; 4] {
+    let mut out = [0u8; 4];
+    for j in 0..8 {
+        if keys & (1 << j) != 0 {
+            let byte = j / 2;
+            let bit = if j % 2 == 0 { 2 } else { 6 };
+            out[byte] |= 1 << bit;
+        }
+    }
+    out
+}
+
+/// Feed a GPIO edge to bit-banged protocol devices.  The 74HC595 and TM1638
+/// are decoded from the actual clock/data/direction sequence, so `shiftOut`,
+/// `shiftIn` and ordinary pinMode/digitalWrite code all work.
 pub fn bitbang_pin(
     cfgs: &[ProtocolCfg],
     state: &mut ProtocolState,
     pin_net: u32,
     level: bool,
     net_level: &dyn Fn(u32) -> bool,
-) -> bool {
-    let mut changed = false;
+    output_fn: &dyn Fn(u32) -> bool,
+) -> BitbangEffect {
+    let mut effect = BitbangEffect::default();
     for cfg in cfgs {
         if cfg.kind == ProtocolKind::Tm1638 {
             if let Some(bb) = cfg.bb3 {
                 state.ensure(cfg);
-                let mut latch = false;
+                let dio_output = output_fn(bb.dio);
                 {
                     if let Some(DeviceState::Tm1638 {
                         grid,
@@ -1092,6 +1295,10 @@ pub fn bitbang_pin(
                         shift,
                         bits,
                         bytes,
+                        keys,
+                        read_mode,
+                        read_bit,
+                        dio_low,
                     }) = state.devices.get_mut(&cfg.component)
                     {
                         if pin_net == bb.stb {
@@ -1100,10 +1307,16 @@ pub fn bitbang_pin(
                                 *shift = 0;
                                 *bits = 0;
                                 bytes.clear();
+                                *read_mode = false;
+                                *read_bit = 0;
+                                *dio_low = false;
+                                effect.drive = Some((bb.dio, false));
                             } else if *started {
                                 *started = false;
-                                // first byte is the command
-                                if bytes.len() >= 2 {
+                                if *read_mode {
+                                    *read_mode = false;
+                                    *read_bit = 0;
+                                } else if bytes.len() >= 2 {
                                     let cmd = bytes[0];
                                     if cmd & 0x40 != 0 {
                                         let mut addr = (bytes[1] & 0x0F) as usize;
@@ -1117,25 +1330,52 @@ pub fn bitbang_pin(
                                         // display/LED control; nothing to latch
                                     }
                                 }
-                                latch = true;
+                                *dio_low = false;
+                                effect.drive = Some((bb.dio, false));
+                                effect.changed = true;
                             }
-                        } else if pin_net == bb.clk && level && *started {
-                            *shift |= (net_level(bb.dio) as u8) << *bits;
-                            *bits += 1;
-                            if *bits == 8 {
-                                bytes.push(*shift);
-                                *shift = 0;
-                                *bits = 0;
+                        } else if pin_net == bb.clk {
+                            if level {
+                                if *started {
+                                    if *read_mode {
+                                        // The master has sampled the current
+                                        // bit on this rising edge.
+                                        *read_bit = (*read_bit + 1) & 31;
+                                    } else if dio_output {
+                                        *shift |= (net_level(bb.dio) as u8) << *bits;
+                                        *bits += 1;
+                                        if *bits == 8 {
+                                            bytes.push(*shift);
+                                            *shift = 0;
+                                            *bits = 0;
+                                            // 0x42 switches the chip to key
+                                            // read mode immediately.
+                                            if bytes.len() == 1 && bytes[0] & 0x02 != 0 {
+                                                *read_mode = true;
+                                                *read_bit = 0;
+                                                effect.changed = true;
+                                            }
+                                        }
+                                    }
+                                }
+                            } else if *started && *read_mode {
+                                // The device presents each bit while CLK is
+                                // low; the master reads it before the next
+                                // rising edge (TM1638 DIO is open drain).
+                                let kb = tm_key_bytes(*keys);
+                                let b = (kb[(*read_bit / 8) as usize] >> (*read_bit % 8)) & 1 != 0;
+                                *dio_low = !b;
+                                effect.drive = Some((bb.dio, *dio_low));
+                                effect.changed = true;
                             }
                         }
                         let _ = leds;
                     }
                 }
-                if latch {
+                if effect.changed {
                     state
                         .reported
                         .insert(cfg.component.clone(), make_report(cfg, state));
-                    changed = true;
                 }
                 continue;
             }
@@ -1185,12 +1425,34 @@ pub fn bitbang_pin(
                     address: None,
                     text: None,
                     detail: Some("bit-banged latch".into()),
+                    ..Default::default()
                 },
             );
-            changed = true;
+            effect.changed = true;
         }
     }
-    changed
+    effect
+}
+
+/// Set the pressed-key bitmask of a TM1638 module (bit 0 = KS1 ... bit 7 = KS8).
+pub fn set_tm1638_keys(state: &mut ProtocolState, component: &str, mask: u16) {
+    if let Some(DeviceState::Tm1638 { keys, .. }) = state.devices.get_mut(component) {
+        *keys = mask & 0xFF;
+    }
+}
+
+/// Press or release one TM1638 key by index (0..7).  Returns the new mask.
+pub fn tm1638_key(state: &mut ProtocolState, component: &str, index: u8, pressed: bool) -> u16 {
+    if let Some(DeviceState::Tm1638 { keys, .. }) = state.devices.get_mut(component) {
+        let bit = 1u16 << (index.min(7) as u16);
+        if pressed {
+            *keys |= bit;
+        } else {
+            *keys &= !bit;
+        }
+        return *keys;
+    }
+    0
 }
 
 /// Public helper used by the engine to refresh reports after a transaction.

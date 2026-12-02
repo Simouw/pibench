@@ -118,6 +118,8 @@ pub struct ComponentState {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub protocol: Option<crate::protocol::ProtocolReport>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub one_wire: Option<crate::onewire::OneWireReport>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub sensor: Option<SensorState>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub inductor: Option<InductorState>,
@@ -321,6 +323,7 @@ pub enum Cmd {
     SetProject(Box<Project>),
     Ipc {
         op: Op,
+        gap_us: u64,
         reply: Sender<Result<OpResult, String>>,
     },
     Interact {
@@ -420,9 +423,20 @@ impl EngineHandle {
     }
 
     pub fn ipc_full(&self, op: Op) -> Result<OpResult, String> {
+        self.ipc_timed(op, 0)
+    }
+
+    /// Same as [`ipc_full`], but with the local time elapsed in the program
+    /// since the previous GPIO call.  The bus models use it to reconstruct
+    /// microsecond pulse widths without IPC jitter.
+    pub fn ipc_timed(&self, op: Op, gap_us: u64) -> Result<OpResult, String> {
         let (tx, rx) = crossbeam_channel::bounded(1);
         self.tx
-            .send(Cmd::Ipc { op, reply: tx })
+            .send(Cmd::Ipc {
+                op,
+                gap_us,
+                reply: tx,
+            })
             .map_err(|_| "simulation engine stopped".to_string())?;
         match rx.recv_timeout(Duration::from_secs(3)) {
             Ok(r) => r,
@@ -477,6 +491,7 @@ pub struct Engine {
     analog_trace_nets: Vec<u32>,
     digital: DigitalState,
     protocol: crate::protocol::ProtocolState,
+    onewire: crate::onewire::OneWireState,
     expanded: Project,
     manifests: FxHashMap<String, Arc<pibench_proto::ComponentManifest>>,
     /// Bytes waiting to be read by the program (injected from the UART panel).
@@ -542,6 +557,7 @@ impl Engine {
             analog_trace_nets: Vec::new(),
             digital: DigitalState::default(),
             protocol: crate::protocol::ProtocolState::default(),
+            onewire: crate::onewire::OneWireState::default(),
             expanded: Project::default(),
             manifests: FxHashMap::default(),
             serial_in: VecDeque::new(),
@@ -609,8 +625,8 @@ impl Engine {
                 let _ = self.bus.send(BusEvent::DocChanged { revision: self.rev });
                 true
             }
-            Cmd::Ipc { op, reply } => {
-                let r = self.ipc_op(op);
+            Cmd::Ipc { op, gap_us, reply } => {
+                let r = self.ipc_op(op, gap_us);
                 let _ = reply.send(r);
                 true
             }
@@ -628,6 +644,7 @@ impl Engine {
                 self.reset_analog();
                 self.digital.reset();
                 self.protocol.reset();
+                self.onewire.reset();
                 self.sensor_timers.clear();
                 self.live.sensor_nets.clear();
                 self.analyzer.clear();
@@ -646,6 +663,7 @@ impl Engine {
                 self.reset_analog();
                 self.digital.reset();
                 self.protocol.reset();
+                self.onewire.reset();
                 self.sensor_timers.clear();
                 self.live.sensor_nets.clear();
                 self.rev += 1;
@@ -721,7 +739,21 @@ impl Engine {
         for cfg in &self.circuit.protocols {
             self.protocol.ensure(cfg);
         }
+        self.onewire.ensure(&self.circuit.onewire);
         self.diagnostics = self.circuit.diagnostics.clone();
+        for comp in self.onewire.missing_pullups(&self.circuit.resistors) {
+            self.diagnostics.push(
+                Diagnostic::warning(
+                    "onewire-no-pullup",
+                    format!("1-Wire device '{}' has no pull-up resistor on DQ", comp),
+                )
+                .hint("connect a 4.7 kΩ resistor between DQ and 3.3 V; the bus cannot idle high without it"),
+            );
+        }
+        for msg in self.onewire.take_diagnostics() {
+            self.diagnostics
+                .push(Diagnostic::warning("onewire-timing", msg));
+        }
         // connectivity is derived state
         for bcm in 0..SIM_PINS {
             let connected = self.circuit.netlist.pin_connected(bcm);
@@ -774,6 +806,28 @@ impl Engine {
             "temperature" | "temp" => {
                 let v = value.unwrap_or(25.0).clamp(-55.0, 150.0);
                 self.live.sensors.insert(component.to_string(), v);
+                self.onewire.set_temperature(component, v);
+            }
+            "resolution" => {
+                if let Some(v) = value {
+                    self.onewire.set_resolution(component, v.round() as u8);
+                }
+            }
+            "crc_error" | "fault_crc" => {
+                self.onewire
+                    .set_crc_error(component, value.unwrap_or(1.0) > 0.5);
+            }
+            "keys" => {
+                let mask = value.unwrap_or(0.0) as u16;
+                crate::protocol::set_tm1638_keys(&mut self.protocol, component, mask);
+                self.live.buttons.insert(component.to_string(), mask != 0);
+            }
+            "key" => {
+                // value packs (index+1) in the integer part and press state
+                // in the sign: positive = press, negative = release.
+                let raw = value.unwrap_or(0.0);
+                let index = (raw.abs() as u16).saturating_sub(1).min(7) as u8;
+                crate::protocol::tm1638_key(&mut self.protocol, component, index, raw > 0.0);
             }
             "sensor" | "value" | "distance" | "weight" | "pressure" | "humidity" => {
                 if let Some(v) = value {
@@ -870,6 +924,11 @@ impl Engine {
             )
         };
         self.apply_solution(&solved);
+        for cfg in &self.circuit.onewire {
+            let vcc = solved.net_voltage.get(&cfg.vcc).copied().unwrap_or(0.0);
+            let gnd = solved.net_voltage.get(&cfg.gnd).copied().unwrap_or(0.0);
+            self.onewire.set_power(cfg.dq, vcc - gnd > 2.0);
+        }
         self.update_steppers(&solved);
         for cfg in &self.circuit.protocols {
             self.protocol.ensure(cfg);
@@ -883,6 +942,21 @@ impl Engine {
         self.last.digital = self.digital.reports.clone();
         self.pending_snapshot = true;
         self.diagnostics = self.circuit.diagnostics.clone();
+        for comp in self.onewire.missing_pullups(&self.circuit.resistors) {
+            if !self
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "onewire-no-pullup" && d.message.contains(&comp))
+            {
+                self.diagnostics.push(
+                    Diagnostic::warning(
+                        "onewire-no-pullup",
+                        format!("1-Wire device '{}' has no pull-up resistor on DQ", comp),
+                    )
+                    .hint("connect a 4.7 kΩ resistor between DQ and 3.3 V; the bus cannot idle high without it"),
+                );
+            }
+        }
         for d in &solved.diagnostics {
             if !self
                 .diagnostics
@@ -1319,7 +1393,8 @@ impl Engine {
     }
 
     fn edge_sensitive(&self) -> bool {
-        !self.isrs.is_empty()
+        !self.circuit.onewire.is_empty()
+            || !self.isrs.is_empty()
             || self.circuit.digital.iter().any(|d| {
                 matches!(
                     d.kind,
@@ -1696,6 +1771,9 @@ impl Engine {
                 }
                 st.protocol = Some(r);
             }
+            if let Some(r) = self.onewire.report(&inst.id) {
+                st.one_wire = Some(r);
+            }
             components.insert(inst.id.clone(), st);
         }
         let mut nets: Vec<NetInfo> = self
@@ -1823,7 +1901,44 @@ impl Engine {
         Ok(bcm)
     }
 
-    fn ipc_op(&mut self, op: Op) -> Result<OpResult, String> {
+    /// The DQ net of the 1-Wire bus attached to this GPIO, if any.
+    fn onewire_net(&self, bcm: i32) -> Option<u32> {
+        let net = *self.circuit.netlist.pin_net.get(&bcm)?;
+        self.circuit
+            .onewire
+            .iter()
+            .find(|c| c.dq == net)
+            .map(|c| c.dq)
+    }
+
+    fn onewire_tick(&mut self, bcm: i32, gap_us: u64) {
+        if let Some(net) = self.onewire_net(bcm) {
+            self.onewire.tick(net, gap_us, &mut self.live);
+            self.dirty = true;
+        }
+    }
+
+    /// Recompute the master's open-drain contribution from the pin latch.
+    fn onewire_master(&mut self, bcm: i32) {
+        if let Some(net) = self.onewire_net(bcm) {
+            let low = self
+                .pins
+                .get(&bcm)
+                .map(|p| matches!(p.mode, pin_mode::OUTPUT) && !p.value)
+                .unwrap_or(false);
+            self.onewire.master(net, low, &mut self.live);
+            self.dirty = true;
+        }
+    }
+
+    fn onewire_sampled(&mut self, bcm: i32, level: bool) {
+        if let Some(net) = self.onewire_net(bcm) {
+            self.onewire.sampled(net, level, &mut self.live);
+            self.dirty = true;
+        }
+    }
+
+    fn ipc_op(&mut self, op: Op, gap_us: u64) -> Result<OpResult, String> {
         match op {
             Op::Hello { .. } => Ok(OpResult::default()),
             Op::Setup { numbering } => {
@@ -1833,10 +1948,19 @@ impl Engine {
             }
             Op::PinMode { pin, mode } => {
                 let bcm = self.resolve(pin)?;
-                self.set_mode(bcm, mode)
+                self.onewire_tick(bcm, gap_us);
+                let r = self.set_mode(bcm, mode);
+                if r.is_ok() {
+                    self.onewire_master(bcm);
+                    if !self.circuit.onewire.is_empty() && self.onewire_net(bcm).is_some() {
+                        self.settle();
+                    }
+                }
+                r
             }
             Op::DigitalWrite { pin, value } => {
                 let bcm = self.resolve(pin)?;
+                self.onewire_tick(bcm, gap_us);
                 let p = self.pins.get_mut(&bcm).unwrap();
                 // Real wiringPi writes the output latch regardless of mode; the
                 // pad only drives when the pin is an output.  Preserve that.
@@ -1864,11 +1988,15 @@ impl Engine {
                 if value != 0 {
                     self.trigger_sonar(bcm);
                 }
+                let is_onewire = self.onewire_net(bcm).is_some();
+                if is_onewire {
+                    self.onewire_master(bcm);
+                }
                 // Coalescing is a performance optimisation, never a semantic
                 // change.  When an interrupt or an edge-triggered logic device
                 // could observe this transition, settle immediately so the
                 // pulse is not collapsed into the next quiet period.
-                if self.edge_sensitive() {
+                if self.edge_sensitive() || is_onewire {
                     self.settle();
                 }
                 if let Some(pn) = self.circuit.netlist.pin_net.get(&bcm).copied() {
@@ -1885,13 +2013,34 @@ impl Engine {
                         }
                         false
                     };
-                    if crate::protocol::bitbang_pin(
+                    let is_output = |net: u32| -> bool {
+                        for (b, n) in pin_net {
+                            if *n == net {
+                                return pins
+                                    .get(b)
+                                    .map(|p| p.mode == pin_mode::OUTPUT)
+                                    .unwrap_or(false);
+                            }
+                        }
+                        false
+                    };
+                    let effect = crate::protocol::bitbang_pin(
                         &self.circuit.protocols,
                         &mut self.protocol,
                         pn,
                         value != 0,
                         &level,
-                    ) {
+                        &is_output,
+                    );
+                    if let Some((net, low)) = effect.drive {
+                        if low {
+                            self.live.sensor_nets.insert(net, false);
+                        } else {
+                            self.live.sensor_nets.remove(&net);
+                        }
+                        self.dirty = true;
+                    }
+                    if effect.changed {
                         self.pending_snapshot = true;
                     }
                 }
@@ -1900,11 +2049,19 @@ impl Engine {
             }
             Op::DigitalRead { pin } => {
                 let bcm = self.resolve(pin)?;
+                let is_onewire = self.onewire_net(bcm).is_some();
+                if is_onewire {
+                    self.onewire_tick(bcm, gap_us);
+                }
                 // A read must observe every preceding write/pull change.
                 if self.dirty {
                     self.settle();
                 }
-                self.digital_read(bcm)
+                let r = self.digital_read(bcm)?;
+                if is_onewire {
+                    self.onewire_sampled(bcm, r.value != 0);
+                }
+                Ok(r)
             }
             Op::PullUpDn { pin, pud } => {
                 let bcm = self.resolve(pin)?;
