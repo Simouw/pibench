@@ -1063,7 +1063,7 @@ pub fn i2c_transaction(
                                 0xD3 => *offset = c & 0x3F,
                                 // multi-byte setup commands we accept but do
                                 // not need to model beyond consuming the arg
-                                0xD5 | 0xD9 | 0xDA | 0xDB | 0xA8 => {}
+                                0xD5 | 0xD9 | 0xDA | 0xDB | 0xA8 | 0x8D | 0xAD => {}
                                 _ => {}
                             }
                             i += 1;

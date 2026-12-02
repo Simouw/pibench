@@ -48,8 +48,11 @@ export function OledView({
         if (!(byte & (1 << bit))) continue;
         let run = 1;
         while (run < 8 - bit && (byte & (1 << (bit + run)))) run++;
-        const px = rep.seg_remap ? w - 1 - col : col;
-        const py = rep.com_scan_dec ? h - 1 - (page * 8 + bit) : page * 8 + bit;
+        // With the usual Adafruit orientation (A1 segment remap + C8 COM
+        // scan) the RAM coordinates are the user-visible coordinates.  Turning
+        // either remap off mirrors the image on that axis.
+        const px = rep.seg_remap === false ? w - 1 - col : col;
+        const py = rep.com_scan_dec === false ? h - 1 - (page * 8 + bit) : page * 8 + bit;
         rects.push(
           <rect
             key={`${page}-${col}-${bit}`}

@@ -843,6 +843,8 @@ fn ssd1306_commands_and_framebuffer_are_decoded() {
         .and_then(|c| c.protocol.clone())
         .expect("report");
     assert_eq!(rep.inverted, Some(true));
+    assert_eq!(rep.seg_remap, Some(true));
+    assert_eq!(rep.com_scan_dec, Some(true));
     assert!(rep.detail.as_deref().unwrap_or("").contains("off"));
     assert!(rep.detail.as_deref().unwrap_or("").contains("inverted"));
 }

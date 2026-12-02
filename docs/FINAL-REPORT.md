@@ -213,7 +213,7 @@ Measured on the release environment with debug builds:
   including process startup (roughly 0.26 ms per byte); this is dominated by
   one RPC per byte.  The framebuffer model itself is O(pixels) and the UI draws
   one rect per lit run.
-* clangd starts in well under a second on the release machine; the browser
+* clangd initializes in about a second on the release machine; the browser
   suite verifies the connection and diagnostics.
 * Snapshots are throttled to 25 ms; the engine is event driven and does not run
   at the UI frame rate.
