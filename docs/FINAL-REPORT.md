@@ -265,7 +265,7 @@ install command if it is missing and does not download packages silently.
 
 ## 10. Git commits associated with each phase
 
-The final commit series on `main`:
+The final commit series on `main` (oldest first):
 
 | Phase | Commit | Subject |
 |---|---|---|
@@ -274,7 +274,13 @@ The final commit series on `main`:
 | 3 + 4 | `63ae690` | Add synchronized schematic view and PNG/SVG circuit export |
 | 4 | `fbe31ef` | Add dedicated hierarchical block editor and nested block example |
 | 5 | `812eef9` | Integrate clangd language intelligence over LSP |
-| 6 | final docs commit | Consolidate examples, tests and documentation |
+| 6 | `509107e` | Consolidate examples, regression tests and documentation |
+| 6 | `671f982` | Update testing counts for the consolidated release |
+| 6 | `5353ea2` | Correct SSD1306 orientation and command consumption |
+| 6 | `edad0f5` | Make 1-Wire timing deterministic under host scheduling jitter |
+| 6 | `94ce053` | Document deterministic 1-Wire delay timing |
+
+The branch was pushed to `gitlab.com/simolorotor/pibench` (remote `gitlab`).
 
 The baseline commit reported 87 Rust tests and 34 browser checks; the final tree
 reports 112 Rust tests and 48 browser checks.
