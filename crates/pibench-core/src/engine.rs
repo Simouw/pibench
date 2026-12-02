@@ -1160,8 +1160,87 @@ impl Engine {
             out.drivers.insert(d.component.clone(), ds);
         }
 
-        self.analog_trace_nets = build.interesting.iter().take(8).copied().collect();
+        // Actuator read-outs use the same net voltages in analog mode.
+        for servo in &self.circuit.servos {
+            let mut pulse_ms = 0.0;
+            if let Some((bcm, _)) = self
+                .circuit
+                .netlist
+                .pin_net
+                .iter()
+                .find(|(_, n)| **n == servo.pwm)
+            {
+                if let Some(p) = self.pins.get(bcm) {
+                    let freq = if p.mode == pin_mode::SOFT_PWM_OUTPUT {
+                        100.0
+                    } else if p.mode == pin_mode::PWM_OUTPUT {
+                        if p.pwm_freq > 0.0 {
+                            p.pwm_freq
+                        } else {
+                            50.0
+                        }
+                    } else {
+                        0.0
+                    };
+                    if freq > 0.0 && p.duty > 0.0 {
+                        pulse_ms = p.duty * 1000.0 / freq;
+                    }
+                }
+            }
+            let span = (servo.max_ms - servo.min_ms).max(1e-6);
+            out.servos.insert(
+                servo.component.clone(),
+                circuit::ServoState {
+                    angle: ((pulse_ms - servo.min_ms) / span).clamp(0.0, 1.0) * servo.range_deg,
+                    pulse_ms,
+                    powered: vnet(servo.vcc) - vnet(servo.gnd) > 4.0,
+                },
+            );
+        }
+        for b in &self.circuit.buzzers {
+            let voltage = vnet(b.pos) - vnet(b.neg);
+            let mut frequency = 0.0;
+            for (bcm, net) in &self.circuit.netlist.pin_net {
+                if *net == b.pos {
+                    if let Some(p) = self.pins.get(bcm) {
+                        if let Some(t) = self.live.tones.get(bcm) {
+                            frequency = *t as f64;
+                        } else if p.mode == pin_mode::PWM_OUTPUT
+                            || p.mode == pin_mode::SOFT_PWM_OUTPUT
+                        {
+                            frequency = p.pwm_freq;
+                        }
+                    }
+                }
+            }
+            out.buzzers.insert(
+                b.component.clone(),
+                circuit::BuzzerState {
+                    on: voltage.abs() > 1.5 || frequency > 0.0,
+                    frequency,
+                    voltage,
+                },
+            );
+        }
+        for r in &self.circuit.rotaries {
+            let (a, bb) = self
+                .live
+                .rotary
+                .get(&r.component)
+                .copied()
+                .unwrap_or((true, true));
+            out.rotaries.insert(
+                r.component.clone(),
+                circuit::RotaryState {
+                    a,
+                    b: bb,
+                    position: self.live.rotary_pos.get(&r.component).copied().unwrap_or(0),
+                },
+            );
+        }
+
         let ts = (self.analog_time * 1e6) as u64;
+        self.analog_trace_nets = build.interesting.iter().take(8).copied().collect();
         for net in &self.analog_trace_nets {
             let v = vnet(*net);
             self.analog_history.push_back((ts, *net, v));

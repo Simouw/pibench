@@ -45,7 +45,7 @@ browser acceptance                       34 checks, 0 failures
 
 | Suite | Tests | What it proves |
 |---|---:|---|
-| `pibench-core` lib | 17 | pin maps, catalogue integrity, gate truth tables, ALU, BCD, shift register, counter division, D FF |
+| `pibench-core` lib | 11 | pin maps, catalogue integrity, gate truth tables, ALU, BCD, shift register, counter division, D FF |
 | `model` | 1 | physical/BCM/WiringPi maps including P5-only rejection |
 | `engine` | 4 | PWM range/duty, unsupported PWM pins, setup requirement, softPWM stop |
 | `solver` | 10 | LED current, PWM, pulls, L293D, overcurrent, conflict, breadboard buses, shorts, Pi variants |
