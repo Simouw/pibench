@@ -83,8 +83,10 @@ static pthread_cond_t g_pend_cv = PTHREAD_COND_INITIALIZER;
  * Thread-local because the ISR thread also issues GPIO calls. */
 #if defined(_MSC_VER)
 static __declspec(thread) uint64_t t_last_rpc_done_us;
+static __declspec(thread) uint64_t t_requested_delay_us;
 #else
 static __thread uint64_t t_last_rpc_done_us;
+static __thread uint64_t t_requested_delay_us;
 #endif
 
 static fd_t g_fd = FD_INVALID;
@@ -614,7 +616,13 @@ static int rpc(const char *body, long *out, char *errbuf, size_t errlen) {
   if (!g_connected)
     return -1;
   uint64_t now = now_us();
-  uint64_t gap = t_last_rpc_done_us ? now - t_last_rpc_done_us : 0;
+  uint64_t measured = t_last_rpc_done_us ? now - t_last_rpc_done_us : 0;
+  /* For bit-banged buses, the delay the program actually asked for is the
+   * authoritative pulse width.  It is immune to host scheduling jitter;
+   * fall back to measured elapsed time when the program used sleep() directly
+   * or did not call a WiringPi delay at all. */
+  uint64_t gap = t_requested_delay_us ? t_requested_delay_us : measured;
+  t_requested_delay_us = 0;
 
   char msg[IO_BUF];
   pthread_mutex_lock(&g_pend_lock);
@@ -721,7 +729,9 @@ static int rpc_bytes(const char *body, unsigned char *out, int outcap,
   if (!g_connected)
     return -1;
   uint64_t now = now_us();
-  uint64_t gap = t_last_rpc_done_us ? now - t_last_rpc_done_us : 0;
+  uint64_t measured = t_last_rpc_done_us ? now - t_last_rpc_done_us : 0;
+  uint64_t gap = t_requested_delay_us ? t_requested_delay_us : measured;
+  t_requested_delay_us = 0;
   char msg[IO_BUF];
   pthread_mutex_lock(&g_pend_lock);
   uint64_t id = g_next_id++;
@@ -1104,10 +1114,12 @@ int wiringPiISRStop(int pin) {
 /* ------------------------------------------------------------------ */
 
 void delay(unsigned int ms) {
+  t_requested_delay_us += (uint64_t)ms * 1000ull;
   os_sleep_ns((long)ms * 1000000L);
 }
 
 void delayMicrosecondsHard(unsigned int us) {
+  t_requested_delay_us += us;
   uint64_t end = now_us() + us;
   while (now_us() < end) {
   }
@@ -1147,6 +1159,7 @@ void delayMicroseconds(unsigned int us) {
     delayMicrosecondsHard(us);
     return;
   }
+  t_requested_delay_us += us;
   os_sleep_ns((long)us * 1000L);
 }
 
