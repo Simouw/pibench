@@ -741,15 +741,7 @@ impl Engine {
         }
         self.onewire.ensure(&self.circuit.onewire);
         self.diagnostics = self.circuit.diagnostics.clone();
-        for comp in self.onewire.missing_pullups(&self.circuit.resistors) {
-            self.diagnostics.push(
-                Diagnostic::warning(
-                    "onewire-no-pullup",
-                    format!("1-Wire device '{}' has no pull-up resistor on DQ", comp),
-                )
-                .hint("connect a 4.7 kΩ resistor between DQ and 3.3 V; the bus cannot idle high without it"),
-            );
-        }
+        self.diagnostics.extend(self.wiring_warnings());
         for msg in self.onewire.take_diagnostics() {
             self.diagnostics
                 .push(Diagnostic::warning("onewire-timing", msg));
@@ -942,19 +934,23 @@ impl Engine {
         self.last.digital = self.digital.reports.clone();
         self.pending_snapshot = true;
         self.diagnostics = self.circuit.diagnostics.clone();
-        for comp in self.onewire.missing_pullups(&self.circuit.resistors) {
+        for d in self.wiring_warnings() {
             if !self
                 .diagnostics
                 .iter()
-                .any(|d| d.code == "onewire-no-pullup" && d.message.contains(&comp))
+                .any(|x| x.code == d.code && x.message == d.message)
             {
-                self.diagnostics.push(
-                    Diagnostic::warning(
-                        "onewire-no-pullup",
-                        format!("1-Wire device '{}' has no pull-up resistor on DQ", comp),
-                    )
-                    .hint("connect a 4.7 kΩ resistor between DQ and 3.3 V; the bus cannot idle high without it"),
-                );
+                self.diagnostics.push(d);
+            }
+        }
+        for msg in self.onewire.take_diagnostics() {
+            if !self
+                .diagnostics
+                .iter()
+                .any(|x| x.code == "onewire-timing" && x.message == msg)
+            {
+                self.diagnostics
+                    .push(Diagnostic::warning("onewire-timing", msg));
             }
         }
         for d in &solved.diagnostics {
@@ -1390,6 +1386,42 @@ impl Engine {
             // Digital outputs feed the next ngspice segment.
             self.dirty = true;
         }
+    }
+
+    /// Static wiring warnings that are recomputed after every solve because
+    /// `settle` replaces the diagnostic list with the circuit's own set.
+    fn wiring_warnings(&self) -> Vec<Diagnostic> {
+        let mut out = Vec::new();
+        for comp in self.onewire.missing_pullups(&self.circuit.resistors) {
+            out.push(
+                Diagnostic::warning(
+                    "onewire-no-pullup",
+                    format!("1-Wire device '{}' has no pull-up resistor on DQ", comp),
+                )
+                .hint("connect a 4.7 kΩ resistor between DQ and 3.3 V; the bus cannot idle high without it"),
+            );
+        }
+        for cfg in &self.circuit.protocols {
+            if cfg.kind != crate::protocol::ProtocolKind::Tm1638 {
+                continue;
+            }
+            let Some(bb) = cfg.bb3 else { continue };
+            let rails = [self.circuit.netlist.rail_3v3, self.circuit.netlist.rail_5v];
+            let has = self.circuit.resistors.iter().any(|r| {
+                (r.a == bb.dio && rails.iter().any(|x| *x == Some(r.b)))
+                    || (r.b == bb.dio && rails.iter().any(|x| *x == Some(r.a)))
+            });
+            if !has {
+                out.push(
+                    Diagnostic::warning(
+                        "tm1638-no-pullup",
+                        format!("TM1638 '{}' has no pull-up on DIO", cfg.component),
+                    )
+                    .hint("fit a 10 kΩ pull-up from DIO to 3.3 V (many modules include one)"),
+                );
+            }
+        }
+        out
     }
 
     fn edge_sensitive(&self) -> bool {

@@ -413,6 +413,19 @@ try {
   check("clangd language server is connected", pill.trim() === "clangd", pill);
   const lsp = await api("/api/lsp/status");
   check("clangd is detected with a version", lsp.available === true && !!lsp.version, lsp.version || lsp.detail);
+  await page.locator(".tab", { hasText: "Code" }).click();
+  await sleep(500);
+  await page.locator(".monaco-editor .view-lines").first().click();
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type("\ndigitalW");
+  await sleep(2200);
+  const suggestionText = await page.locator(".suggest-widget .monaco-list-row").first().textContent().catch(() => "");
+  check(
+    "clangd completes WiringPi identifiers",
+    (suggestionText || "").includes("digitalWrite"),
+    suggestionText || "no completion"
+  );
+  await page.keyboard.press("Escape");
 
   /* ---------------- DS18B20 example ---------------- */
   await fetch(BASE + "/api/projects/09-ds18b20-temperature");

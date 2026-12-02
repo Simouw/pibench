@@ -62,8 +62,8 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 Verified in this tree:
 
 ```
-112 Rust tests                0 failures
-48 browser acceptance checks  0 failures
+114 Rust tests                0 failures
+49 browser acceptance checks  0 failures
 ./scripts/test-all.sh         ALL CHECKS PASSED
 ```
 

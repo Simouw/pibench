@@ -485,3 +485,28 @@ int main(void){wiringPiSetup();pinMode(DQ,INPUT);if(!reset())return 2;wbyte(0xCC
     }
     assert!(saw_bad, "the program never detected the invalid CRC");
 }
+
+#[test]
+fn invalid_reset_timing_is_reported() {
+    let p = sensor_project("ds18b20");
+    let (engine, _bus) = start_engine(&p);
+    std::thread::sleep(Duration::from_millis(30));
+    let _ = engine.ipc(Op::Setup {
+        numbering: PinNumbering::Gpio,
+    });
+    pin_release(&engine, 500);
+    // 100 us is too short for a reset and too long to be an unambiguous slot.
+    pin_low(&engine, 1);
+    pin_release(&engine, 100);
+    assert!(
+        wait_until(
+            || engine
+                .current()
+                .diagnostics
+                .iter()
+                .any(|d| d.code == "onewire-timing"),
+            Duration::from_secs(3)
+        ),
+        "invalid reset timing produced no diagnostic"
+    );
+}

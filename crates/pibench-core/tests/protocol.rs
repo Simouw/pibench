@@ -889,3 +889,30 @@ fn ssd1306_supports_128x32_panels() {
     let pixels = b64decode(rep.pixels.as_deref().expect("pixels"));
     assert_eq!(pixels.len(), 128 * 4);
 }
+
+#[test]
+fn tm1638_missing_dio_pullup_is_reported() {
+    let mut p = Project::default();
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("vcc", "vcc-3v3"),
+        inst("gnd", "ground"),
+        inst("tm", "tm1638"),
+    ];
+    p.wires = vec![
+        w(("tm", "vdd"), ("vcc", "vcc")),
+        w(("tm", "gnd"), ("gnd", "gnd")),
+        w(("tm", "stb"), ("pi", "phys15")),
+        w(("tm", "clk"), ("pi", "phys11")),
+        w(("tm", "dio"), ("pi", "phys13")),
+    ];
+    let (engine, _bus) = start_engine(&p);
+    assert!(wait_until(
+        || engine
+            .current()
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "tm1638-no-pullup"),
+        Duration::from_secs(3)
+    ));
+}
