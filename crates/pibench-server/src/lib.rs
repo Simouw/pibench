@@ -8,6 +8,8 @@
 //! whole on every change, derived simulation state flows back over a
 //! WebSocket.
 
+mod lsp;
+
 use axum::{
     body::Body,
     extract::{
@@ -482,6 +484,7 @@ pub fn router(state: AppState) -> Router {
         .route("/interact", post(interact_route))
         .route("/measure", post(measure_route))
         .route("/uart", post(uart_route))
+        .route("/lsp/status", get(lsp_status_route))
         .route("/export/source", get(export_source))
         .route("/export/report", get(export_report))
         .route("/import", post(import_part))
@@ -497,6 +500,7 @@ pub fn router(state: AppState) -> Router {
     Router::new()
         .nest("/api", api)
         .route("/ws", get(ws_handler))
+        .route("/ws/lsp", get(lsp::ws_handler))
         .route_layer(axum::middleware::from_fn_with_state(
             state.clone(),
             auth_middleware,
@@ -908,6 +912,10 @@ async fn uart_route(
 ) -> Json<serde_json::Value> {
     s.engine.uart_input(req.data.as_bytes());
     Json(serde_json::json!({ "ok": true }))
+}
+
+async fn lsp_status_route() -> Json<lsp::LspStatus> {
+    lsp::status_route().await
 }
 
 async fn interact_route(

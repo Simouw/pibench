@@ -197,3 +197,21 @@ CI workflow, which builds Linux, Windows and macOS bundles.
 
 Remove the binary directory entries and `$PREFIX/lib/pibench`; your projects
 live in `~/.local/share/pibench` (or `$PIBENCH_DATA_DIR`) and are not touched.
+
+## Optional clangd language intelligence
+
+The editor works without clangd (Monaco syntax highlighting, compilation and
+markers remain).  For completion, live diagnostics, hover, signatures,
+definition/references, rename and formatting, install clangd:
+
+```bash
+sudo pacman -S clang        # Arch
+sudo apt install clangd     # Debian/Ubuntu
+```
+
+PiBench looks for `clangd` on `PATH` (override with `PIBENCH_CLANGD`).  The
+Code panel shows `clangd`, `clangd unavailable` or an error, with the reason in
+the tooltip.  The language server is started per editor session, kept alive
+while other dock tabs are visible, and terminated when the editor closes or the
+project changes.  It runs with a generated compilation database; project files
+cannot supply compiler flags or `.clangd` configuration.

@@ -112,4 +112,10 @@ export const api = {
     const proto = window.location.protocol === "https:" ? "wss" : "ws";
     return `${proto}://${window.location.host}/ws?token=${encodeURIComponent(token)}`;
   },
+  lspWsUrl: () => {
+    const proto = window.location.protocol === "https:" ? "wss" : "ws";
+    return `${proto}://${window.location.host}/ws/lsp?token=${encodeURIComponent(token)}`;
+  },
+  lspStatus: () =>
+    req<{ available: boolean; path?: string; version?: string; detail: string }>("/api/lsp/status"),
 };

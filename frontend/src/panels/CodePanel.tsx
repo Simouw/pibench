@@ -3,6 +3,8 @@ import Editor, { type OnMount } from "@monaco-editor/react";
 import { useStore } from "../store";
 import { Icon } from "../ui";
 import { monaco } from "../monaco";
+import { LspClient, installLspProviders, publishDiagnostics } from "../lsp";
+import { api } from "../api";
 
 export function CodePanel() {
   const project = useStore((s) => s.project);
@@ -15,10 +17,58 @@ export function CodePanel() {
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
+  const [lspState, setLspState] = useState<"off" | "connecting" | "ready" | "unavailable" | "error">("off");
+  const [lspDetail, setLspDetail] = useState("");
+  const projectEpoch = useStore((s) => s.projectEpoch);
+  const clientRef = useRef<LspClient | null>(null);
+  const changeTimer = useRef<number | undefined>(undefined);
+  const fileSignature = project ? Object.keys(project.source.files).sort().join(",") : "";
 
   const files = project ? Object.keys(project.source.files).sort() : [];
   const active = project?.source.active ?? "main.c";
   const code = project?.source.files[active] ?? "";
+
+  useEffect(() => {
+    let alive = true;
+    void api
+      .lspStatus()
+      .then((s) => {
+        if (!alive) return;
+        if (!s.available) {
+          setLspState("unavailable");
+          setLspDetail(s.detail);
+        } else {
+          setLspDetail(`${s.version ?? "clangd"} — starting`);
+        }
+      })
+      .catch(() => {
+        if (alive) setLspState("unavailable");
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    installLspProviders(() => editorRef.current);
+    const client = new LspClient(() => useStore.getState().project?.source.files ?? {});
+    clientRef.current = client;
+    client.onStatus = (st, detail) => {
+      setLspState(st === "connecting" ? "connecting" : st === "ready" ? "ready" : st === "unavailable" ? "unavailable" : "error");
+      if (detail) setLspDetail(detail);
+      else if (st === "ready") setLspDetail("clangd ready");
+    };
+    client.onDiagnostics = (uri, diags) => publishDiagnostics(uri, diags);
+    client.onLog = (line) => {
+      if (/error|fatal/i.test(line)) setLspDetail(line);
+    };
+    void client.connect().catch(() => undefined);
+    return () => {
+      window.clearTimeout(changeTimer.current);
+      client.close();
+      if (clientRef.current === client) clientRef.current = null;
+    };
+  }, [projectEpoch, fileSignature]);
 
   useEffect(() => {
     for (const model of monaco.editor.getModels()) {
@@ -44,7 +94,15 @@ export function CodePanel() {
 
   const onMount: OnMount = (editor) => {
     editorRef.current = editor;
+    installLspProviders(() => editorRef.current);
     editor.focus();
+  };
+
+  const sync = (file: string, value: string) => {
+    window.clearTimeout(changeTimer.current);
+    changeTimer.current = window.setTimeout(() => {
+      clientRef.current?.didChange(file, value);
+    }, 160);
   };
 
   if (!project) return <div className="editor" />;
@@ -102,16 +160,30 @@ export function CodePanel() {
       <div className="code-tools">
         <span className="mono">{active}</span>
         <span className="dim">· C / C++ · wiringPi</span>
+        <span
+          className={`lsp-pill ${lspState}`}
+          title={lspDetail || "clangd language server"}
+        >
+          {lspState === "ready"
+            ? "clangd"
+            : lspState === "connecting"
+              ? "clangd…"
+              : lspState === "unavailable"
+                ? "clangd unavailable"
+                : lspState === "error"
+                  ? "clangd error"
+                  : "clangd off"}
+        </span>
         <div className="spacer" />
         {status.build && (
           <span className="dim mono">
             last build {status.build.ok ? "ok" : "failed"} in {status.build.duration_ms} ms
           </span>
         )}
-        <button className="btn sm" onClick={() => useStore.getState().build()} title="Build only">
+        <button className="btn sm" onClick={() => { clientRef.current?.didSave(active); void useStore.getState().build(); }} title="Build only">
           <Icon name="build" size={12} /> Build
         </button>
-        <button className="btn sm primary" onClick={() => useStore.getState().run()} title="Compile and run">
+        <button className="btn sm primary" onClick={() => { clientRef.current?.didSave(active); void useStore.getState().run(); }} title="Compile and run">
           <Icon name="play" size={11} /> Run
         </button>
       </div>
@@ -123,7 +195,11 @@ export function CodePanel() {
           theme="pibench"
           value={code}
           onMount={onMount}
-          onChange={(v) => setCode(active, v ?? "")}
+          onChange={(v) => {
+            const value = v ?? "";
+            setCode(active, value);
+            sync(active, value);
+          }}
           loading={<div className="console-empty">Loading editor…</div>}
           options={{
             fontFamily:

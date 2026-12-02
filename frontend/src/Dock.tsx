@@ -90,7 +90,11 @@ export function Dock() {
         </div>
       </div>
       <div className="dock-body">
-        {tab === "code" && <CodePanel />}
+        {/* Keep the editor (and clangd) mounted while another dock tab is
+            visible: switching tabs must not kill the language server. */}
+        <div style={{ display: tab === "code" ? "block" : "none", height: "100%" }}>
+          <CodePanel />
+        </div>
         {tab === "console" && <ConsolePanel />}
         {tab === "gpio" && <GpioPanel />}
         {tab === "scope" && <ScopePanel />}
