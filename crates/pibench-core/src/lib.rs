@@ -9,6 +9,7 @@ pub mod engine;
 pub mod library;
 pub mod model;
 pub mod netlist;
+pub mod protocol;
 pub mod runtime;
 
 pub use circuit::{Circuit, LiveState, PinState, Solved};

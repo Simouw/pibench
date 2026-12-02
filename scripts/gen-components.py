@@ -543,6 +543,112 @@ def main():
         ]),
     ))
 
+    # --------------------------------------------------------- converters
+    entries.append(dip_part(
+        "mcp3008", "MCP3008 10-bit SPI ADC", "Converters", ["adc", "spi", "mcp3008", "10-bit", "analog"],
+        "8-channel 10-bit successive-approximation ADC. Channel voltages are sampled from the connected nets; the 3-byte SPI transaction returns the real conversion.",
+        {"model": "mcp3008", "params": {"channel": 0}},
+        left=[(f"ch{i}", f"CH{i}") for i in range(8)],
+        right=[("vdd", "VDD"), ("vref", "VREF"), ("agnd", "AGND"), ("clk", "CLK"), ("miso", "DOUT"), ("mosi", "DIN"), ("cs", "CS"), ("gnd", "DGND")],
+        properties={"family": "ADC", "resolution": "10 bit", "channels": "8"},
+        pin_types={**{f"ch{i}": "analog" for i in range(8)}, "clk": "input", "cs": "input", "mosi": "input", "miso": "output", "vdd": "power", "vref": "power", "agnd": "ground", "gnd": "ground"},
+        parameters=[param("channel", "SPI channel", 0, 0, 1)],
+    ))
+    entries.append(module_part(
+        "ads1115", "ADS1115 16-bit I2C ADC", "Converters", ["adc", "i2c", "ads1115", "16-bit", "analog"],
+        "4-channel 16-bit delta-sigma ADC. The conversion register is computed from the selected input voltage, PGA and the connected nets.",
+        {"model": "ads1115", "params": {"address": 72}},
+        [("vdd", "VDD"), ("gnd", "GND"), ("scl", "SCL"), ("sda", "SDA"), ("addr", "ADDR"), ("alert", "ALRT"), ("a0", "A0"), ("a1", "A1"), ("a2", "A2"), ("a3", "A3")],
+        properties={"family": "ADC", "resolution": "16 bit", "channels": "4"},
+        pin_types={"vdd": "power", "gnd": "ground", "scl": "input", "sda": "bidirectional", "a0": "analog", "a1": "analog", "a2": "analog", "a3": "analog"},
+        parameters=[param("address", "I2C address", 72, 0, 127)],
+        width=130, height=132,
+    ))
+    entries.append(module_part(
+        "pcf8574", "PCF8574 8-bit I2C expander", "Converters", ["gpio expander", "i2c", "pcf8574", "8-bit"],
+        "8-bit quasi-bidirectional I2C port expander. A write drives the P0..P7 nets; a read returns the latch value.",
+        {"model": "pcf8574", "params": {"address": 39}},
+        [("vdd", "VDD"), ("gnd", "GND"), ("scl", "SCL"), ("sda", "SDA"), ("int", "INT")] + [(f"p{i}", f"P{i}") for i in range(8)],
+        properties={"family": "GPIO expander", "channels": "8"},
+        pin_types={"vdd": "power", "gnd": "ground", "scl": "input", "sda": "bidirectional", **{f"p{i}": "bidirectional" for i in range(8)}},
+        parameters=[param("address", "I2C address", 39, 0, 127)],
+        width=140, height=126,
+    ))
+    entries.append(dip_part(
+        "mcp23017", "MCP23017 16-bit I2C expander", "Converters", ["gpio expander", "i2c", "mcp23017", "16-bit"],
+        "16-bit I2C GPIO expander. IODIR/OLAT/GPIO registers are implemented; output pins drive their nets and input pins read them.",
+        {"model": "mcp23017", "params": {"address": 32}},
+        left=[(f"io{i}", f"IO{i}") for i in range(8)],
+        right=[(f"io{i}", f"IO{i}") for i in range(8, 16)] + [("sda", "SDA"), ("scl", "SCL"), ("vdd", "VDD"), ("gnd", "GND")],
+        properties={"family": "GPIO expander", "channels": "16"},
+        pin_types={**{f"io{i}": "bidirectional" for i in range(16)}, "sda": "bidirectional", "scl": "input", "vdd": "power", "gnd": "ground"},
+        parameters=[param("address", "I2C address", 32, 0, 127)],
+        width=170,
+    ))
+    entries.append(dip_part(
+        "shift74hc595", "74HC595 shift register", "Converters", ["shift register", "spi", "595", "serial", "74hc"],
+        "8-bit serial-in/parallel-out shift register with output latch. DS/SHCP/STCP are also usable from bit-banged GPIO code.",
+        {"model": "shift74hc595", "params": {"channel": 0}},
+        left=[(f"q{i}", f"Q{i}") for i in range(8)],
+        right=[("ds", "DS"), ("shcp", "SHCP"), ("stcp", "STCP"), ("oe", "OE"), ("mr", "MR"), ("vcc", "VCC"), ("gnd", "GND")],
+        properties={"family": "Shift register", "outputs": "8"},
+        pin_types={**{f"q{i}": "output" for i in range(8)}, "ds": "input", "shcp": "input", "stcp": "input", "oe": "input", "mr": "input", "vcc": "power", "gnd": "ground"},
+        parameters=[param("channel", "SPI channel", 0, 0, 1)],
+    ))
+    entries.append(module_part(
+        "mcp4725", "MCP4725 12-bit I2C DAC", "Converters", ["dac", "i2c", "mcp4725", "12-bit", "analog"],
+        "12-bit I2C digital-to-analog converter. The OUT net is driven at the real converted voltage.",
+        {"model": "mcp4725", "params": {"address": 96}},
+        [("vdd", "VDD"), ("gnd", "GND"), ("scl", "SCL"), ("sda", "SDA"), ("out", "OUT")],
+        properties={"family": "DAC", "resolution": "12 bit"},
+        pin_types={"vdd": "power", "gnd": "ground", "scl": "input", "sda": "bidirectional", "out": "analog"},
+        parameters=[param("address", "I2C address", 96, 0, 127)],
+        width=120, height=112,
+    ))
+    entries.append(module_part(
+        "pca9685", "PCA9685 16-channel PWM driver", "Converters", ["pwm", "i2c", "pca9685", "servo", "led driver"],
+        "16-channel 12-bit I2C PWM controller. Each PWMx net carries the configured duty cycle.",
+        {"model": "pca9685", "params": {"address": 64}},
+        [("vdd", "VDD"), ("gnd", "GND"), ("scl", "SCL"), ("sda", "SDA")] + [(f"pwm{i}", f"PWM{i}") for i in range(16)],
+        properties={"family": "PWM driver", "channels": "16"},
+        pin_types={"vdd": "power", "gnd": "ground", "scl": "input", "sda": "bidirectional", **{f"pwm{i}": "output" for i in range(16)}},
+        parameters=[param("address", "I2C address", 64, 0, 127)],
+        width=210, height=130,
+    ))
+
+    # ----------------------------------------------------------- displays
+    entries.append(module_part(
+        "ssd1306", "SSD1306 128x64 I2C OLED", "Display", ["oled", "ssd1306", "i2c", "display", "128x64"],
+        "128x64 monochrome OLED. Command and data streams are decoded into a real framebuffer; the pixel count is reported to the UI.",
+        {"model": "ssd1306", "params": {"address": 60}},
+        [("vdd", "VDD"), ("gnd", "GND"), ("scl", "SCL"), ("sda", "SDA")],
+        properties={"family": "OLED", "resolution": "128x64"},
+        pin_types={"vdd": "power", "gnd": "ground", "scl": "input", "sda": "bidirectional"},
+        parameters=[param("address", "I2C address", 60, 0, 127)],
+        width=120, height=110, style="display",
+    ))
+    entries.append(module_part(
+        "lcd1602-i2c", "LCD1602 I2C display", "Display", ["lcd", "1602", "i2c", "hd44780", "display"],
+        "16x2 character LCD with a PCF8574 I2C backpack. The 4-bit HD44780 command/data protocol is decoded into the visible text.",
+        {"model": "lcd1602", "params": {"address": 39}},
+        [("vdd", "VDD"), ("gnd", "GND"), ("scl", "SCL"), ("sda", "SDA")],
+        properties={"family": "LCD", "format": "16x2"},
+        pin_types={"vdd": "power", "gnd": "ground", "scl": "input", "sda": "bidirectional"},
+        parameters=[param("address", "I2C address", 39, 0, 127)],
+        width=150, height=100, style="display",
+    ))
+
+    # ------------------------------------------------------------ serial
+    entries.append(module_part(
+        "uart-terminal", "Virtual UART terminal", "Communication", ["uart", "serial", "terminal", "console"],
+        "Virtual serial peer. Bytes written by serialPuts/serialPrintf appear here; bytes sent from the terminal are returned by serialGetchar.",
+        {"model": "uart_terminal", "params": {}},
+        [("tx", "TX"), ("rx", "RX"), ("gnd", "GND")],
+        properties={"family": "Serial terminal"},
+        pin_types={"tx": "output", "rx": "input", "gnd": "ground"},
+        width=120, height=100,
+    ))
+
     # ------------------------------------------------------------- power
     entries.append(write_part(
         "ground", "Ground", "Power", ["ground", "gnd", "reference", "0v"],

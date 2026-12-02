@@ -1,0 +1,105 @@
+{
+  "id": "mcp4725",
+  "name": "MCP4725 12-bit I2C DAC",
+  "category": "Converters",
+  "keywords": [
+    "dac",
+    "i2c",
+    "mcp4725",
+    "12-bit",
+    "analog"
+  ],
+  "description": "12-bit I2C digital-to-analog converter. The OUT net is driven at the real converted voltage.",
+  "image": "mcp4725/part.svg",
+  "width": 120,
+  "height": 112,
+  "body": [
+    60.0,
+    42.0
+  ],
+  "terminals": [
+    {
+      "id": "vdd",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 14.0,
+      "y": 104,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 37.0,
+      "y": 104,
+      "kind": "pin"
+    },
+    {
+      "id": "scl",
+      "label": "SCL",
+      "name": "SCL",
+      "x": 60.0,
+      "y": 104,
+      "kind": "pin"
+    },
+    {
+      "id": "sda",
+      "label": "SDA",
+      "name": "SDA",
+      "x": 83.0,
+      "y": 104,
+      "kind": "pin"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "name": "OUT",
+      "x": 106.0,
+      "y": 104,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "mcp4725",
+    "params": {
+      "address": 96
+    }
+  },
+  "properties": {
+    "family": "DAC",
+    "resolution": "12 bit"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "mcp4725.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "vdd": "power",
+    "gnd": "ground",
+    "scl": "input",
+    "sda": "bidirectional",
+    "out": "analog"
+  },
+  "parameters": [
+    {
+      "key": "address",
+      "label": "I2C address",
+      "kind": "number",
+      "default": 96,
+      "unit": "",
+      "min": 0,
+      "max": 127
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "MCP4725 12-bit I2C DAC"
+  }
+}

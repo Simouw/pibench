@@ -75,6 +75,7 @@ pub fn build(
     ind_i: &FxHashMap<String, f64>,
     time_s: f64,
     dig: &crate::digital::DigitalState,
+    prot: &crate::protocol::ProtocolState,
 ) -> Result<AnalogBuild, String> {
     let ground = c.netlist.ground_net.ok_or_else(|| {
         "analog simulation needs a ground reference (a Raspberry Pi GND or a ground symbol)"
@@ -336,6 +337,41 @@ pub fn build(
             alters.push((format!("Vdig{i}_{k}"), if level { 3.3 } else { 0.0 }));
             used.insert(*net);
             interesting.insert(*net);
+        }
+    }
+
+    // Protocol device pins are real drivers in the analog netlist too.
+    for (i, cfg) in c.protocols.iter().enumerate() {
+        for (k, net) in cfg.outputs.iter().enumerate() {
+            let Some(level) = prot.output_level(&cfg.component, k) else {
+                continue;
+            };
+            let nd = node(*net, ground);
+            lines.push(format!("Vpr{i}_{k} nspr{i}_{k} 0 0"));
+            lines.push(format!("Rpr{i}_{k} nspr{i}_{k} {nd} 25"));
+            alters.push((format!("Vpr{i}_{k}"), if level { 3.3 } else { 0.0 }));
+            used.insert(*net);
+            interesting.insert(*net);
+        }
+        for (k, net) in cfg.analog_outputs.iter().enumerate() {
+            let v = prot.analog_value(&cfg.component, k);
+            let nd = node(*net, ground);
+            lines.push(format!("Vpa{i}_{k} nspa{i}_{k} 0 0"));
+            lines.push(format!("Rpa{i}_{k} nspa{i}_{k} {nd} 25"));
+            alters.push((format!("Vpa{i}_{k}"), v));
+            used.insert(*net);
+            interesting.insert(*net);
+        }
+        for (k, net) in cfg.pwm_outputs.iter().enumerate() {
+            if let Some(duty) = prot.pwm_duty(&cfg.component, k) {
+                let nd = node(*net, ground);
+                lines.push(format!("Vpp{i}_{k} nspp{i}_{k} 0 0"));
+                lines.push(format!("Rpp{i}_{k} nspp{i}_{k} {nd} 25"));
+                // average of the PWM waveform, as a slow load sees it
+                alters.push((format!("Vpp{i}_{k}"), 3.3 * duty));
+                used.insert(*net);
+                interesting.insert(*net);
+            }
         }
     }
 

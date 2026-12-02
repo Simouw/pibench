@@ -1,0 +1,96 @@
+{
+  "id": "lcd1602-i2c",
+  "name": "LCD1602 I2C display",
+  "category": "Display",
+  "keywords": [
+    "lcd",
+    "1602",
+    "i2c",
+    "hd44780",
+    "display"
+  ],
+  "description": "16x2 character LCD with a PCF8574 I2C backpack. The 4-bit HD44780 command/data protocol is decoded into the visible text.",
+  "image": "lcd1602-i2c/part.svg",
+  "width": 150,
+  "height": 100,
+  "body": [
+    75.0,
+    36.0
+  ],
+  "terminals": [
+    {
+      "id": "vdd",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 14.0,
+      "y": 92,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 54.666666666666664,
+      "y": 92,
+      "kind": "pin"
+    },
+    {
+      "id": "scl",
+      "label": "SCL",
+      "name": "SCL",
+      "x": 95.33333333333333,
+      "y": 92,
+      "kind": "pin"
+    },
+    {
+      "id": "sda",
+      "label": "SDA",
+      "name": "SDA",
+      "x": 136.0,
+      "y": 92,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "lcd1602",
+    "params": {
+      "address": 39
+    }
+  },
+  "properties": {
+    "family": "LCD",
+    "format": "16x2"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "lcd1602-i2c.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "vdd": "power",
+    "gnd": "ground",
+    "scl": "input",
+    "sda": "bidirectional"
+  },
+  "parameters": [
+    {
+      "key": "address",
+      "label": "I2C address",
+      "kind": "number",
+      "default": 39,
+      "unit": "",
+      "min": 0,
+      "max": 127
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "LCD1602 I2C display"
+  }
+}

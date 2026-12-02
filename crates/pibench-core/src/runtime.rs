@@ -1225,9 +1225,9 @@ fn serve_connection(stream: IpcStream, bus: Bus, engine: EngineHandle) {
             }
         };
         let is_bye = matches!(req.op, Op::Bye);
-        let result = engine.ipc(req.op);
+        let result = engine.ipc_full(req.op);
         let reply = match result {
-            Ok(value) => Reply::ok(req.id, Some(value)),
+            Ok(r) => Reply::bytes(req.id, Some(r.value), r.data),
             Err(e) => Reply::err(req.id, e),
         };
         if let Ok(mut v) = serde_json::to_vec(&reply) {

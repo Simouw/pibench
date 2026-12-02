@@ -96,6 +96,8 @@ typedef struct {
   int ready;
   int ok;
   long value;
+  unsigned char data[512];
+  int data_len;
   char error[512];
 } pending_t;
 
@@ -345,12 +347,19 @@ static char *find_key(jsmntok_t *toks, int ntok, const char *json,
   return NULL;
 }
 
-static void complete_pending(uint64_t id, int ok, long value, const char *err) {
+static void complete_pending(uint64_t id, int ok, long value, const char *err,
+                             const unsigned char *data, int data_len) {
   pthread_mutex_lock(&g_pend_lock);
   pending_t *s = &g_pend[id % PEND_SLOTS];
   if (s->busy && s->id == id) {
     s->ok = ok;
     s->value = value;
+    s->data_len = data_len;
+    if (data && data_len > 0) {
+      if (data_len > (int)sizeof s->data) data_len = (int)sizeof s->data;
+      memcpy(s->data, data, (size_t)data_len);
+      s->data_len = data_len;
+    }
     s->ready = 1;
     if (err)
       snprintf(s->error, sizeof s->error, "%s", err);
@@ -401,7 +410,20 @@ static void handle_line(char *line, jsmntok_t *toks, int ntok) {
   char *pok = find_key(toks, ntok, line, "ok");
   int ok = pok && strncmp(pok, "true", 4) == 0;
   char *pval = find_key(toks, ntok, line, "value");
+  char *pdata = find_key(toks, ntok, line, "data");
   char *perr = find_key(toks, ntok, line, "error");
+  unsigned char data[512];
+  int data_len = 0;
+  if (pdata && *pdata == '[') {
+    char *q = pdata + 1;
+    while (*q && *q != ']' && data_len < (int)sizeof data) {
+      while (*q == ' ' || *q == '\t' || *q == ',')
+        q++;
+      if (*q == ']' || !*q)
+        break;
+      data[data_len++] = (unsigned char)strtoul(q, &q, 10);
+    }
+  }
   char errbuf[512] = {0};
   if (perr && *perr == '"') {
     size_t o = 0;
@@ -419,7 +441,7 @@ static void handle_line(char *line, jsmntok_t *toks, int ntok) {
     }
   }
   complete_pending(id, ok, pval ? strtol(pval, NULL, 10) : 0,
-                   perr ? errbuf : NULL);
+                   perr ? errbuf : NULL, data, data_len);
 }
 
 static void *reader_thread(void *arg) {
@@ -607,6 +629,7 @@ static int rpc(const char *body, long *out, char *errbuf, size_t errlen) {
   s->ready = 0;
   s->ok = 0;
   s->value = 0;
+  s->data_len = 0;
   s->error[0] = 0;
   pthread_mutex_unlock(&g_pend_lock);
 
@@ -675,6 +698,84 @@ static int rpc_checked(const char *body, long *out, const char *what) {
     return -1;
   }
   return 0;
+}
+
+/* Send a request and copy the reply's byte array into out.
+ * Returns the number of bytes, or -1 on failure. */
+static int rpc_bytes(const char *body, unsigned char *out, int outcap,
+                     long *value, const char *what) {
+  if (!g_connected)
+    return -1;
+  char msg[IO_BUF];
+  pthread_mutex_lock(&g_pend_lock);
+  uint64_t id = g_next_id++;
+  int slot = (int)(id % PEND_SLOTS);
+  for (int i = 0; i < PEND_SLOTS; i++) {
+    int cand = (slot + i) % PEND_SLOTS;
+    if (!g_pend[cand].busy) {
+      slot = cand;
+      break;
+    }
+  }
+  pending_t *s = &g_pend[slot];
+  if (s->busy) {
+    pthread_mutex_unlock(&g_pend_lock);
+    return -1;
+  }
+  s->busy = 1;
+  s->id = id;
+  s->ready = 0;
+  s->ok = 0;
+  s->value = 0;
+  s->data_len = 0;
+  s->error[0] = 0;
+  pthread_mutex_unlock(&g_pend_lock);
+  int n = snprintf(msg, sizeof msg, "{\"id\":%llu,%s}\n",
+                   (unsigned long long)id, body);
+  if (n <= 0 || (size_t)n >= sizeof msg) {
+    pthread_mutex_lock(&g_pend_lock);
+    s->busy = 0;
+    pthread_mutex_unlock(&g_pend_lock);
+    return -1;
+  }
+  pthread_mutex_lock(&g_write_lock);
+  int wrc = write_all(msg, (size_t)n);
+  pthread_mutex_unlock(&g_write_lock);
+  if (wrc != 0) {
+    pthread_mutex_lock(&g_pend_lock);
+    s->busy = 0;
+    pthread_mutex_unlock(&g_pend_lock);
+    return -1;
+  }
+  pthread_mutex_lock(&g_pend_lock);
+  while (!s->ready) {
+    if (!g_connected)
+      break;
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    ts.tv_sec += 5;
+    if (pthread_cond_timedwait(&g_pend_cv, &g_pend_lock, &ts) == ETIMEDOUT)
+      break;
+  }
+  int ok = s->ready && s->ok;
+  int len = s->data_len;
+  char err[512];
+  snprintf(err, sizeof err, "%s", s->error);
+  if (value)
+    *value = s->value;
+  if (ok && out && outcap > 0) {
+    if (len > outcap)
+      len = outcap;
+    memcpy(out, s->data, (size_t)len);
+  }
+  s->busy = 0;
+  pthread_mutex_unlock(&g_pend_lock);
+  if (!ok) {
+    if (err[0])
+      fprintf(stderr, "pibench-wiringpi: %s: %s\n", what, err);
+    return -1;
+  }
+  return len;
 }
 
 static void vdiag_send(const char *level, const char *msg) {
@@ -1119,102 +1220,181 @@ void setPadDrive(int group, int value) {
 }
 
 int softToneCreate(int pin) {
+  require_setup("softToneCreate");
   (void)pin;
-  vdiag("softToneCreate() is not supported by the V0 virtual laboratory");
-  return -1;
+  return 0;
 }
 void softToneWrite(int pin, int freq) {
-  (void)pin;
-  (void)freq;
-  vdiag("softToneWrite() is not supported by the V0 virtual laboratory");
+  require_setup("softToneWrite");
+  char body[128];
+  snprintf(body, sizeof body, "\"op\":\"tone_write\",\"pin\":%d,\"frequency\":%d",
+           pin, freq);
+  rpc_void(body);
 }
-void softToneStop(int pin) {
-  (void)pin;
-  vdiag("softToneStop() is not supported by the V0 virtual laboratory");
-}
+void softToneStop(int pin) { softToneWrite(pin, 0); }
+
+/* ------------------------------------------------------------------ */
+/* I2C                                                                 */
+/* ------------------------------------------------------------------ */
 
 int wiringPiI2CSetup(int devId) {
-  (void)devId;
-  vdiag("I2C is not supported by the V0 virtual laboratory");
-  return -1;
+  require_setup("wiringPiI2CSetup");
+  long fd = -1;
+  char body[128];
+  snprintf(body, sizeof body, "\"op\":\"i2c_setup\",\"dev_id\":%d", devId);
+  if (rpc_checked(body, &fd, "wiringPiI2CSetup") != 0)
+    return -1;
+  return (int)fd;
 }
 int wiringPiI2CRead(int fd) {
-  (void)fd;
-  return -1;
+  long v = -1;
+  char body[128];
+  snprintf(body, sizeof body, "\"op\":\"i2c_read\",\"fd\":%d,\"len\":1", fd);
+  if (rpc_checked(body, &v, "wiringPiI2CRead") != 0)
+    return -1;
+  return (int)v;
 }
 int wiringPiI2CWrite(int fd, int data) {
-  (void)fd;
-  (void)data;
-  return -1;
+  char body[160];
+  snprintf(body, sizeof body,
+           "\"op\":\"i2c_write\",\"fd\":%d,\"data\":[%d]", fd, data & 0xFF);
+  return rpc_checked(body, NULL, "wiringPiI2CWrite");
 }
 int wiringPiI2CWriteReg8(int fd, int reg, int value) {
-  (void)fd;
-  (void)reg;
-  (void)value;
-  return -1;
+  char body[192];
+  snprintf(body, sizeof body,
+           "\"op\":\"i2c_write_reg8\",\"fd\":%d,\"reg\":%d,\"value\":%d", fd,
+           reg & 0xFF, value & 0xFF);
+  return rpc_checked(body, NULL, "wiringPiI2CWriteReg8");
 }
 int wiringPiI2CWriteReg16(int fd, int reg, int value) {
-  (void)fd;
-  (void)reg;
-  (void)value;
-  return -1;
+  char body[192];
+  snprintf(body, sizeof body,
+           "\"op\":\"i2c_write_reg16\",\"fd\":%d,\"reg\":%d,\"value\":%d", fd,
+           reg & 0xFF, value & 0xFFFF);
+  return rpc_checked(body, NULL, "wiringPiI2CWriteReg16");
 }
 int wiringPiI2CReadReg8(int fd, int reg) {
-  (void)fd;
-  (void)reg;
-  return -1;
+  long v = -1;
+  char body[192];
+  snprintf(body, sizeof body,
+           "\"op\":\"i2c_read_reg8\",\"fd\":%d,\"reg\":%d", fd, reg & 0xFF);
+  if (rpc_checked(body, &v, "wiringPiI2CReadReg8") != 0)
+    return -1;
+  return (int)v;
 }
 int wiringPiI2CReadReg16(int fd, int reg) {
-  (void)fd;
-  (void)reg;
-  return -1;
+  long v = -1;
+  char body[192];
+  snprintf(body, sizeof body,
+           "\"op\":\"i2c_read_reg16\",\"fd\":%d,\"reg\":%d", fd, reg & 0xFF);
+  if (rpc_checked(body, &v, "wiringPiI2CReadReg16") != 0)
+    return -1;
+  return (int)v;
 }
+
+/* ------------------------------------------------------------------ */
+/* SPI                                                                 */
+/* ------------------------------------------------------------------ */
+
+int wiringPiSPISetupMode(int channel, int speed, int mode);
 
 int wiringPiSPISetup(int channel, int speed) {
-  (void)channel;
-  (void)speed;
-  vdiag("SPI is not supported by the V0 virtual laboratory");
-  return -1;
+  return wiringPiSPISetupMode(channel, speed, 0);
 }
 int wiringPiSPISetupMode(int channel, int speed, int mode) {
-  (void)channel;
-  (void)speed;
-  (void)mode;
-  return wiringPiSPISetup(channel, speed);
+  require_setup("wiringPiSPISetup");
+  long v = -1;
+  char body[192];
+  snprintf(body, sizeof body,
+           "\"op\":\"spi_setup\",\"channel\":%d,\"speed\":%d,\"mode\":%d",
+           channel, speed, mode);
+  if (rpc_checked(body, &v, "wiringPiSPISetup") != 0)
+    return -1;
+  return (int)v;
 }
 int wiringPiSPIDataRW(int channel, unsigned char *data, int len) {
-  (void)channel;
-  (void)data;
-  (void)len;
-  return -1;
+  if (!data || len <= 0 || len > 480)
+    return -1;
+  char body[4096];
+  int off = snprintf(body, sizeof body,
+                     "\"op\":\"spi_data_rw\",\"channel\":%d,\"data\":[", channel);
+  for (int i = 0; i < len && off < (int)sizeof body - 8; i++) {
+    off += snprintf(body + off, sizeof body - (size_t)off, "%s%d",
+                    i ? "," : "", data[i]);
+  }
+  snprintf(body + off, sizeof body - (size_t)off, "]");
+  int n = rpc_bytes(body, data, len, NULL, "wiringPiSPIDataRW");
+  return n < 0 ? -1 : n;
 }
 
+/* ------------------------------------------------------------------ */
+/* serial                                                              */
+/* ------------------------------------------------------------------ */
+
 int serialOpen(const char *device, int baud) {
-  (void)device;
-  (void)baud;
-  vdiag("serialOpen() is not supported by the V0 virtual laboratory");
-  return -1;
+  require_setup("serialOpen");
+  char esc[256];
+  json_escape(device ? device : "", esc, sizeof esc);
+  long fd = -1;
+  char body[512];
+  snprintf(body, sizeof body,
+           "\"op\":\"serial_open\",\"device\":\"%s\",\"baud\":%d", esc,
+           baud);
+  if (rpc_checked(body, &fd, "serialOpen") != 0)
+    return -1;
+  return (int)fd;
 }
-void serialClose(int fd) { (void)fd; }
+void serialClose(int fd) {
+  char body[128];
+  snprintf(body, sizeof body, "\"op\":\"serial_close\",\"fd\":%d", fd);
+  rpc_void(body);
+}
 void serialPutchar(int fd, unsigned char c) {
-  (void)fd;
-  (void)c;
+  char body[160];
+  snprintf(body, sizeof body,
+           "\"op\":\"serial_write\",\"fd\":%d,\"data\":[%u]", fd, c);
+  rpc_void(body);
 }
 void serialPuts(int fd, const char *s) {
-  (void)fd;
-  (void)s;
+  if (!s)
+    return;
+  size_t len = strlen(s);
+  if (len > 4000)
+    len = 4000;
+  char body[8192];
+  int off = snprintf(body, sizeof body,
+                     "\"op\":\"serial_write\",\"fd\":%d,\"data\":[", fd);
+  for (size_t i = 0; i < len && off < (int)sizeof body - 8; i++) {
+    off += snprintf(body + off, sizeof body - (size_t)off, "%s%u",
+                    i ? "," : "", (unsigned char)s[i]);
+  }
+  snprintf(body + off, sizeof body - (size_t)off, "]");
+  rpc_void(body);
 }
 void serialPrintf(int fd, const char *fmt, ...) {
-  (void)fd;
-  (void)fmt;
+  char buf[4096];
+  va_list ap;
+  va_start(ap, fmt);
+  vsnprintf(buf, sizeof buf, fmt, ap);
+  va_end(ap);
+  serialPuts(fd, buf);
 }
 int serialDataAvail(int fd) {
-  (void)fd;
-  return -1;
+  long v = 0;
+  char body[128];
+  snprintf(body, sizeof body, "\"op\":\"serial_avail\",\"fd\":%d", fd);
+  if (rpc_checked(body, &v, "serialDataAvail") != 0)
+    return -1;
+  return (int)v;
 }
 int serialGetchar(int fd) {
-  (void)fd;
-  return -1;
+  long v = -1;
+  char body[128];
+  snprintf(body, sizeof body, "\"op\":\"serial_read\",\"fd\":%d", fd);
+  if (rpc_checked(body, &v, "serialGetchar") != 0)
+    return -1;
+  return (int)v;
 }
 
 /* ------------------------------------------------------------------ */

@@ -190,6 +190,8 @@ pub struct Circuit {
     pub signals: Vec<SignalCfg>,
     /// Registered digital kernels (gates, flip-flops, counters, displays, ...).
     pub digital: Vec<crate::digital::DigitalCfg>,
+    /// I2C/SPI protocol devices.
+    pub protocols: Vec<crate::protocol::ProtocolCfg>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -268,6 +270,7 @@ impl Circuit {
         let mut pots = Vec::new();
         let mut signals = Vec::new();
         let mut digital = Vec::new();
+        let mut protocols = Vec::new();
         let mut per_instance: Vec<Option<Arc<ComponentManifest>>> =
             vec![None; project.components.len()];
 
@@ -539,7 +542,14 @@ impl Circuit {
                 // Power symbols are handled by the netlist (rails/ground).
                 "ground" | "vcc" | "dc_supply" | "ac_source" => {}
                 other => {
-                    if let Some(res) =
+                    if let Some(res) = crate::protocol::build_cfg(&inst.id, inst, &man, &|id| {
+                        netlist.net_of(ci, id)
+                    }) {
+                        match res {
+                            Ok(cfg) => protocols.push(cfg),
+                            Err(d) => diagnostics.push(d),
+                        }
+                    } else if let Some(res) =
                         crate::digital::build_cfg(&inst.id, &man, &|id| netlist.net_of(ci, id))
                     {
                         match res {
@@ -613,6 +623,8 @@ impl Circuit {
             }
         }
 
+        diagnostics.extend(crate::protocol::take_warnings());
+
         Self {
             netlist,
             manifests: per_instance,
@@ -628,6 +640,7 @@ impl Circuit {
             pots,
             signals,
             digital,
+            protocols,
             diagnostics,
         }
     }
@@ -645,6 +658,10 @@ pub struct LiveState {
     pub pots: FxHashMap<String, f64>,
     /// runtime logic-input states for interactive digital sources
     pub logic: FxHashMap<String, bool>,
+    /// tone frequency in Hz per BCM pin (buzzers)
+    pub tones: FxHashMap<i32, i32>,
+    /// UART text injected from the terminal panel
+    pub uart: Vec<u8>,
 }
 
 #[derive(Debug, Clone)]
@@ -931,6 +948,7 @@ fn build_elements(
     led_on: &[bool],
     vdd: f64,
     dig: &crate::digital::DigitalState,
+    prot: &crate::protocol::ProtocolState,
 ) -> Elements {
     let nl = &c.netlist;
     let mut els: Vec<RawEl> = Vec::new();
@@ -1071,6 +1089,48 @@ fn build_elements(
             },
         });
     }
+    // Protocol devices expose real pins: push-pull expander outputs, DAC
+    // voltages and PWM waveforms (as peak/average sources).
+    for cfg in &c.protocols {
+        for (i, net) in cfg.outputs.iter().enumerate() {
+            if let Some(level) = prot.output_level(&cfg.component, i) {
+                els.push(RawEl {
+                    a: *net,
+                    b: ground,
+                    kind: ElKind::V {
+                        v_peak: if level { vdd } else { 0.0 },
+                        v_avg: if level { vdd } else { 0.0 },
+                        r: GPIO_R_ON,
+                    },
+                });
+            }
+        }
+        for (i, net) in cfg.analog_outputs.iter().enumerate() {
+            let v = prot.analog_value(&cfg.component, i);
+            els.push(RawEl {
+                a: *net,
+                b: ground,
+                kind: ElKind::V {
+                    v_peak: v,
+                    v_avg: v,
+                    r: GPIO_R_ON,
+                },
+            });
+        }
+        for (i, net) in cfg.pwm_outputs.iter().enumerate() {
+            if let Some(duty) = prot.pwm_duty(&cfg.component, i) {
+                els.push(RawEl {
+                    a: *net,
+                    b: ground,
+                    kind: ElKind::V {
+                        v_peak: if duty > 0.0 { vdd } else { 0.0 },
+                        v_avg: vdd * duty,
+                        r: GPIO_R_ON,
+                    },
+                });
+            }
+        }
+    }
     // Digital kernels drive their output nets like a real CMOS output: a
     // 25 ohm source to the local ground reference, or high impedance.
     for cfg in &c.digital {
@@ -1114,6 +1174,7 @@ fn solve_electrical(
     vdd: f64,
     settle_iterations: u32,
     dig: &crate::digital::DigitalState,
+    prot: &crate::protocol::ProtocolState,
 ) -> Solved {
     let ground = c.netlist.ground_net;
     let mut diagnostics: Vec<Diagnostic> = Vec::new();
@@ -1141,7 +1202,7 @@ fn solve_electrical(
     for _round in 0..rounds {
         // --- diode fixed point using the peak model
         for _ in 0..7 {
-            let built = build_elements(c, pins, live, &drivers, &led_on, vdd, dig);
+            let built = build_elements(c, pins, live, &drivers, &led_on, vdd, dig, prot);
             let (m, vp) = solve_network(&built.els, ground, Variant::PeakDiode);
             let mut changed = false;
             for (i, led) in c.leds.iter().enumerate() {
@@ -1159,7 +1220,7 @@ fn solve_electrical(
             }
         }
 
-        let built = build_elements(c, pins, live, &drivers, &led_on, vdd, dig);
+        let built = build_elements(c, pins, live, &drivers, &led_on, vdd, dig, prot);
         let (m, vp) = solve_network(&built.els, ground, Variant::PeakDiode);
 
         // --- driver outputs
@@ -1256,7 +1317,7 @@ fn solve_electrical(
     }
 
     // ---- final solves with the converged state
-    let built = build_elements(c, pins, live, &drivers, &led_on, vdd, dig);
+    let built = build_elements(c, pins, live, &drivers, &led_on, vdd, dig, prot);
     let (m, peak_nl) = solve_network(&built.els, ground, Variant::PeakDiode);
     let (_, peak_lin) = solve_network(&built.els, ground, Variant::PeakLinear);
     let (_, avg_lin) = solve_network(&built.els, ground, Variant::AvgLinear);
@@ -1562,7 +1623,8 @@ pub fn solve(
     settle_iterations: u32,
 ) -> Solved {
     let mut dig = DigitalState::default();
-    solve_with(c, pins, live, vdd, settle_iterations, &mut dig, 0.0)
+    let prot = crate::protocol::ProtocolState::default();
+    solve_with(c, pins, live, vdd, settle_iterations, &mut dig, &prot, 0.0)
 }
 
 /// Full mixed digital/electrical settle.
@@ -1579,9 +1641,10 @@ pub fn solve_with(
     vdd: f64,
     settle_iterations: u32,
     dig: &mut DigitalState,
+    prot: &crate::protocol::ProtocolState,
     now_s: f64,
 ) -> Solved {
-    let mut solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig);
+    let mut solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig, prot);
     if c.digital.is_empty() {
         return solved;
     }
@@ -1589,7 +1652,7 @@ pub fn solve_with(
         dig.ensure(cfg);
     }
     for _outer in 0..32 {
-        solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig);
+        solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig, prot);
         let mut levels = logic_levels(c, &solved, vdd);
         // Converge the combinational network with sequential state frozen.
         let mut converged = false;
@@ -1599,7 +1662,7 @@ pub fn solve_with(
                 converged = true;
                 break;
             }
-            solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig);
+            solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig, prot);
             levels = logic_levels(c, &solved, vdd);
         }
         if !converged {
@@ -1615,7 +1678,7 @@ pub fn solve_with(
             break;
         }
     }
-    solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig);
+    solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig, prot);
     // Refresh reports against the final electrical state.  The last evaluation
     // inside the loop may have run before the final solve.
     {
@@ -1624,7 +1687,7 @@ pub fn solve_with(
             if !crate::digital::evaluate_comb(&c.digital, dig, &levels, now_s, live) {
                 break;
             }
-            solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig);
+            solved = solve_electrical(c, pins, live, vdd, settle_iterations, dig, prot);
             levels = logic_levels(c, &solved, vdd);
         }
     }

@@ -1,0 +1,205 @@
+{
+  "id": "mcp3008",
+  "name": "MCP3008 10-bit SPI ADC",
+  "category": "Converters",
+  "keywords": [
+    "adc",
+    "spi",
+    "mcp3008",
+    "10-bit",
+    "analog"
+  ],
+  "description": "8-channel 10-bit successive-approximation ADC. Channel voltages are sampled from the connected nets; the 3-byte SPI transaction returns the real conversion.",
+  "image": "mcp3008/part.svg",
+  "width": 150,
+  "height": 156,
+  "body": [
+    75.0,
+    78.0
+  ],
+  "terminals": [
+    {
+      "id": "ch0",
+      "label": "CH0",
+      "name": "CH0",
+      "x": 6,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "ch1",
+      "label": "CH1",
+      "name": "CH1",
+      "x": 6,
+      "y": 38,
+      "kind": "pin"
+    },
+    {
+      "id": "ch2",
+      "label": "CH2",
+      "name": "CH2",
+      "x": 6,
+      "y": 54,
+      "kind": "pin"
+    },
+    {
+      "id": "ch3",
+      "label": "CH3",
+      "name": "CH3",
+      "x": 6,
+      "y": 70,
+      "kind": "pin"
+    },
+    {
+      "id": "ch4",
+      "label": "CH4",
+      "name": "CH4",
+      "x": 6,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "ch5",
+      "label": "CH5",
+      "name": "CH5",
+      "x": 6,
+      "y": 102,
+      "kind": "pin"
+    },
+    {
+      "id": "ch6",
+      "label": "CH6",
+      "name": "CH6",
+      "x": 6,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "ch7",
+      "label": "CH7",
+      "name": "CH7",
+      "x": 6,
+      "y": 134,
+      "kind": "pin"
+    },
+    {
+      "id": "vdd",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 144,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "vref",
+      "label": "VREF",
+      "name": "VREF",
+      "x": 144,
+      "y": 38,
+      "kind": "pin"
+    },
+    {
+      "id": "agnd",
+      "label": "AGND",
+      "name": "AGND",
+      "x": 144,
+      "y": 54,
+      "kind": "pin"
+    },
+    {
+      "id": "clk",
+      "label": "CLK",
+      "name": "CLK",
+      "x": 144,
+      "y": 70,
+      "kind": "pin"
+    },
+    {
+      "id": "miso",
+      "label": "DOUT",
+      "name": "DOUT",
+      "x": 144,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "mosi",
+      "label": "DIN",
+      "name": "DIN",
+      "x": 144,
+      "y": 102,
+      "kind": "pin"
+    },
+    {
+      "id": "cs",
+      "label": "CS",
+      "name": "CS",
+      "x": 144,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "DGND",
+      "name": "DGND",
+      "x": 144,
+      "y": 134,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "mcp3008",
+    "params": {
+      "channel": 0
+    }
+  },
+  "properties": {
+    "family": "ADC",
+    "resolution": "10 bit",
+    "channels": "8"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "mcp3008.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "ch0": "analog",
+    "ch1": "analog",
+    "ch2": "analog",
+    "ch3": "analog",
+    "ch4": "analog",
+    "ch5": "analog",
+    "ch6": "analog",
+    "ch7": "analog",
+    "clk": "input",
+    "cs": "input",
+    "mosi": "input",
+    "miso": "output",
+    "vdd": "power",
+    "vref": "power",
+    "agnd": "ground",
+    "gnd": "ground"
+  },
+  "parameters": [
+    {
+      "key": "channel",
+      "label": "SPI channel",
+      "kind": "number",
+      "default": 0,
+      "unit": "",
+      "min": 0,
+      "max": 1
+    }
+  ],
+  "schematic": {
+    "shape": "ic",
+    "width": 60,
+    "height": 50,
+    "label": "MCP3008 10-bit SPI ADC"
+  }
+}

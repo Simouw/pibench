@@ -1011,6 +1011,153 @@
       "image": "dc-supply/part.svg",
       "simulatable": true,
       "path": "dc-supply/component.json"
+    },
+    {
+      "id": "mcp3008",
+      "name": "MCP3008 10-bit SPI ADC",
+      "category": "Converters",
+      "keywords": [
+        "adc",
+        "spi",
+        "mcp3008",
+        "10-bit",
+        "analog"
+      ],
+      "image": "mcp3008/part.svg",
+      "simulatable": true,
+      "path": "mcp3008/component.json"
+    },
+    {
+      "id": "ads1115",
+      "name": "ADS1115 16-bit I2C ADC",
+      "category": "Converters",
+      "keywords": [
+        "adc",
+        "i2c",
+        "ads1115",
+        "16-bit",
+        "analog"
+      ],
+      "image": "ads1115/part.svg",
+      "simulatable": true,
+      "path": "ads1115/component.json"
+    },
+    {
+      "id": "pcf8574",
+      "name": "PCF8574 8-bit I2C expander",
+      "category": "Converters",
+      "keywords": [
+        "gpio expander",
+        "i2c",
+        "pcf8574",
+        "8-bit"
+      ],
+      "image": "pcf8574/part.svg",
+      "simulatable": true,
+      "path": "pcf8574/component.json"
+    },
+    {
+      "id": "mcp23017",
+      "name": "MCP23017 16-bit I2C expander",
+      "category": "Converters",
+      "keywords": [
+        "gpio expander",
+        "i2c",
+        "mcp23017",
+        "16-bit"
+      ],
+      "image": "mcp23017/part.svg",
+      "simulatable": true,
+      "path": "mcp23017/component.json"
+    },
+    {
+      "id": "shift74hc595",
+      "name": "74HC595 shift register",
+      "category": "Converters",
+      "keywords": [
+        "shift register",
+        "spi",
+        "595",
+        "serial",
+        "74hc"
+      ],
+      "image": "shift74hc595/part.svg",
+      "simulatable": true,
+      "path": "shift74hc595/component.json"
+    },
+    {
+      "id": "mcp4725",
+      "name": "MCP4725 12-bit I2C DAC",
+      "category": "Converters",
+      "keywords": [
+        "dac",
+        "i2c",
+        "mcp4725",
+        "12-bit",
+        "analog"
+      ],
+      "image": "mcp4725/part.svg",
+      "simulatable": true,
+      "path": "mcp4725/component.json"
+    },
+    {
+      "id": "pca9685",
+      "name": "PCA9685 16-channel PWM driver",
+      "category": "Converters",
+      "keywords": [
+        "pwm",
+        "i2c",
+        "pca9685",
+        "servo",
+        "led driver"
+      ],
+      "image": "pca9685/part.svg",
+      "simulatable": true,
+      "path": "pca9685/component.json"
+    },
+    {
+      "id": "ssd1306",
+      "name": "SSD1306 128x64 I2C OLED",
+      "category": "Display",
+      "keywords": [
+        "oled",
+        "ssd1306",
+        "i2c",
+        "display",
+        "128x64"
+      ],
+      "image": "ssd1306/part.svg",
+      "simulatable": true,
+      "path": "ssd1306/component.json"
+    },
+    {
+      "id": "lcd1602-i2c",
+      "name": "LCD1602 I2C display",
+      "category": "Display",
+      "keywords": [
+        "lcd",
+        "1602",
+        "i2c",
+        "hd44780",
+        "display"
+      ],
+      "image": "lcd1602-i2c/part.svg",
+      "simulatable": true,
+      "path": "lcd1602-i2c/component.json"
+    },
+    {
+      "id": "uart-terminal",
+      "name": "Virtual UART terminal",
+      "category": "Communication",
+      "keywords": [
+        "uart",
+        "serial",
+        "terminal",
+        "console"
+      ],
+      "image": "uart-terminal/part.svg",
+      "simulatable": true,
+      "path": "uart-terminal/component.json"
     }
   ]
 }

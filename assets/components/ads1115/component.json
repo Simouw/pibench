@@ -1,0 +1,149 @@
+{
+  "id": "ads1115",
+  "name": "ADS1115 16-bit I2C ADC",
+  "category": "Converters",
+  "keywords": [
+    "adc",
+    "i2c",
+    "ads1115",
+    "16-bit",
+    "analog"
+  ],
+  "description": "4-channel 16-bit delta-sigma ADC. The conversion register is computed from the selected input voltage, PGA and the connected nets.",
+  "image": "ads1115/part.svg",
+  "width": 130,
+  "height": 132,
+  "body": [
+    65.0,
+    52.0
+  ],
+  "terminals": [
+    {
+      "id": "vdd",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 14.0,
+      "y": 124,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 25.333333333333336,
+      "y": 124,
+      "kind": "pin"
+    },
+    {
+      "id": "scl",
+      "label": "SCL",
+      "name": "SCL",
+      "x": 36.66666666666667,
+      "y": 124,
+      "kind": "pin"
+    },
+    {
+      "id": "sda",
+      "label": "SDA",
+      "name": "SDA",
+      "x": 48.0,
+      "y": 124,
+      "kind": "pin"
+    },
+    {
+      "id": "addr",
+      "label": "ADDR",
+      "name": "ADDR",
+      "x": 59.333333333333336,
+      "y": 124,
+      "kind": "pin"
+    },
+    {
+      "id": "alert",
+      "label": "ALRT",
+      "name": "ALRT",
+      "x": 70.66666666666667,
+      "y": 124,
+      "kind": "pin"
+    },
+    {
+      "id": "a0",
+      "label": "A0",
+      "name": "A0",
+      "x": 82.0,
+      "y": 124,
+      "kind": "pin"
+    },
+    {
+      "id": "a1",
+      "label": "A1",
+      "name": "A1",
+      "x": 93.33333333333334,
+      "y": 124,
+      "kind": "pin"
+    },
+    {
+      "id": "a2",
+      "label": "A2",
+      "name": "A2",
+      "x": 104.66666666666667,
+      "y": 124,
+      "kind": "pin"
+    },
+    {
+      "id": "a3",
+      "label": "A3",
+      "name": "A3",
+      "x": 116.0,
+      "y": 124,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "ads1115",
+    "params": {
+      "address": 72
+    }
+  },
+  "properties": {
+    "family": "ADC",
+    "resolution": "16 bit",
+    "channels": "4"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "ads1115.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "vdd": "power",
+    "gnd": "ground",
+    "scl": "input",
+    "sda": "bidirectional",
+    "a0": "analog",
+    "a1": "analog",
+    "a2": "analog",
+    "a3": "analog"
+  },
+  "parameters": [
+    {
+      "key": "address",
+      "label": "I2C address",
+      "kind": "number",
+      "default": 72,
+      "unit": "",
+      "min": 0,
+      "max": 127
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "ADS1115 16-bit I2C ADC"
+  }
+}

@@ -180,6 +180,73 @@ pub enum Op {
     },
     /// The program is exiting / closing the socket.
     Bye,
+    /* ------------------------ buses and protocols ------------------- */
+    /// wiringPiI2CSetup: returns a file descriptor for the address.
+    I2cSetup {
+        dev_id: i32,
+    },
+    /// A raw I2C write (one or more bytes).
+    I2cWrite {
+        fd: i32,
+        data: Vec<u8>,
+    },
+    /// A raw I2C read of `len` bytes.
+    I2cRead {
+        fd: i32,
+        len: u32,
+    },
+    I2cWriteReg8 {
+        fd: i32,
+        reg: i32,
+        value: i32,
+    },
+    I2cWriteReg16 {
+        fd: i32,
+        reg: i32,
+        value: i32,
+    },
+    I2cReadReg8 {
+        fd: i32,
+        reg: i32,
+    },
+    I2cReadReg16 {
+        fd: i32,
+        reg: i32,
+    },
+    /// wiringPiSPISetup / wiringPiSPISetupMode: returns the channel.
+    SpiSetup {
+        channel: i32,
+        speed: i32,
+        mode: i32,
+    },
+    /// Full-duplex SPI transfer: the reply carries the received bytes.
+    SpiDataRw {
+        channel: i32,
+        data: Vec<u8>,
+    },
+    /// Virtual UART.
+    SerialOpen {
+        device: String,
+        baud: i32,
+    },
+    SerialClose {
+        fd: i32,
+    },
+    SerialWrite {
+        fd: i32,
+        data: Vec<u8>,
+    },
+    SerialRead {
+        fd: i32,
+    },
+    SerialAvail {
+        fd: i32,
+    },
+    /// Drive a PWM tone output (frequency in Hz, 0 stops).
+    ToneWrite {
+        pin: i32,
+        frequency: i32,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -188,6 +255,9 @@ pub struct Reply {
     pub ok: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub value: Option<i64>,
+    /// Byte payload (SPI/I2C transfers).  Omitted when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub data: Vec<u8>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
 }
@@ -198,6 +268,16 @@ impl Reply {
             id,
             ok: true,
             value,
+            data: Vec::new(),
+            error: None,
+        }
+    }
+    pub fn bytes(id: u64, value: Option<i64>, data: Vec<u8>) -> Self {
+        Self {
+            id,
+            ok: true,
+            value,
+            data,
             error: None,
         }
     }
@@ -206,6 +286,7 @@ impl Reply {
             id,
             ok: false,
             value: None,
+            data: Vec::new(),
             error: Some(error.into()),
         }
     }

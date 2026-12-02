@@ -90,11 +90,12 @@ fn and_gate_truth_table_through_the_solver() {
     let c = build(&p);
     assert_eq!(c.digital.len(), 1, "gate must be registered");
     let mut dig = DigitalState::default();
+    let prot = pibench_core::protocol::ProtocolState::default();
     let mut solve = |a: bool, b: bool| {
         let ps = pins(&[(17, a), (27, b)]);
-        let mut s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, 0.0);
+        let mut s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, &prot, 0.0);
         // one extra settle lets the gate output propagate to the LED
-        s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, 0.0);
+        s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, &prot, 0.0);
         s
     };
     assert!(led_brightness(&solve(false, false), "led1") < 0.01);
@@ -127,12 +128,14 @@ fn full_adder_matches_truth_table() {
     ];
     let c = build(&p);
     let mut dig = DigitalState::default();
+    let prot = pibench_core::protocol::ProtocolState::default();
     for a in [false, true] {
         for b in [false, true] {
             for ci in [false, true] {
                 let ps = pins(&[(17, a), (27, b), (22, ci)]);
-                let mut s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, 0.0);
-                s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, 0.0);
+                let mut s =
+                    solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, &prot, 0.0);
+                s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, &prot, 0.0);
                 let total = a as u8 + b as u8 + ci as u8;
                 let want_sum = total & 1 == 1;
                 let want_carry = total >= 2;
@@ -170,12 +173,13 @@ fn clock_drives_a_counter_and_a_frequency_divider() {
     let c = build(&p);
     assert!(c.needs_time(), "a clock makes the engine time-driven");
     let mut dig = DigitalState::default();
+    let prot = pibench_core::protocol::ProtocolState::default();
     let ps = FxHashMap::default();
     // 10 Hz clock, one second per half period.
     let mut counts = Vec::new();
     for step in 0..40 {
         let t = step as f64 * 0.03;
-        let s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, t);
+        let s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, &prot, t);
         if let Some(rep) = s.digital.get("cnt") {
             counts.push(rep.value.unwrap_or(0));
         }
@@ -205,15 +209,43 @@ fn sr_latch_holds_its_state() {
     p.wires = vec![w(("s", "out"), ("l", "s")), w(("r", "out"), ("l", "r"))];
     let c = build(&p);
     let mut dig = DigitalState::default();
+    let prot = pibench_core::protocol::ProtocolState::default();
     let mut live = LiveState::default();
     live.logic.insert("s".into(), true);
-    let s = solve_with(&c, &FxHashMap::default(), &live, 3.3, 3, &mut dig, 0.0);
+    let s = solve_with(
+        &c,
+        &FxHashMap::default(),
+        &live,
+        3.3,
+        3,
+        &mut dig,
+        &prot,
+        0.0,
+    );
     assert_eq!(s.digital["l"].value, Some(1));
     live.logic.insert("s".into(), false);
-    let s = solve_with(&c, &FxHashMap::default(), &live, 3.3, 3, &mut dig, 0.0);
+    let s = solve_with(
+        &c,
+        &FxHashMap::default(),
+        &live,
+        3.3,
+        3,
+        &mut dig,
+        &prot,
+        0.0,
+    );
     assert_eq!(s.digital["l"].value, Some(1), "latch must hold");
     live.logic.insert("r".into(), true);
-    let s = solve_with(&c, &FxHashMap::default(), &live, 3.3, 3, &mut dig, 0.0);
+    let s = solve_with(
+        &c,
+        &FxHashMap::default(),
+        &live,
+        3.3,
+        3,
+        &mut dig,
+        &prot,
+        0.0,
+    );
     assert_eq!(s.digital["l"].value, Some(0));
 }
 
@@ -248,7 +280,17 @@ fn mux_selects_the_right_channel() {
     live.logic.insert("i2".into(), true);
     live.logic.insert("s1".into(), true);
     let mut dig = DigitalState::default();
-    let s = solve_with(&c, &FxHashMap::default(), &live, 3.3, 3, &mut dig, 0.0);
+    let prot = pibench_core::protocol::ProtocolState::default();
+    let s = solve_with(
+        &c,
+        &FxHashMap::default(),
+        &live,
+        3.3,
+        3,
+        &mut dig,
+        &prot,
+        0.0,
+    );
     assert_eq!(
         s.digital.get("probe").and_then(|r| r.value),
         Some(1),

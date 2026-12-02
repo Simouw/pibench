@@ -1,0 +1,175 @@
+{
+  "id": "pcf8574",
+  "name": "PCF8574 8-bit I2C expander",
+  "category": "Converters",
+  "keywords": [
+    "gpio expander",
+    "i2c",
+    "pcf8574",
+    "8-bit"
+  ],
+  "description": "8-bit quasi-bidirectional I2C port expander. A write drives the P0..P7 nets; a read returns the latch value.",
+  "image": "pcf8574/part.svg",
+  "width": 140,
+  "height": 126,
+  "body": [
+    70.0,
+    49.0
+  ],
+  "terminals": [
+    {
+      "id": "vdd",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 14.0,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 23.333333333333336,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "scl",
+      "label": "SCL",
+      "name": "SCL",
+      "x": 32.66666666666667,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "sda",
+      "label": "SDA",
+      "name": "SDA",
+      "x": 42.0,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "int",
+      "label": "INT",
+      "name": "INT",
+      "x": 51.333333333333336,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "p0",
+      "label": "P0",
+      "name": "P0",
+      "x": 60.66666666666667,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "p1",
+      "label": "P1",
+      "name": "P1",
+      "x": 70.0,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "p2",
+      "label": "P2",
+      "name": "P2",
+      "x": 79.33333333333334,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "p3",
+      "label": "P3",
+      "name": "P3",
+      "x": 88.66666666666667,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "p4",
+      "label": "P4",
+      "name": "P4",
+      "x": 98.0,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "p5",
+      "label": "P5",
+      "name": "P5",
+      "x": 107.33333333333334,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "p6",
+      "label": "P6",
+      "name": "P6",
+      "x": 116.66666666666667,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "p7",
+      "label": "P7",
+      "name": "P7",
+      "x": 126.0,
+      "y": 118,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "pcf8574",
+    "params": {
+      "address": 39
+    }
+  },
+  "properties": {
+    "family": "GPIO expander",
+    "channels": "8"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "pcf8574.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "vdd": "power",
+    "gnd": "ground",
+    "scl": "input",
+    "sda": "bidirectional",
+    "p0": "bidirectional",
+    "p1": "bidirectional",
+    "p2": "bidirectional",
+    "p3": "bidirectional",
+    "p4": "bidirectional",
+    "p5": "bidirectional",
+    "p6": "bidirectional",
+    "p7": "bidirectional"
+  },
+  "parameters": [
+    {
+      "key": "address",
+      "label": "I2C address",
+      "kind": "number",
+      "default": 39,
+      "unit": "",
+      "min": 0,
+      "max": 127
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "PCF8574 8-bit I2C expander"
+  }
+}

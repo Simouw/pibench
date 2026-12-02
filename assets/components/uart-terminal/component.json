@@ -1,0 +1,72 @@
+{
+  "id": "uart-terminal",
+  "name": "Virtual UART terminal",
+  "category": "Communication",
+  "keywords": [
+    "uart",
+    "serial",
+    "terminal",
+    "console"
+  ],
+  "description": "Virtual serial peer. Bytes written by serialPuts/serialPrintf appear here; bytes sent from the terminal are returned by serialGetchar.",
+  "image": "uart-terminal/part.svg",
+  "width": 120,
+  "height": 100,
+  "body": [
+    60.0,
+    36.0
+  ],
+  "terminals": [
+    {
+      "id": "tx",
+      "label": "TX",
+      "name": "TX",
+      "x": 14.0,
+      "y": 92,
+      "kind": "pin"
+    },
+    {
+      "id": "rx",
+      "label": "RX",
+      "name": "RX",
+      "x": 60.0,
+      "y": 92,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 106.0,
+      "y": 92,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "uart_terminal",
+    "params": {}
+  },
+  "properties": {
+    "family": "Serial terminal"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "uart-terminal.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "tx": "output",
+    "rx": "input",
+    "gnd": "ground"
+  },
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "Virtual UART terminal"
+  }
+}

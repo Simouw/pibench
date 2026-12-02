@@ -1,0 +1,96 @@
+{
+  "id": "ssd1306",
+  "name": "SSD1306 128x64 I2C OLED",
+  "category": "Display",
+  "keywords": [
+    "oled",
+    "ssd1306",
+    "i2c",
+    "display",
+    "128x64"
+  ],
+  "description": "128x64 monochrome OLED. Command and data streams are decoded into a real framebuffer; the pixel count is reported to the UI.",
+  "image": "ssd1306/part.svg",
+  "width": 120,
+  "height": 110,
+  "body": [
+    60.0,
+    41.0
+  ],
+  "terminals": [
+    {
+      "id": "vdd",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 14.0,
+      "y": 102,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 44.66666666666667,
+      "y": 102,
+      "kind": "pin"
+    },
+    {
+      "id": "scl",
+      "label": "SCL",
+      "name": "SCL",
+      "x": 75.33333333333334,
+      "y": 102,
+      "kind": "pin"
+    },
+    {
+      "id": "sda",
+      "label": "SDA",
+      "name": "SDA",
+      "x": 106.0,
+      "y": 102,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "ssd1306",
+    "params": {
+      "address": 60
+    }
+  },
+  "properties": {
+    "family": "OLED",
+    "resolution": "128x64"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "ssd1306.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "vdd": "power",
+    "gnd": "ground",
+    "scl": "input",
+    "sda": "bidirectional"
+  },
+  "parameters": [
+    {
+      "key": "address",
+      "label": "I2C address",
+      "kind": "number",
+      "default": 60,
+      "unit": "",
+      "min": 0,
+      "max": 127
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "SSD1306 128x64 I2C OLED"
+  }
+}

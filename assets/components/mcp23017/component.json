@@ -1,0 +1,239 @@
+{
+  "id": "mcp23017",
+  "name": "MCP23017 16-bit I2C expander",
+  "category": "Converters",
+  "keywords": [
+    "gpio expander",
+    "i2c",
+    "mcp23017",
+    "16-bit"
+  ],
+  "description": "16-bit I2C GPIO expander. IODIR/OLAT/GPIO registers are implemented; output pins drive their nets and input pins read them.",
+  "image": "mcp23017/part.svg",
+  "width": 170,
+  "height": 220,
+  "body": [
+    85.0,
+    110.0
+  ],
+  "terminals": [
+    {
+      "id": "io0",
+      "label": "IO0",
+      "name": "IO0",
+      "x": 6,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "io1",
+      "label": "IO1",
+      "name": "IO1",
+      "x": 6,
+      "y": 38,
+      "kind": "pin"
+    },
+    {
+      "id": "io2",
+      "label": "IO2",
+      "name": "IO2",
+      "x": 6,
+      "y": 54,
+      "kind": "pin"
+    },
+    {
+      "id": "io3",
+      "label": "IO3",
+      "name": "IO3",
+      "x": 6,
+      "y": 70,
+      "kind": "pin"
+    },
+    {
+      "id": "io4",
+      "label": "IO4",
+      "name": "IO4",
+      "x": 6,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "io5",
+      "label": "IO5",
+      "name": "IO5",
+      "x": 6,
+      "y": 102,
+      "kind": "pin"
+    },
+    {
+      "id": "io6",
+      "label": "IO6",
+      "name": "IO6",
+      "x": 6,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "io7",
+      "label": "IO7",
+      "name": "IO7",
+      "x": 6,
+      "y": 134,
+      "kind": "pin"
+    },
+    {
+      "id": "io8",
+      "label": "IO8",
+      "name": "IO8",
+      "x": 164,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "io9",
+      "label": "IO9",
+      "name": "IO9",
+      "x": 164,
+      "y": 38,
+      "kind": "pin"
+    },
+    {
+      "id": "io10",
+      "label": "IO10",
+      "name": "IO10",
+      "x": 164,
+      "y": 54,
+      "kind": "pin"
+    },
+    {
+      "id": "io11",
+      "label": "IO11",
+      "name": "IO11",
+      "x": 164,
+      "y": 70,
+      "kind": "pin"
+    },
+    {
+      "id": "io12",
+      "label": "IO12",
+      "name": "IO12",
+      "x": 164,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "io13",
+      "label": "IO13",
+      "name": "IO13",
+      "x": 164,
+      "y": 102,
+      "kind": "pin"
+    },
+    {
+      "id": "io14",
+      "label": "IO14",
+      "name": "IO14",
+      "x": 164,
+      "y": 118,
+      "kind": "pin"
+    },
+    {
+      "id": "io15",
+      "label": "IO15",
+      "name": "IO15",
+      "x": 164,
+      "y": 134,
+      "kind": "pin"
+    },
+    {
+      "id": "sda",
+      "label": "SDA",
+      "name": "SDA",
+      "x": 164,
+      "y": 150,
+      "kind": "pin"
+    },
+    {
+      "id": "scl",
+      "label": "SCL",
+      "name": "SCL",
+      "x": 164,
+      "y": 166,
+      "kind": "pin"
+    },
+    {
+      "id": "vdd",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 164,
+      "y": 182,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 164,
+      "y": 198,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "mcp23017",
+    "params": {
+      "address": 32
+    }
+  },
+  "properties": {
+    "family": "GPIO expander",
+    "channels": "16"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "mcp23017.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "io0": "bidirectional",
+    "io1": "bidirectional",
+    "io2": "bidirectional",
+    "io3": "bidirectional",
+    "io4": "bidirectional",
+    "io5": "bidirectional",
+    "io6": "bidirectional",
+    "io7": "bidirectional",
+    "io8": "bidirectional",
+    "io9": "bidirectional",
+    "io10": "bidirectional",
+    "io11": "bidirectional",
+    "io12": "bidirectional",
+    "io13": "bidirectional",
+    "io14": "bidirectional",
+    "io15": "bidirectional",
+    "sda": "bidirectional",
+    "scl": "input",
+    "vdd": "power",
+    "gnd": "ground"
+  },
+  "parameters": [
+    {
+      "key": "address",
+      "label": "I2C address",
+      "kind": "number",
+      "default": 32,
+      "unit": "",
+      "min": 0,
+      "max": 127
+    }
+  ],
+  "schematic": {
+    "shape": "ic",
+    "width": 60,
+    "height": 50,
+    "label": "MCP23017 16-bit I2C expander"
+  }
+}

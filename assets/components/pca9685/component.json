@@ -1,0 +1,240 @@
+{
+  "id": "pca9685",
+  "name": "PCA9685 16-channel PWM driver",
+  "category": "Converters",
+  "keywords": [
+    "pwm",
+    "i2c",
+    "pca9685",
+    "servo",
+    "led driver"
+  ],
+  "description": "16-channel 12-bit I2C PWM controller. Each PWMx net carries the configured duty cycle.",
+  "image": "pca9685/part.svg",
+  "width": 210,
+  "height": 130,
+  "body": [
+    105.0,
+    51.0
+  ],
+  "terminals": [
+    {
+      "id": "vdd",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 14.0,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 23.578947368421055,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "scl",
+      "label": "SCL",
+      "name": "SCL",
+      "x": 33.15789473684211,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "sda",
+      "label": "SDA",
+      "name": "SDA",
+      "x": 42.73684210526316,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm0",
+      "label": "PWM0",
+      "name": "PWM0",
+      "x": 52.31578947368421,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm1",
+      "label": "PWM1",
+      "name": "PWM1",
+      "x": 61.89473684210527,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm2",
+      "label": "PWM2",
+      "name": "PWM2",
+      "x": 71.47368421052632,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm3",
+      "label": "PWM3",
+      "name": "PWM3",
+      "x": 81.05263157894737,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm4",
+      "label": "PWM4",
+      "name": "PWM4",
+      "x": 90.63157894736842,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm5",
+      "label": "PWM5",
+      "name": "PWM5",
+      "x": 100.21052631578948,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm6",
+      "label": "PWM6",
+      "name": "PWM6",
+      "x": 109.78947368421053,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm7",
+      "label": "PWM7",
+      "name": "PWM7",
+      "x": 119.36842105263159,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm8",
+      "label": "PWM8",
+      "name": "PWM8",
+      "x": 128.94736842105263,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm9",
+      "label": "PWM9",
+      "name": "PWM9",
+      "x": 138.5263157894737,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm10",
+      "label": "PWM10",
+      "name": "PWM10",
+      "x": 148.10526315789474,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm11",
+      "label": "PWM11",
+      "name": "PWM11",
+      "x": 157.6842105263158,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm12",
+      "label": "PWM12",
+      "name": "PWM12",
+      "x": 167.26315789473685,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm13",
+      "label": "PWM13",
+      "name": "PWM13",
+      "x": 176.8421052631579,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm14",
+      "label": "PWM14",
+      "name": "PWM14",
+      "x": 186.42105263157896,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "pwm15",
+      "label": "PWM15",
+      "name": "PWM15",
+      "x": 196.0,
+      "y": 122,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "pca9685",
+    "params": {
+      "address": 64
+    }
+  },
+  "properties": {
+    "family": "PWM driver",
+    "channels": "16"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "pca9685.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "vdd": "power",
+    "gnd": "ground",
+    "scl": "input",
+    "sda": "bidirectional",
+    "pwm0": "output",
+    "pwm1": "output",
+    "pwm2": "output",
+    "pwm3": "output",
+    "pwm4": "output",
+    "pwm5": "output",
+    "pwm6": "output",
+    "pwm7": "output",
+    "pwm8": "output",
+    "pwm9": "output",
+    "pwm10": "output",
+    "pwm11": "output",
+    "pwm12": "output",
+    "pwm13": "output",
+    "pwm14": "output",
+    "pwm15": "output"
+  },
+  "parameters": [
+    {
+      "key": "address",
+      "label": "I2C address",
+      "kind": "number",
+      "default": 64,
+      "unit": "",
+      "min": 0,
+      "max": 127
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "PCA9685 16-channel PWM driver"
+  }
+}

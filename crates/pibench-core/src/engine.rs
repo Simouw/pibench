@@ -9,9 +9,7 @@
 //! ring buffer.
 
 use crate::analog;
-use crate::circuit::{
-    self, solve, solve_with, Circuit, DriverOutputs, LiveState, PinState, Solved,
-};
+use crate::circuit::{self, solve_with, Circuit, DriverOutputs, LiveState, PinState, Solved};
 use crate::digital::DigitalState;
 use crate::library::Library;
 use crate::model::{self, Project};
@@ -104,6 +102,8 @@ pub struct ComponentState {
     pub pot: Option<PotState>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub digital: Option<crate::digital::DigitalReport>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub protocol: Option<crate::protocol::ProtocolReport>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -270,11 +270,18 @@ pub struct IsrReg {
     pub last_fire_us: u64,
 }
 
+/// Result of an IPC operation: an integer value plus an optional byte payload.
+#[derive(Debug, Clone, Default)]
+pub struct OpResult {
+    pub value: i64,
+    pub data: Vec<u8>,
+}
+
 pub enum Cmd {
     SetProject(Box<Project>),
     Ipc {
         op: Op,
-        reply: Sender<Result<i64, String>>,
+        reply: Sender<Result<OpResult, String>>,
     },
     Interact {
         component: String,
@@ -286,6 +293,8 @@ pub enum Cmd {
         reason: String,
     },
     ClearDiagnostics,
+    /// Inject bytes into the virtual UART receive buffer.
+    UartInput(Vec<u8>),
 }
 
 #[derive(Clone)]
@@ -331,6 +340,10 @@ impl EngineHandle {
         let _ = self.tx.send(cmd);
     }
 
+    pub fn uart_input(&self, bytes: &[u8]) {
+        let _ = self.tx.send(Cmd::UartInput(bytes.to_vec()));
+    }
+
     pub fn interact(&self, component: &str, action: &str, value: Option<f64>) {
         let _ = self.tx.send(Cmd::Interact {
             component: component.to_string(),
@@ -342,6 +355,10 @@ impl EngineHandle {
     /// Synchronous request from the student program.  Returns the engine's
     /// answer or a diagnostic string.
     pub fn ipc(&self, op: Op) -> Result<i64, String> {
+        self.ipc_full(op).map(|r| r.value)
+    }
+
+    pub fn ipc_full(&self, op: Op) -> Result<OpResult, String> {
         let (tx, rx) = crossbeam_channel::bounded(1);
         self.tx
             .send(Cmd::Ipc { op, reply: tx })
@@ -398,6 +415,12 @@ pub struct Engine {
     analog_history: VecDeque<(u64, u32, f64)>,
     analog_trace_nets: Vec<u32>,
     digital: DigitalState,
+    protocol: crate::protocol::ProtocolState,
+    /// Bytes waiting to be read by the program (injected from the UART panel).
+    serial_in: VecDeque<u8>,
+    /// Bytes the program has written to the virtual UART.
+    serial_out: Vec<u8>,
+    serial_open: bool,
 }
 
 impl Engine {
@@ -451,6 +474,10 @@ impl Engine {
             analog_history: VecDeque::new(),
             analog_trace_nets: Vec::new(),
             digital: DigitalState::default(),
+            protocol: crate::protocol::ProtocolState::default(),
+            serial_in: VecDeque::new(),
+            serial_out: Vec::new(),
+            serial_open: false,
         };
         e.rebuild();
         e
@@ -523,6 +550,7 @@ impl Engine {
                 self.reset_pins();
                 self.reset_analog();
                 self.digital.reset();
+                self.protocol.reset();
                 self.analyzer.clear();
                 self.diagnostics.clear();
                 self.warned.clear();
@@ -538,6 +566,7 @@ impl Engine {
                 self.reset_pins();
                 self.reset_analog();
                 self.digital.reset();
+                self.protocol.reset();
                 self.rev += 1;
                 self.dirty = true;
                 self.flush_snapshot(true);
@@ -547,6 +576,11 @@ impl Engine {
             Cmd::ClearDiagnostics => {
                 self.diagnostics.clear();
                 self.dirty = true;
+                true
+            }
+            Cmd::UartInput(bytes) => {
+                self.serial_in.extend(bytes);
+                self.pending_snapshot = true;
                 true
             }
         }
@@ -670,6 +704,7 @@ impl Engine {
                         self.project.sim.vdd,
                         self.project.sim.settle_iterations,
                         &mut self.digital,
+                        &self.protocol,
                         self.started.elapsed().as_secs_f64(),
                     )
                 }
@@ -682,10 +717,16 @@ impl Engine {
                 self.project.sim.vdd,
                 self.project.sim.settle_iterations,
                 &mut self.digital,
+                &self.protocol,
                 self.started.elapsed().as_secs_f64(),
             )
         };
         self.apply_solution(&solved);
+        for cfg in &self.circuit.protocols {
+            self.protocol.ensure(cfg);
+            let rep = crate::protocol::report_for(cfg, &self.protocol);
+            self.protocol.reported.insert(cfg.component.clone(), rep);
+        }
         if solved.analog && !self.circuit.digital.is_empty() {
             self.advance_digital_from_analog(&solved);
         }
@@ -755,6 +796,7 @@ impl Engine {
             &self.analog_inds,
             self.analog_time,
             &self.digital,
+            &self.protocol,
         )?;
         let sig = {
             let mut h = rustc_hash::FxHasher::default();
@@ -1265,6 +1307,13 @@ impl Engine {
             if let Some(r) = self.last.digital.get(&inst.id) {
                 st.digital = Some(r.clone());
             }
+            if let Some(r) = self.protocol.reported.get(&inst.id) {
+                let mut r = r.clone();
+                if r.kind == "UartTerminal" {
+                    r.text = Some(String::from_utf8_lossy(&self.serial_out).to_string());
+                }
+                st.protocol = Some(r);
+            }
             components.insert(inst.id.clone(), st);
         }
         let mut nets: Vec<NetInfo> = self
@@ -1392,13 +1441,13 @@ impl Engine {
         Ok(bcm)
     }
 
-    fn ipc_op(&mut self, op: Op) -> Result<i64, String> {
+    fn ipc_op(&mut self, op: Op) -> Result<OpResult, String> {
         match op {
-            Op::Hello { .. } => Ok(0),
+            Op::Hello { .. } => Ok(OpResult::default()),
             Op::Setup { numbering } => {
                 self.numbering = Some(numbering);
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::PinMode { pin, mode } => {
                 let bcm = self.resolve(pin)?;
@@ -1431,7 +1480,7 @@ impl Engine {
                 let ts = self.started.elapsed().as_micros() as u64;
                 self.push_edge(ts, bcm, if value != 0 { 1 } else { 0 });
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::DigitalRead { pin } => {
                 let bcm = self.resolve(pin)?;
@@ -1458,7 +1507,7 @@ impl Engine {
                     );
                 }
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::PwmWrite { pin, value } => {
                 let bcm = self.resolve(pin)?;
@@ -1483,7 +1532,7 @@ impl Engine {
                         .clamp(0.0, 1.0);
                 }
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::PwmSetMode { mode } => {
                 if mode != 0 && mode != 1 {
@@ -1491,7 +1540,7 @@ impl Engine {
                 }
                 self.pwm_mode = mode;
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::PwmSetRange { range } => {
                 if range == 0 || range > 65536 {
@@ -1507,7 +1556,7 @@ impl Engine {
                     }
                 }
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::PwmSetClock { clock } => {
                 if clock == 0 || clock > 4095 {
@@ -1515,7 +1564,7 @@ impl Engine {
                 }
                 self.pwm_clock = clock;
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::SoftPwmCreate { pin, value, range } => {
                 let bcm = self.resolve(pin)?;
@@ -1532,7 +1581,7 @@ impl Engine {
                 p.value = false;
                 p.connected = self.circuit.netlist.pin_connected(bcm);
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::SoftPwmWrite { pin, value } => {
                 let bcm = self.resolve(pin)?;
@@ -1545,7 +1594,7 @@ impl Engine {
                 let range = p.pwm_range.max(1);
                 p.duty = (value.clamp(0, range as i32) as f64 / range as f64).clamp(0.0, 1.0);
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::SoftPwmStop { pin } => {
                 let bcm = self.resolve(pin)?;
@@ -1554,7 +1603,7 @@ impl Engine {
                 p.duty = 0.0;
                 p.value = false;
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::Isr {
                 pin,
@@ -1585,13 +1634,16 @@ impl Engine {
                     },
                 );
                 self.dirty = true;
-                Ok(bcm as i64)
+                Ok(OpResult {
+                    value: bcm as i64,
+                    ..Default::default()
+                })
             }
             Op::IsrStop { pin } => {
                 let bcm = self.resolve(pin)?;
                 self.isrs.remove(&bcm);
                 self.dirty = true;
-                Ok(0)
+                Ok(OpResult::default())
             }
             Op::Diag { level, message } => {
                 let sev = match level.as_str() {
@@ -1602,13 +1654,240 @@ impl Engine {
                 self.diagnostics
                     .push(Diagnostic::new(sev, "program", message));
                 self.publish();
-                Ok(0)
+                Ok(OpResult::default())
             }
-            Op::Bye => Ok(0),
+            Op::I2cSetup { dev_id } => {
+                let addr =
+                    u8::try_from(dev_id).map_err(|_| format!("invalid I2C address {dev_id}"))?;
+                if !self
+                    .circuit
+                    .protocols
+                    .iter()
+                    .any(|c| c.address == Some(addr))
+                {
+                    return Err(format!(
+                        "wiringPiI2CSetup(0x{addr:02X}): no simulated device at this address"
+                    ));
+                }
+                Ok(OpResult {
+                    value: addr as i64,
+                    ..Default::default()
+                })
+            }
+            Op::I2cWrite { fd, data } => {
+                self.i2c(fd, &data, 0)?;
+                Ok(OpResult::default())
+            }
+            Op::I2cRead { fd, len } => {
+                let len = len.clamp(1, 256) as usize;
+                let data = self.i2c(fd, &[], len)?;
+                Ok(OpResult {
+                    value: data.first().copied().unwrap_or(0) as i64,
+                    data,
+                })
+            }
+            Op::I2cWriteReg8 { fd, reg, value } => {
+                self.i2c(fd, &[reg as u8, value as u8], 0)?;
+                Ok(OpResult::default())
+            }
+            Op::I2cWriteReg16 { fd, reg, value } => {
+                let v = value as u16;
+                self.i2c(fd, &[reg as u8, (v >> 8) as u8, v as u8], 0)?;
+                Ok(OpResult::default())
+            }
+            Op::I2cReadReg8 { fd, reg } => {
+                let data = self.i2c(fd, &[reg as u8], 1)?;
+                Ok(OpResult {
+                    value: data.first().copied().unwrap_or(0) as i64,
+                    data,
+                })
+            }
+            Op::I2cReadReg16 { fd, reg } => {
+                let data = self.i2c(fd, &[reg as u8], 2)?;
+                let value = if data.len() >= 2 {
+                    ((data[0] as i64) << 8) | data[1] as i64
+                } else {
+                    data.first().copied().unwrap_or(0) as i64
+                };
+                Ok(OpResult { value, data })
+            }
+            Op::SpiSetup { channel, .. } => {
+                if !self
+                    .circuit
+                    .protocols
+                    .iter()
+                    .any(|c| c.spi_channel == Some(channel as u8))
+                {
+                    return Err(format!(
+                        "wiringPiSPISetup({channel}): no simulated SPI device on this channel"
+                    ));
+                }
+                Ok(OpResult {
+                    value: channel as i64,
+                    ..Default::default()
+                })
+            }
+            Op::SpiDataRw { channel, mut data } => {
+                self.spi(channel, &mut data)?;
+                Ok(OpResult {
+                    value: data.len() as i64,
+                    data,
+                })
+            }
+            Op::SerialOpen { device, baud } => {
+                if !self
+                    .circuit
+                    .protocols
+                    .iter()
+                    .any(|c| c.kind == crate::protocol::ProtocolKind::UartTerminal)
+                {
+                    return Err("serialOpen: no UART terminal component in the circuit".to_string());
+                }
+                let _ = (device, baud);
+                self.serial_open = true;
+                Ok(OpResult {
+                    value: 1,
+                    ..Default::default()
+                })
+            }
+            Op::SerialClose { .. } => {
+                self.serial_open = false;
+                Ok(OpResult::default())
+            }
+            Op::SerialWrite { fd: _, data } => {
+                if !self.serial_open {
+                    return Err("serial write on a closed serial port".to_string());
+                }
+                let bus = self.bus.clone();
+                self.serial_write(&data, &bus);
+                Ok(OpResult::default())
+            }
+            Op::SerialRead { .. } => {
+                if let Some(b) = self.serial_in.pop_front() {
+                    Ok(OpResult {
+                        value: b as i64,
+                        ..Default::default()
+                    })
+                } else {
+                    Ok(OpResult {
+                        value: -1,
+                        ..Default::default()
+                    })
+                }
+            }
+            Op::SerialAvail { .. } => Ok(OpResult {
+                value: self.serial_in.len() as i64,
+                ..Default::default()
+            }),
+            Op::ToneWrite { pin, frequency } => {
+                let bcm = self.resolve(pin)?;
+                self.live.tones.insert(bcm, frequency);
+                self.dirty = true;
+                Ok(OpResult::default())
+            }
+            Op::Bye => Ok(OpResult::default()),
         }
     }
 
-    fn set_mode(&mut self, bcm: i32, mode: i32) -> Result<i64, String> {
+    fn protocol_volts(&self, net: u32) -> f64 {
+        self.last.net_voltage.get(&net).copied().unwrap_or(0.0)
+    }
+
+    fn ensure_settled(&mut self) {
+        if self.dirty {
+            self.settle();
+        }
+    }
+
+    fn i2c(&mut self, fd: i32, write: &[u8], read_len: usize) -> Result<Vec<u8>, String> {
+        let addr = u8::try_from(fd).map_err(|_| format!("invalid I2C descriptor {fd}"))?;
+        if !self
+            .circuit
+            .protocols
+            .iter()
+            .any(|c| c.address == Some(addr))
+        {
+            let known: Vec<String> = self
+                .circuit
+                .protocols
+                .iter()
+                .filter_map(|c| c.address.map(|a| format!("0x{a:02X}")))
+                .collect();
+            return Err(format!(
+                "no simulated I2C device at address 0x{addr:02X}{}",
+                if known.is_empty() {
+                    " (no I2C devices in the circuit)".to_string()
+                } else {
+                    format!(" (present: {})", known.join(", "))
+                }
+            ));
+        }
+        self.ensure_settled();
+        let last = &self.last;
+        let volts = |n: u32| last.net_voltage.get(&n).copied().unwrap_or(0.0);
+        let vdd = self.project.sim.vdd;
+        let r = crate::protocol::i2c_transaction(
+            &self.circuit.protocols,
+            &mut self.protocol,
+            addr,
+            write,
+            read_len,
+            &volts,
+            vdd,
+        );
+        if r.is_ok() {
+            self.dirty = true;
+            self.pending_snapshot = true;
+        }
+        r
+    }
+
+    fn spi(&mut self, channel: i32, data: &mut [u8]) -> Result<(), String> {
+        let ch = u8::try_from(channel).map_err(|_| format!("invalid SPI channel {channel}"))?;
+        if !self
+            .circuit
+            .protocols
+            .iter()
+            .any(|c| c.spi_channel == Some(ch))
+        {
+            return Err(format!(
+                "no simulated SPI device on channel {channel} (wire an MCP3008 or 74HC595)"
+            ));
+        }
+        self.ensure_settled();
+        let last = &self.last;
+        let volts = |n: u32| last.net_voltage.get(&n).copied().unwrap_or(0.0);
+        let vdd = self.project.sim.vdd;
+        crate::protocol::spi_transaction(
+            &self.circuit.protocols,
+            &mut self.protocol,
+            ch,
+            data,
+            &volts,
+            vdd,
+        )?;
+        self.dirty = true;
+        self.pending_snapshot = true;
+        Ok(())
+    }
+
+    fn serial_write(&mut self, data: &[u8], bus: &Bus) {
+        self.serial_out.extend_from_slice(data);
+        if self.serial_out.len() > 64 * 1024 {
+            let drop = self.serial_out.len() - 64 * 1024;
+            self.serial_out.drain(..drop);
+        }
+        if let Ok(text) = std::str::from_utf8(data) {
+            let _ = bus.send(BusEvent::Log {
+                stream: "uart".to_string(),
+                line: text.trim_end_matches('\r').to_string(),
+                ts_us: self.started.elapsed().as_micros() as u64,
+            });
+        }
+        self.pending_snapshot = true;
+    }
+
+    fn set_mode(&mut self, bcm: i32, mode: i32) -> Result<OpResult, String> {
         const VALID: [i32; 10] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
         if !VALID.contains(&mode) {
             return Err(format!("pinMode: invalid mode {mode}"));
@@ -1646,10 +1925,10 @@ impl Engine {
             ));
         }
         self.dirty = true;
-        Ok(0)
+        Ok(OpResult::default())
     }
 
-    fn digital_read(&mut self, bcm: i32) -> Result<i64, String> {
+    fn digital_read(&mut self, bcm: i32) -> Result<OpResult, String> {
         let p = self.pins.get(&bcm).cloned().unwrap_or_default();
         if !p.connected {
             self.warn_once(
@@ -1660,7 +1939,7 @@ impl Engine {
                 )
                 .hint("wire the pin to a component, or enable a pull-up/pull-down"),
             );
-            return Ok(0);
+            return Ok(OpResult::default());
         }
         if p.level == LogicLevel::Floating {
             self.warn_once(
@@ -1675,7 +1954,10 @@ impl Engine {
                 .hint("use pullUpDnControl(pin, PUD_UP/PUD_DOWN) or drive the net"),
             );
         }
-        Ok(if p.level == LogicLevel::High { 1 } else { 0 })
+        Ok(OpResult {
+            value: if p.level == LogicLevel::High { 1 } else { 0 },
+            ..Default::default()
+        })
     }
 
     fn warn_once(&mut self, key: &str, d: Diagnostic) {

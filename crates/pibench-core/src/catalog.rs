@@ -524,10 +524,10 @@ pub static MODELS: &[ModelSpec] = &[
         "lcd1602",
         Kernel::Display,
         Domain::Digital,
-        &["rs", "e", "d4", "d5", "d6", "d7", "vcc", "gnd"],
-        &["vcc"],
+        &["sda", "scl", "vdd", "gnd"],
+        &["vdd"],
         &["gnd"],
-        "HD44780 LCD in 4-bit mode",
+        "HD44780 character LCD with I2C backpack",
     ),
     m(
         "ssd1306",
@@ -981,6 +981,12 @@ pub fn validate(man: &ComponentManifest) -> Vec<String> {
         man.terminals.iter().map(|t| t.id.as_str()).collect();
     for req in spec.required {
         if !ids.contains(req) {
+            // vcc and vdd are the same electrical role; manifests derived from
+            // datasheets use either name.
+            let alt = if *req == "vcc" { Some("vdd") } else { None };
+            if alt.map(|a| ids.contains(a)).unwrap_or(false) {
+                continue;
+            }
             out.push(format!(
                 "'{}' ({}) is missing required terminal '{}'",
                 man.id, sim.model, req
