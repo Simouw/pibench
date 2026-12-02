@@ -510,3 +510,15 @@ fn invalid_reset_timing_is_reported() {
         "invalid reset timing produced no diagnostic"
     );
 }
+
+#[test]
+fn unpowered_sensor_does_not_respond() {
+    let mut p = sensor_project("ds18b20");
+    // Remove the sensor VDD wire but keep GND, DQ and the pull-up.
+    p.wires.retain(|w| w.id != "w1");
+    let (engine, _bus) = start_engine(&p);
+    std::thread::sleep(Duration::from_millis(30));
+    let _ = engine.ipc(Op::Setup { numbering: PinNumbering::Gpio });
+    pin_release(&engine, 500);
+    assert!(!reset(&engine), "an unpowered DS18B20 must not assert presence");
+}
