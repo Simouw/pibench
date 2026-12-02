@@ -1,0 +1,76 @@
+{
+  "id": "current-source",
+  "name": "Current source",
+  "category": "Power",
+  "keywords": [
+    "current",
+    "source",
+    "bias",
+    "analog"
+  ],
+  "description": "Ideal DC current source. The current is a component property and flows from + to \u2212.",
+  "image": "current-source/part.svg",
+  "width": 80,
+  "height": 66,
+  "body": [
+    40,
+    33
+  ],
+  "terminals": [
+    {
+      "id": "pos",
+      "label": "+",
+      "name": "positive",
+      "x": 74,
+      "y": 20,
+      "kind": "pin"
+    },
+    {
+      "id": "neg",
+      "label": "\u2212",
+      "name": "negative",
+      "x": 74,
+      "y": 46,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "current_source",
+    "params": {
+      "amps": 0.001
+    }
+  },
+  "properties": {
+    "family": "Current source"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "current-source.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "pos": "power",
+    "neg": "passive"
+  },
+  "parameters": [
+    {
+      "key": "amps",
+      "label": "Current",
+      "kind": "number",
+      "default": 0.001,
+      "unit": "A",
+      "min": 0.0,
+      "max": 2.0
+    }
+  ],
+  "schematic": {
+    "shape": "source",
+    "width": 30,
+    "height": 30,
+    "label": "I"
+  }
+}

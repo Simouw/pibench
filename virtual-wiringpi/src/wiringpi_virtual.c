@@ -1094,6 +1094,33 @@ void delayMicrosecondsHard(unsigned int us) {
   }
 }
 
+void shiftOut(int dPin, int cPin, int order, int val) {
+  require_setup("shiftOut");
+  for (int i = 0; i < 8; i++) {
+    int bit = (order == MSBFIRST) ? ((val >> (7 - i)) & 1) : ((val >> i) & 1);
+    digitalWrite(dPin, bit ? HIGH : LOW);
+    digitalWrite(cPin, HIGH);
+    digitalWrite(cPin, LOW);
+  }
+}
+
+unsigned char shiftIn(int dPin, int cPin, int order) {
+  require_setup("shiftIn");
+  unsigned char value = 0;
+  for (int i = 0; i < 8; i++) {
+    value |= (unsigned char)((digitalRead(dPin) ? 1 : 0) << i);
+    digitalWrite(cPin, HIGH);
+    digitalWrite(cPin, LOW);
+  }
+  if (order == MSBFIRST) {
+    unsigned char r = 0;
+    for (int i = 0; i < 8; i++)
+      if (value & (1 << i)) r |= (unsigned char)(1 << (7 - i));
+    return r;
+  }
+  return value;
+}
+
 void delayMicroseconds(unsigned int us) {
   if (us == 0)
     return;

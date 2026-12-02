@@ -1,0 +1,91 @@
+{
+  "id": "comparator-lm393",
+  "name": "LM393 comparator",
+  "category": "Analog IC",
+  "keywords": [
+    "comparator",
+    "lm393",
+    "analog"
+  ],
+  "description": "Analog comparator with a high-gain output stage. The output saturates to the supply rails.",
+  "image": "comparator-lm393/part.svg",
+  "width": 130,
+  "height": 90,
+  "body": [
+    65.0,
+    45.0
+  ],
+  "terminals": [
+    {
+      "id": "inp",
+      "label": "IN+",
+      "name": "IN+",
+      "x": 6,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "inn",
+      "label": "IN\u2212",
+      "name": "IN\u2212",
+      "x": 6,
+      "y": 38,
+      "kind": "pin"
+    },
+    {
+      "id": "vcc",
+      "label": "VCC",
+      "name": "VCC",
+      "x": 6,
+      "y": 54,
+      "kind": "pin"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "name": "OUT",
+      "x": 124,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 124,
+      "y": 38,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "comparator",
+    "params": {
+      "gain": 1000000.0
+    }
+  },
+  "properties": {
+    "family": "Comparator"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "comparator-lm393.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "inp": "input",
+    "inn": "input",
+    "out": "output",
+    "vcc": "power",
+    "gnd": "ground"
+  },
+  "schematic": {
+    "shape": "ic",
+    "width": 60,
+    "height": 50,
+    "label": "LM393 comparator"
+  }
+}

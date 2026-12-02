@@ -1,0 +1,68 @@
+{
+  "id": "photoresistor",
+  "name": "Photoresistor (LDR)",
+  "category": "Sensors",
+  "keywords": [
+    "ldr",
+    "light",
+    "photoresistor",
+    "sensor",
+    "analog"
+  ],
+  "description": "Light-dependent resistor. Drag the illumination slider while the program runs; the resistance changes logarithmically.",
+  "image": "photoresistor/part.svg",
+  "width": 64,
+  "height": 26,
+  "body": [
+    32.0,
+    13
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "1",
+      "name": "pin 1",
+      "x": 4,
+      "y": 13,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "2",
+      "name": "pin 2",
+      "x": 60,
+      "y": 13,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "photoresistor",
+    "params": {
+      "r_min": 200.0,
+      "r_max": 200000.0
+    }
+  },
+  "properties": {
+    "family": "Sensor",
+    "range": "200 ohm .. 200 kohm"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "photoresistor.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "a": "passive",
+    "b": "passive"
+  },
+  "schematic": {
+    "shape": "two_pin",
+    "width": 30,
+    "height": 12,
+    "label": "LDR"
+  }
+}

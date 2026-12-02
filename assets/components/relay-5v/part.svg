@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="120" viewBox="0 0 140 120">
+<g stroke-linecap="round" stroke-linejoin="round">
+
+<line x1="14.0" y1="112" x2="14.0" y2="102" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="14.0" cy="112" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="42.0" y1="112" x2="42.0" y2="102" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="42.0" cy="112" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="70.0" y1="112" x2="70.0" y2="102" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="70.0" cy="112" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="98.0" y1="112" x2="98.0" y2="102" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="98.0" cy="112" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="126.0" y1="112" x2="126.0" y2="102" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="126.0" cy="112" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+</g>
+</svg>

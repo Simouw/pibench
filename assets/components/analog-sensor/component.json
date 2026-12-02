@@ -1,0 +1,97 @@
+{
+  "id": "analog-sensor",
+  "name": "Analog sensor (generic)",
+  "category": "Sensors",
+  "keywords": [
+    "sensor",
+    "analog",
+    "light",
+    "pressure",
+    "load"
+  ],
+  "description": "Ratiometric analog sensor with an interactive value. The output net is driven between the configured minimum and maximum voltage.",
+  "image": "analog-sensor/part.svg",
+  "width": 110,
+  "height": 110,
+  "body": [
+    55.0,
+    41.0
+  ],
+  "terminals": [
+    {
+      "id": "out",
+      "label": "OUT",
+      "name": "OUT",
+      "x": 14.0,
+      "y": 102,
+      "kind": "pin"
+    },
+    {
+      "id": "vcc",
+      "label": "VCC",
+      "name": "VCC",
+      "x": 55.0,
+      "y": 102,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 96.0,
+      "y": 102,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "analog_sensor",
+    "params": {
+      "min_v": 0.0,
+      "max_v": 3.3,
+      "unit": "value"
+    }
+  },
+  "properties": {
+    "family": "Analog sensor"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "analog-sensor.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "out": "analog",
+    "vcc": "power",
+    "gnd": "ground"
+  },
+  "parameters": [
+    {
+      "key": "min_v",
+      "label": "Minimum output",
+      "kind": "number",
+      "default": 0.0,
+      "unit": "V",
+      "min": 0.0,
+      "max": 24.0
+    },
+    {
+      "key": "max_v",
+      "label": "Maximum output",
+      "kind": "number",
+      "default": 3.3,
+      "unit": "V",
+      "min": 0.0,
+      "max": 24.0
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "Analog sensor"
+  }
+}

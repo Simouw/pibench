@@ -1,0 +1,66 @@
+{
+  "id": "buzzer-active",
+  "name": "Active buzzer",
+  "category": "Motors and actuators",
+  "keywords": [
+    "buzzer",
+    "sound",
+    "active",
+    "alarm"
+  ],
+  "description": "Active buzzer: sounds when its supply voltage is above the threshold. The tone is generated inside the device.",
+  "image": "buzzer-active/part.svg",
+  "width": 54,
+  "height": 26,
+  "body": [
+    27.0,
+    13
+  ],
+  "terminals": [
+    {
+      "id": "pos",
+      "label": "1",
+      "name": "pin 1",
+      "x": 4,
+      "y": 13,
+      "kind": "pin"
+    },
+    {
+      "id": "neg",
+      "label": "2",
+      "name": "pin 2",
+      "x": 50,
+      "y": 13,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "buzzer",
+    "params": {
+      "type": "active"
+    }
+  },
+  "properties": {
+    "family": "Buzzer",
+    "type": "active"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "buzzer-active.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "pos": "passive",
+    "neg": "passive"
+  },
+  "schematic": {
+    "shape": "two_pin",
+    "width": 30,
+    "height": 12,
+    "label": "BZ"
+  }
+}

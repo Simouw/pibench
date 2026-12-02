@@ -1,0 +1,71 @@
+{
+  "id": "led-5mm-blue",
+  "name": "LED 5 mm (blue)",
+  "category": "Output",
+  "keywords": [
+    "led",
+    "blue",
+    "light",
+    "indicator"
+  ],
+  "description": "Generic blue 5 mm LED, Vf 3.0 V, nominal 20 mA.",
+  "image": "led-5mm-blue/part.svg",
+  "width": 22,
+  "height": 40,
+  "body": [
+    11,
+    20
+  ],
+  "terminals": [
+    {
+      "id": "cathode",
+      "label": "K",
+      "name": "cathode",
+      "x": 7,
+      "y": 35,
+      "kind": "pin"
+    },
+    {
+      "id": "anode",
+      "label": "A",
+      "name": "anode",
+      "x": 16,
+      "y": 35,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "led",
+    "params": {
+      "color": "#4a90e2",
+      "imf": 0.02,
+      "imax": 0.02,
+      "ron": 12.0,
+      "vf": 3.0
+    }
+  },
+  "properties": {
+    "family": "LED",
+    "color": "blue",
+    "vf": "3.0 V"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "led-5mm-blue.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "anode": "passive",
+    "cathode": "passive"
+  },
+  "schematic": {
+    "shape": "led",
+    "width": 14,
+    "height": 20,
+    "label": "LED"
+  }
+}

@@ -71,6 +71,19 @@ pub struct DiodeState {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct SensorState {
+    pub kind: String,
+    pub value: f64,
+    pub unit: String,
+    pub resistance_ohm: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct InductorState {
+    pub current_ma: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct PotState {
     pub position: f64,
     pub resistance_ohm: f64,
@@ -104,6 +117,18 @@ pub struct ComponentState {
     pub digital: Option<crate::digital::DigitalReport>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub protocol: Option<crate::protocol::ProtocolReport>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sensor: Option<SensorState>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub inductor: Option<InductorState>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub servo: Option<circuit::ServoState>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub buzzer: Option<circuit::BuzzerState>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rotary: Option<circuit::RotaryState>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stepper: Option<circuit::StepperState>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -421,6 +446,10 @@ pub struct Engine {
     /// Bytes the program has written to the virtual UART.
     serial_out: Vec<u8>,
     serial_open: bool,
+    stepper_pos: FxHashMap<String, i64>,
+    stepper_last: FxHashMap<String, u8>,
+    /// Pending ultrasonic echo transitions: (due, net, level).
+    sensor_timers: Vec<(Instant, u32, bool)>,
 }
 
 impl Engine {
@@ -478,6 +507,9 @@ impl Engine {
             serial_in: VecDeque::new(),
             serial_out: Vec::new(),
             serial_open: false,
+            stepper_pos: FxHashMap::default(),
+            stepper_last: FxHashMap::default(),
+            sensor_timers: Vec::new(),
         };
         e.rebuild();
         e
@@ -487,7 +519,9 @@ impl Engine {
         loop {
             let analog_active = self.circuit.is_analog() && self.running;
             let time_active = self.running && self.circuit.needs_time();
-            let timeout = if analog_active || time_active || self.dirty {
+            let timeout = if !self.sensor_timers.is_empty() {
+                Duration::from_micros(200)
+            } else if analog_active || time_active || self.dirty {
                 Duration::from_millis(1)
             } else {
                 Duration::from_millis(30)
@@ -506,6 +540,9 @@ impl Engine {
                 }
                 Err(crossbeam_channel::RecvTimeoutError::Timeout) => quiet = true,
                 Err(crossbeam_channel::RecvTimeoutError::Disconnected) => break,
+            }
+            if self.process_sensor_timers() {
+                self.dirty = true;
             }
             if analog_active && Instant::now() >= self.analog_next {
                 self.dirty = true;
@@ -551,6 +588,8 @@ impl Engine {
                 self.reset_analog();
                 self.digital.reset();
                 self.protocol.reset();
+                self.sensor_timers.clear();
+                self.live.sensor_nets.clear();
                 self.analyzer.clear();
                 self.diagnostics.clear();
                 self.warned.clear();
@@ -567,6 +606,8 @@ impl Engine {
                 self.reset_analog();
                 self.digital.reset();
                 self.protocol.reset();
+                self.sensor_timers.clear();
+                self.live.sensor_nets.clear();
                 self.rev += 1;
                 self.dirty = true;
                 self.flush_snapshot(true);
@@ -632,6 +673,9 @@ impl Engine {
         }
         self.net_of = net_of;
         self.circuit = Circuit::build(&self.project, &self.library.manifests, nl);
+        for cfg in &self.circuit.protocols {
+            self.protocol.ensure(cfg);
+        }
         self.diagnostics = self.circuit.diagnostics.clone();
         // connectivity is derived state
         for bcm in 0..SIM_PINS {
@@ -678,11 +722,70 @@ impl Engine {
                 let v = value.map(|v| v > 0.5).unwrap_or(true);
                 self.live.logic.insert(component.to_string(), v);
             }
+            "illumination" | "light" | "lux" => {
+                let v = value.unwrap_or(0.5).clamp(0.0, 1.0);
+                self.live.sensors.insert(component.to_string(), v);
+            }
+            "temperature" | "temp" => {
+                let v = value.unwrap_or(25.0).clamp(-55.0, 150.0);
+                self.live.sensors.insert(component.to_string(), v);
+            }
+            "sensor" | "value" | "distance" | "weight" | "pressure" | "humidity" => {
+                if let Some(v) = value {
+                    self.live.sensors.insert(component.to_string(), v);
+                }
+            }
+            "tilt" | "roll" | "gyro" | "accel" => {
+                let key = if action == "roll" { "roll" } else { "pitch" };
+                let mut tilt = self.live.tilt.get(component).copied().unwrap_or((0.0, 0.0));
+                if key == "pitch" {
+                    tilt.0 = value.unwrap_or(0.0).clamp(-90.0, 90.0);
+                } else {
+                    tilt.1 = value.unwrap_or(0.0).clamp(-90.0, 90.0);
+                }
+                self.live.tilt.insert(component.to_string(), tilt);
+                if action == "gyro" {
+                    self.live
+                        .spin
+                        .insert(component.to_string(), value.unwrap_or(0.0));
+                }
+                let (pitch, roll) = (tilt.0.to_radians(), tilt.1.to_radians());
+                let g = 16384.0; // +/-2 g full scale
+                let ax = pitch.sin() * g;
+                let ay = roll.sin() * pitch.cos() * g;
+                let az = (pitch.cos() * roll.cos()) * g;
+                let gz = self.live.spin.get(component).copied().unwrap_or(0.0) * 131.0;
+                // ensure the device exists before poking its state
+                if let Some(cfg) = self
+                    .circuit
+                    .protocols
+                    .iter()
+                    .find(|c| &c.component == component)
+                {
+                    let cfg = cfg.clone();
+                    self.protocol.ensure(&cfg);
+                    crate::protocol::set_motion(&mut self.protocol, component, ax, ay, az, gz);
+                }
+            }
+            "rotate" | "encoder" => {
+                let delta = value.unwrap_or(1.0);
+                let step = if delta >= 0.0 { 1 } else { -1 };
+                let pos = self.live.rotary_pos.get(component).copied().unwrap_or(0) + step;
+                self.live.rotary_pos.insert(component.to_string(), pos);
+                let phase = [(true, true), (false, true), (false, false), (true, false)];
+                let idx = pos.rem_euclid(4) as usize;
+                self.live.rotary.insert(component.to_string(), phase[idx]);
+            }
             "reset" => {
                 self.live.buttons.remove(component);
                 self.live.switches.remove(component);
                 self.live.pots.remove(component);
                 self.live.logic.remove(component);
+                self.live.sensors.remove(component);
+                self.live.rotary.remove(component);
+                self.live.rotary_pos.remove(component);
+                self.live.tilt.remove(component);
+                self.live.spin.remove(component);
             }
             _ => {}
         }
@@ -722,6 +825,7 @@ impl Engine {
             )
         };
         self.apply_solution(&solved);
+        self.update_steppers(&solved);
         for cfg in &self.circuit.protocols {
             self.protocol.ensure(cfg);
             let rep = crate::protocol::report_for(cfg, &self.protocol);
@@ -919,6 +1023,10 @@ impl Engine {
             let current = values.get(expr).copied().unwrap_or(0.0).abs();
             out.diodes.insert(comp.clone(), current);
         }
+        for (comp, expr) in &build.inductor_currents {
+            let current = values.get(expr).copied().unwrap_or(0.0);
+            self.analog_inds.insert(comp.clone(), current);
+        }
 
         for (i, m) in self.circuit.motors.iter().enumerate() {
             let v = vnet(m.pos) - vnet(m.neg);
@@ -1083,6 +1191,88 @@ impl Engine {
         if changed {
             // Digital outputs feed the next ngspice segment.
             self.dirty = true;
+        }
+    }
+
+    fn trigger_sonar(&mut self, bcm: i32) {
+        let Some(pin_net) = self.circuit.netlist.pin_net.get(&bcm).copied() else {
+            return;
+        };
+        let now = Instant::now();
+        let mut jobs = Vec::new();
+        for cfg in &self.circuit.distances {
+            if cfg.trig != pin_net {
+                continue;
+            }
+            let distance = self
+                .live
+                .sensors
+                .get(&cfg.component)
+                .copied()
+                .unwrap_or(50.0)
+                .clamp(2.0, cfg.max_cm);
+            // 58 us per centimetre, round trip.  The echo line goes high after
+            // the sensor's short settle delay and stays high for that time.
+            let flight = Duration::from_micros((distance * 58.0) as u64);
+            jobs.push((now + Duration::from_micros(10), cfg.echo, true));
+            jobs.push((now + Duration::from_micros(10) + flight, cfg.echo, false));
+        }
+        self.sensor_timers.extend(jobs);
+    }
+
+    fn process_sensor_timers(&mut self) -> bool {
+        if self.sensor_timers.is_empty() {
+            return false;
+        }
+        let now = Instant::now();
+        let mut changed = false;
+        let mut future = Vec::new();
+        for (due, net, level) in self.sensor_timers.drain(..) {
+            if due <= now {
+                if self.live.sensor_nets.insert(net, level) != Some(level) {
+                    changed = true;
+                }
+            } else {
+                future.push((due, net, level));
+            }
+        }
+        self.sensor_timers = future;
+        changed
+    }
+
+    fn update_steppers(&mut self, s: &Solved) {
+        let vdd = self.project.sim.vdd;
+        for cfg in &self.circuit.steppers {
+            let mut pattern = 0u8;
+            for (i, net) in cfg.coils.iter().enumerate() {
+                let v = s.net_voltage.get(net).copied().unwrap_or(0.0);
+                if v > 0.5 * vdd {
+                    pattern |= 1 << i;
+                }
+            }
+            let prev = self.stepper_last.get(&cfg.component).copied();
+            self.stepper_last.insert(cfg.component.clone(), pattern);
+            if pattern == 0 {
+                continue;
+            }
+            // half-step sequence used by 28BYJ-48/ULN2003 wiring
+            const SEQ: [u8; 8] = [
+                0b1001, 0b1000, 0b1010, 0b0010, 0b0110, 0b0100, 0b0101, 0b0001,
+            ];
+            let pos = self.stepper_pos.get(&cfg.component).copied().unwrap_or(0);
+            let cur = SEQ.iter().position(|p| *p == pattern);
+            if let Some(idx) = cur {
+                if let Some(prev_pattern) = prev {
+                    if let Some(pidx) = SEQ.iter().position(|p| *p == prev_pattern) {
+                        let diff = (idx as i64 - pidx as i64).rem_euclid(8);
+                        if diff == 1 {
+                            self.stepper_pos.insert(cfg.component.clone(), pos + 1);
+                        } else if diff == 7 {
+                            self.stepper_pos.insert(cfg.component.clone(), pos - 1);
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -1304,6 +1494,60 @@ impl Engine {
                     resistance_ohm: p.ohms,
                 });
             }
+            if let Some(v) = self.circuit.varres.iter().find(|v| v.component == inst.id) {
+                let raw = self
+                    .live
+                    .sensors
+                    .get(&inst.id)
+                    .copied()
+                    .unwrap_or(match v.kind {
+                        crate::circuit::VarResKind::Photoresistor => 0.5,
+                        _ => 25.0,
+                    });
+                let (kind, unit) = match v.kind {
+                    crate::circuit::VarResKind::Photoresistor => ("photoresistor", "0..1"),
+                    crate::circuit::VarResKind::Ntc => ("ntc", "C"),
+                    crate::circuit::VarResKind::Ptc => ("ptc", "C"),
+                };
+                st.sensor = Some(SensorState {
+                    kind: kind.to_string(),
+                    value: raw,
+                    unit: unit.to_string(),
+                    resistance_ohm: crate::circuit::sensor_resistance(v, &self.live),
+                });
+            }
+            if let Some(v) = self.last.servos.get(&inst.id) {
+                st.servo = Some(v.clone());
+            }
+            if let Some(v) = self.last.buzzers.get(&inst.id) {
+                st.buzzer = Some(v.clone());
+            }
+            if let Some(v) = self.last.rotaries.get(&inst.id) {
+                st.rotary = Some(v.clone());
+            }
+            if let Some(cfg) = self
+                .circuit
+                .steppers
+                .iter()
+                .find(|s| s.component == inst.id)
+            {
+                let energized = self
+                    .stepper_last
+                    .get(&inst.id)
+                    .map(|m| [m & 1 != 0, m & 2 != 0, m & 4 != 0, m & 8 != 0])
+                    .unwrap_or([false; 4]);
+                let pos = self.stepper_pos.get(&inst.id).copied().unwrap_or(0);
+                st.stepper = Some(circuit::StepperState {
+                    energized,
+                    position: pos,
+                    angle: (pos as f64 * cfg.step_deg).rem_euclid(360.0),
+                });
+            }
+            if let Some(i) = self.analog_inds.get(&inst.id) {
+                st.inductor = Some(InductorState {
+                    current_ma: i * 1000.0,
+                });
+            }
             if let Some(r) = self.last.digital.get(&inst.id) {
                 st.digital = Some(r.clone());
             }
@@ -1479,6 +1723,33 @@ impl Engine {
                 }
                 let ts = self.started.elapsed().as_micros() as u64;
                 self.push_edge(ts, bcm, if value != 0 { 1 } else { 0 });
+                if value != 0 {
+                    self.trigger_sonar(bcm);
+                }
+                if let Some(pn) = self.circuit.netlist.pin_net.get(&bcm).copied() {
+                    let pins = &self.pins;
+                    let pin_net = &self.circuit.netlist.pin_net;
+                    let level = |net: u32| -> bool {
+                        for (b, n) in pin_net {
+                            if *n == net {
+                                return pins
+                                    .get(b)
+                                    .map(|p| p.mode == pin_mode::OUTPUT && p.value)
+                                    .unwrap_or(false);
+                            }
+                        }
+                        false
+                    };
+                    if crate::protocol::bitbang_pin(
+                        &self.circuit.protocols,
+                        &mut self.protocol,
+                        pn,
+                        value != 0,
+                        &level,
+                    ) {
+                        self.pending_snapshot = true;
+                    }
+                }
                 self.dirty = true;
                 Ok(OpResult::default())
             }
@@ -1550,6 +1821,7 @@ impl Engine {
                 for p in self.pins.values_mut() {
                     if p.mode == pin_mode::PWM_OUTPUT {
                         p.pwm_range = range;
+                        p.pwm_freq = 19_200_000.0 / (self.pwm_clock.max(1) as f64 * range as f64);
                         // the hardware compares the stored counter value with
                         // the *current* range, so the duty follows the range
                         p.duty = (p.pwm_raw.min(range) as f64 / range as f64).clamp(0.0, 1.0);
@@ -1563,6 +1835,13 @@ impl Engine {
                     return Err(format!("invalid PWM clock divisor {clock}"));
                 }
                 self.pwm_clock = clock;
+                let range = self.pwm_range.max(1) as f64;
+                let freq = 19_200_000.0 / (clock as f64 * range);
+                for p in self.pins.values_mut() {
+                    if p.mode == pin_mode::PWM_OUTPUT {
+                        p.pwm_freq = freq;
+                    }
+                }
                 self.dirty = true;
                 Ok(OpResult::default())
             }
@@ -1577,6 +1856,7 @@ impl Engine {
                 let p = self.pins.get_mut(&bcm).unwrap();
                 p.mode = pin_mode::SOFT_PWM_OUTPUT;
                 p.pwm_range = range as u32;
+                p.pwm_freq = 100.0;
                 p.duty = (value.clamp(0, range) as f64 / range as f64).clamp(0.0, 1.0);
                 p.value = false;
                 p.connected = self.circuit.netlist.pin_connected(bcm);
@@ -1915,9 +2195,12 @@ impl Engine {
             p.pwm_range = self.pwm_range;
             p.pwm_raw = 0;
             p.duty = 0.0;
+            p.pwm_freq =
+                19_200_000.0 / (self.pwm_clock.max(1) as f64 * self.pwm_range.max(1) as f64);
         } else if mode == pin_mode::SOFT_PWM_OUTPUT {
             p.mode = mode;
             p.duty = 0.0;
+            p.pwm_freq = 100.0;
         } else {
             return Err(format!(
                 "pinMode({}): this mode is not supported by the V0 laboratory",

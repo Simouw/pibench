@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="74" viewBox="0 0 70 74">
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="35" cy="30" r="20" fill="#252b31" stroke="#8a949e"/><line x1="25" y1="18" x2="25" y2="42" stroke="#c9ced4" stroke-width="2.4"/><line x1="25" y1="26" x2="40" y2="18" stroke="#c9ced4" stroke-width="2"/><line x1="25" y1="34" x2="40" y2="42" stroke="#c9ced4" stroke-width="2"/><path d="M36 20 L30 15 L32 22 Z" fill="#c9ced4"/><text x="35" y="66" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" font-weight="600" text-anchor="middle" fill="#e6e6e6">PNP</text>
+<line x1="22" y1="68" x2="22" y2="58" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="22" cy="68" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="35" y1="68" x2="35" y2="58" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="35" cy="68" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+<line x1="48" y1="68" x2="48" y2="58" stroke="#8C8C8C" stroke-width="2.6"/>
+<circle cx="48" cy="68" r="1.6" fill="#d8d8d8" stroke="#555" stroke-width="0.6"/>
+</g>
+</svg>

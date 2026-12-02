@@ -1,0 +1,104 @@
+{
+  "id": "opamp-lm358",
+  "name": "LM358 dual op-amp (unit A)",
+  "category": "Analog IC",
+  "keywords": [
+    "opamp",
+    "lm358",
+    "operational amplifier",
+    "analog"
+  ],
+  "description": "One unit of an LM358-style operational amplifier. Supply rails clip the output.",
+  "image": "opamp-lm358/part.svg",
+  "width": 130,
+  "height": 90,
+  "body": [
+    65.0,
+    45.0
+  ],
+  "terminals": [
+    {
+      "id": "inp",
+      "label": "IN+",
+      "name": "IN+",
+      "x": 6,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "inn",
+      "label": "IN\u2212",
+      "name": "IN\u2212",
+      "x": 6,
+      "y": 38,
+      "kind": "pin"
+    },
+    {
+      "id": "vcc",
+      "label": "VCC",
+      "name": "VCC",
+      "x": 6,
+      "y": 54,
+      "kind": "pin"
+    },
+    {
+      "id": "out",
+      "label": "OUT",
+      "name": "OUT",
+      "x": 124,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "vee",
+      "label": "VEE",
+      "name": "VEE",
+      "x": 124,
+      "y": 38,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "opamp",
+    "params": {
+      "gain": 200000.0
+    }
+  },
+  "properties": {
+    "family": "Op-amp",
+    "channels": "2"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "opamp-lm358.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "inp": "input",
+    "inn": "input",
+    "out": "output",
+    "vcc": "power",
+    "vee": "power"
+  },
+  "parameters": [
+    {
+      "key": "gain",
+      "label": "Open-loop gain",
+      "kind": "number",
+      "default": 200000.0,
+      "unit": "",
+      "min": 1000.0,
+      "max": 10000000.0
+    }
+  ],
+  "schematic": {
+    "shape": "ic",
+    "width": 60,
+    "height": 50,
+    "label": "LM358 dual op-amp"
+  }
+}

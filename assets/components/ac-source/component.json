@@ -1,0 +1,97 @@
+{
+  "id": "ac-source",
+  "name": "AC source",
+  "category": "Power",
+  "keywords": [
+    "ac",
+    "sine",
+    "generator",
+    "signal",
+    "source"
+  ],
+  "description": "Adjustable AC voltage source. Amplitude, frequency and offset are component properties.",
+  "image": "ac-source/part.svg",
+  "width": 92,
+  "height": 70,
+  "body": [
+    46,
+    35
+  ],
+  "terminals": [
+    {
+      "id": "pos",
+      "label": "+",
+      "name": "positive",
+      "x": 84,
+      "y": 20,
+      "kind": "pin"
+    },
+    {
+      "id": "neg",
+      "label": "\u2212",
+      "name": "negative",
+      "x": 84,
+      "y": 50,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "ac_source",
+    "params": {
+      "amplitude": 2.0,
+      "frequency": 50.0,
+      "offset": 0.0
+    }
+  },
+  "properties": {
+    "family": "AC source"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "ac-source.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "pos": "power",
+    "neg": "passive"
+  },
+  "parameters": [
+    {
+      "key": "amplitude",
+      "label": "Amplitude",
+      "kind": "number",
+      "default": 2.0,
+      "unit": "V",
+      "min": 0.0,
+      "max": 24.0
+    },
+    {
+      "key": "frequency",
+      "label": "Frequency",
+      "kind": "number",
+      "default": 50.0,
+      "unit": "Hz",
+      "min": 0.01,
+      "max": 100000.0
+    },
+    {
+      "key": "offset",
+      "label": "Offset",
+      "kind": "number",
+      "default": 0.0,
+      "unit": "V",
+      "min": -24.0,
+      "max": 24.0
+    }
+  ],
+  "schematic": {
+    "shape": "source",
+    "width": 30,
+    "height": 30,
+    "label": "~"
+  }
+}

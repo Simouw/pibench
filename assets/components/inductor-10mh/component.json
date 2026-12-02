@@ -1,0 +1,67 @@
+{
+  "id": "inductor-10mh",
+  "name": "Inductor (10 mH)",
+  "category": "Passives",
+  "keywords": [
+    "inductor",
+    "coil",
+    "henry",
+    "rl",
+    "filter"
+  ],
+  "description": "10 mH inductor. ngspice transient simulation carries the winding current between segments.",
+  "image": "inductor-10mh/part.svg",
+  "width": 70,
+  "height": 26,
+  "body": [
+    35.0,
+    13
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "1",
+      "name": "pin 1",
+      "x": 4,
+      "y": 13,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "2",
+      "name": "pin 2",
+      "x": 66,
+      "y": 13,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "inductor",
+    "params": {
+      "henries": 0.01
+    }
+  },
+  "properties": {
+    "family": "Inductor",
+    "inductance": "10 mH"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "inductor-10mh.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "a": "passive",
+    "b": "passive"
+  },
+  "schematic": {
+    "shape": "two_pin",
+    "width": 30,
+    "height": 12,
+    "label": "10mH"
+  }
+}

@@ -398,3 +398,183 @@ fn signal_generator_drives_an_input() {
     assert!(crossings >= 3, "too few cycles: {crossings}");
     let _ = runtime.stop();
 }
+
+/* ------------------------------------------------------------------ */
+/* expanded analog devices                                            */
+/* ------------------------------------------------------------------ */
+
+fn settle_and_net(engine: &pibench_core::engine::EngineHandle, key: &str) -> f64 {
+    std::thread::sleep(Duration::from_millis(350));
+    let snap = engine.current();
+    let net = snap.net_of.get(key).copied();
+    net.and_then(|n| snap.nets.iter().find(|x| x.id == n))
+        .map(|x| x.voltage)
+        .unwrap_or(f64::NAN)
+}
+
+#[test]
+fn opamp_unity_buffer_tracks_its_input() {
+    if !worker_present() {
+        panic!("pibench-analog worker not built");
+    }
+    let mut p = Project::default();
+    p.components = vec![
+        support::comp("V5", "vcc-5v", 0.0, 0.0),
+        support::comp("V3", "vcc-3v3", 0.0, 80.0),
+        support::comp("GND", "ground", 0.0, 160.0),
+        support::comp("R1", "resistor", 300.0, 40.0),
+        support::comp("R2", "resistor", 300.0, 120.0),
+        support::comp("OP1", "opamp-lm358", 460.0, 60.0),
+        support::comp("RL", "resistor", 620.0, 60.0),
+    ];
+    p.components[3]
+        .props
+        .insert("ohms".into(), serde_json::json!(10_000));
+    p.components[4]
+        .props
+        .insert("ohms".into(), serde_json::json!(10_000));
+    p.components[6]
+        .props
+        .insert("ohms".into(), serde_json::json!(10_000));
+    p.wires = vec![
+        support::wire("w1", ("V3", "vcc"), ("R1", "a")),
+        support::wire("w2", ("R1", "b"), ("R2", "a")),
+        support::wire("w3", ("R2", "b"), ("GND", "gnd")),
+        support::wire("w4", ("R1", "b"), ("OP1", "inp")),
+        support::wire("w5", ("OP1", "out"), ("OP1", "inn")),
+        support::wire("w6", ("OP1", "vcc"), ("V5", "vcc")),
+        support::wire("w7", ("OP1", "vee"), ("GND", "gnd")),
+        support::wire("w8", ("OP1", "out"), ("RL", "a")),
+        support::wire("w9", ("RL", "b"), ("GND", "gnd")),
+    ];
+    p.source.files.clear();
+    let (engine, _bus) = support::start_engine(&p);
+    let v = settle_and_net(&engine, "OP1/out");
+    println!("opamp buffer output {v:.3} V");
+    assert!((v - 1.65).abs() < 0.08, "buffer output {v}");
+}
+
+#[test]
+fn comparator_saturates_to_the_supply_rails() {
+    if !worker_present() {
+        panic!("pibench-analog worker not built");
+    }
+    let mut p = Project::default();
+    p.components = vec![
+        support::comp("V5", "vcc-5v", 0.0, 0.0),
+        support::comp("V1", "dc-supply", 0.0, 70.0),
+        support::comp("V2", "dc-supply", 0.0, 140.0),
+        support::comp("GND", "ground", 0.0, 210.0),
+        support::comp("CMP", "comparator-lm393", 300.0, 70.0),
+        support::comp("RL", "resistor", 460.0, 70.0),
+    ];
+    p.components[1]
+        .props
+        .insert("volts".into(), serde_json::json!(1.0));
+    p.components[2]
+        .props
+        .insert("volts".into(), serde_json::json!(2.0));
+    p.components[5]
+        .props
+        .insert("ohms".into(), serde_json::json!(10_000));
+    p.wires = vec![
+        support::wire("w1", ("V1", "pos"), ("CMP", "inp")),
+        support::wire("w2", ("V1", "neg"), ("GND", "gnd")),
+        support::wire("w3", ("V2", "pos"), ("CMP", "inn")),
+        support::wire("w4", ("V2", "neg"), ("GND", "gnd")),
+        support::wire("w5", ("CMP", "vcc"), ("V5", "vcc")),
+        support::wire("w6", ("CMP", "gnd"), ("GND", "gnd")),
+        support::wire("w7", ("CMP", "out"), ("RL", "a")),
+        support::wire("w8", ("RL", "b"), ("GND", "gnd")),
+    ];
+    p.source.files.clear();
+    let (engine, _bus) = support::start_engine(&p);
+    let low = settle_and_net(&engine, "CMP/out");
+    println!("comparator low output {low:.3} V");
+    assert!(low < 1.0, "comparator did not saturate low: {low}");
+}
+
+#[test]
+fn series_regulator_holds_its_output_voltage() {
+    if !worker_present() {
+        panic!("pibench-analog worker not built");
+    }
+    let mut p = Project::default();
+    p.components = vec![
+        support::comp("V9", "dc-supply", 0.0, 0.0),
+        support::comp("GND", "ground", 0.0, 80.0),
+        support::comp("U1", "regulator-7805", 300.0, 40.0),
+        support::comp("RL", "resistor", 460.0, 40.0),
+    ];
+    p.components[0]
+        .props
+        .insert("volts".into(), serde_json::json!(9.0));
+    p.components[3]
+        .props
+        .insert("ohms".into(), serde_json::json!(1000.0));
+    p.wires = vec![
+        support::wire("w1", ("V9", "pos"), ("U1", "vin")),
+        support::wire("w2", ("V9", "neg"), ("GND", "gnd")),
+        support::wire("w3", ("U1", "gnd"), ("GND", "gnd")),
+        support::wire("w4", ("U1", "vout"), ("RL", "a")),
+        support::wire("w5", ("RL", "b"), ("GND", "gnd")),
+    ];
+    p.source.files.clear();
+    let (engine, _bus) = support::start_engine(&p);
+    let v = settle_and_net(&engine, "U1/vout");
+    println!("regulator output {v:.3} V");
+    assert!((v - 5.0).abs() < 0.1, "regulator output {v}");
+}
+
+#[test]
+fn inductor_current_follows_the_rl_time_constant() {
+    if !worker_present() {
+        panic!("pibench-analog worker not built");
+    }
+    let mut w = pibench_core::analog::AnalogRunner::spawn().expect("worker");
+    // 3.3 V, 100 ohm, 10 mH: tau = 100 us, so after 1 ms the current is
+    // 33 mA * (1 - e^-10) = 32.998 mA.
+    w.load(
+        "* rl\nV1 in 0 0\nR1 in out 100\nL1 out 0 0.01 ic=0\n",
+        &["i(v1)".into()],
+    )
+    .expect("load");
+    let v = w
+        .step(
+            1_000.0,
+            25.0,
+            &[("V1".into(), 3.3), ("@l1[ic]".into(), 0.0)],
+        )
+        .expect("step");
+    let i = v["i(v1)"].abs();
+    println!("RL current after 1 ms = {:.6} A", i);
+    assert!((i - 0.033).abs() < 0.0008, "RL current {i}");
+}
+
+#[test]
+fn photoresistor_is_interactive_and_changes_its_divider() {
+    let mut p = Project::default();
+    p.components = vec![
+        support::comp("V3", "vcc-3v3", 0.0, 0.0),
+        support::comp("GND", "ground", 0.0, 120.0),
+        support::comp("LDR", "photoresistor", 200.0, 40.0),
+        support::comp("R1", "resistor", 200.0, 100.0),
+    ];
+    p.components[3]
+        .props
+        .insert("ohms".into(), serde_json::json!(10_000));
+    p.wires = vec![
+        support::wire("w1", ("V3", "vcc"), ("LDR", "a")),
+        support::wire("w2", ("LDR", "b"), ("R1", "a")),
+        support::wire("w3", ("R1", "b"), ("GND", "gnd")),
+    ];
+    p.source.files.clear();
+    let (engine, _bus) = support::start_engine(&p);
+    engine.interact("LDR", "illumination", Some(1.0));
+    let bright = settle_and_net(&engine, "LDR/b");
+    engine.interact("LDR", "illumination", Some(0.0));
+    let dark = settle_and_net(&engine, "LDR/b");
+    println!("photoresistor divider bright={bright:.3} V dark={dark:.3} V");
+    assert!(bright > 3.0, "bright divider {bright}");
+    assert!(dark < 0.4, "dark divider {dark}");
+}

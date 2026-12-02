@@ -1,0 +1,71 @@
+{
+  "id": "thermistor-ntc",
+  "name": "NTC thermistor (10 k)",
+  "category": "Sensors",
+  "keywords": [
+    "thermistor",
+    "ntc",
+    "temperature",
+    "sensor"
+  ],
+  "description": "10 k NTC thermistor (B=3950). Temperature is an interactive runtime value.",
+  "image": "thermistor-ntc/part.svg",
+  "width": 64,
+  "height": 26,
+  "body": [
+    32.0,
+    13
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "1",
+      "name": "pin 1",
+      "x": 4,
+      "y": 13,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "2",
+      "name": "pin 2",
+      "x": 60,
+      "y": 13,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "thermistor",
+    "params": {
+      "type": "ntc",
+      "r25": 10000.0,
+      "beta": 3950.0,
+      "r_min": 50.0,
+      "r_max": 2000000.0
+    }
+  },
+  "properties": {
+    "family": "Sensor",
+    "type": "NTC",
+    "B": "3950 K"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "thermistor-ntc.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "a": "passive",
+    "b": "passive"
+  },
+  "schematic": {
+    "shape": "two_pin",
+    "width": 30,
+    "height": 12,
+    "label": "NTC"
+  }
+}

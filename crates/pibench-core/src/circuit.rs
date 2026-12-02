@@ -153,6 +153,159 @@ pub struct NpnCfg {
 }
 
 #[derive(Debug, Clone)]
+pub struct InductorCfg {
+    pub component: String,
+    pub a: u32,
+    pub b: u32,
+    pub henries: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct PnpCfg {
+    pub component: String,
+    pub collector: u32,
+    pub base: u32,
+    pub emitter: u32,
+    pub model_name: String,
+    pub spice_model: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct MosCfg {
+    pub component: String,
+    pub drain: u32,
+    pub gate: u32,
+    pub source: u32,
+    pub model_name: String,
+    pub spice_model: String,
+    pub p_channel: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct OpampCfg {
+    pub component: String,
+    pub inp: u32,
+    pub inn: u32,
+    pub out: u32,
+    pub vcc: u32,
+    pub vee: u32,
+    pub gain: f64,
+    pub model_name: String,
+    pub spice_model: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct RegulatorCfg {
+    pub component: String,
+    pub vin: u32,
+    pub vout: u32,
+    pub gnd: u32,
+    pub volts: f64,
+    pub dropout: f64,
+    pub ron: f64,
+    pub max_current: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VarResKind {
+    Photoresistor,
+    Ntc,
+    Ptc,
+}
+
+#[derive(Debug, Clone)]
+pub struct VarResCfg {
+    pub component: String,
+    pub a: u32,
+    pub b: u32,
+    pub kind: VarResKind,
+    pub r25: f64,
+    pub r_min: f64,
+    pub r_max: f64,
+    pub beta: f64,
+    pub alpha: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct ServoCfg {
+    pub component: String,
+    pub pwm: u32,
+    pub vcc: u32,
+    pub gnd: u32,
+    pub min_ms: f64,
+    pub max_ms: f64,
+    pub range_deg: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct RelayCfg {
+    pub component: String,
+    pub coil_a: u32,
+    pub coil_b: u32,
+    pub com: u32,
+    pub no: u32,
+    pub nc: u32,
+    pub coil_r: f64,
+    pub pickup: f64,
+    pub hysteresis: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct BuzzerCfg {
+    pub component: String,
+    pub pos: u32,
+    pub neg: u32,
+    pub active: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct AnalogSensorCfg {
+    pub component: String,
+    pub out: u32,
+    pub vcc: u32,
+    pub gnd: u32,
+    pub min_v: f64,
+    pub max_v: f64,
+    pub unit: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct RotaryCfg {
+    pub component: String,
+    pub a: u32,
+    pub b: u32,
+    pub vcc: u32,
+    pub gnd: u32,
+}
+
+#[derive(Debug, Clone)]
+pub struct DistanceCfg {
+    pub component: String,
+    pub trig: u32,
+    pub echo: u32,
+    pub vcc: u32,
+    pub gnd: u32,
+    pub max_cm: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct StepperCfg {
+    pub component: String,
+    pub coils: [u32; 4],
+    pub vcc: u32,
+    pub gnd: u32,
+    pub step_deg: f64,
+}
+
+#[derive(Debug, Clone)]
+pub struct CurrentSourceCfg {
+    pub component: String,
+    pub pos: u32,
+    pub neg: u32,
+    pub amps: f64,
+}
+
+#[derive(Debug, Clone)]
 pub struct PotCfg {
     pub component: String,
     pub a: u32,
@@ -188,6 +341,20 @@ pub struct Circuit {
     pub npns: Vec<NpnCfg>,
     pub pots: Vec<PotCfg>,
     pub signals: Vec<SignalCfg>,
+    pub inductors: Vec<InductorCfg>,
+    pub pnps: Vec<PnpCfg>,
+    pub moses: Vec<MosCfg>,
+    pub opamps: Vec<OpampCfg>,
+    pub regulators: Vec<RegulatorCfg>,
+    pub varres: Vec<VarResCfg>,
+    pub servos: Vec<ServoCfg>,
+    pub relays: Vec<RelayCfg>,
+    pub buzzers: Vec<BuzzerCfg>,
+    pub analog_sensors: Vec<AnalogSensorCfg>,
+    pub rotaries: Vec<RotaryCfg>,
+    pub steppers: Vec<StepperCfg>,
+    pub distances: Vec<DistanceCfg>,
+    pub current_sources: Vec<CurrentSourceCfg>,
     /// Registered digital kernels (gates, flip-flops, counters, displays, ...).
     pub digital: Vec<crate::digital::DigitalCfg>,
     /// I2C/SPI protocol devices.
@@ -200,10 +367,17 @@ impl Circuit {
     /// not model and that requires the ngspice analog path.
     pub fn is_analog(&self) -> bool {
         !self.capacitors.is_empty()
+            || !self.inductors.is_empty()
             || !self.diodes.is_empty()
             || !self.npns.is_empty()
+            || !self.pnps.is_empty()
+            || !self.moses.is_empty()
+            || !self.opamps.is_empty()
+            || !self.regulators.is_empty()
+            || !self.relays.is_empty()
             || !self.pots.is_empty()
             || !self.signals.is_empty()
+            || !self.current_sources.is_empty()
     }
 
     /// True when the engine must advance simulation time even without external
@@ -269,6 +443,20 @@ impl Circuit {
         let mut npns = Vec::new();
         let mut pots = Vec::new();
         let mut signals = Vec::new();
+        let mut inductors = Vec::new();
+        let mut pnps = Vec::new();
+        let mut moses = Vec::new();
+        let mut opamps = Vec::new();
+        let mut regulators = Vec::new();
+        let mut varres = Vec::new();
+        let mut servos = Vec::new();
+        let mut relays = Vec::new();
+        let mut buzzers = Vec::new();
+        let mut analog_sensors = Vec::new();
+        let mut rotaries = Vec::new();
+        let mut steppers = Vec::new();
+        let mut distances = Vec::new();
+        let mut current_sources = Vec::new();
         let mut digital = Vec::new();
         let mut protocols = Vec::new();
         let mut per_instance: Vec<Option<Arc<ComponentManifest>>> =
@@ -392,8 +580,16 @@ impl Circuit {
                         component: inst.id.clone(),
                         pos: p,
                         neg: n,
-                        volts: num_param(&man, "volts", 6.0),
-                        series: num_param(&man, "series", 0.3),
+                        volts: inst
+                            .props
+                            .get("volts")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "volts", 6.0)),
+                        series: inst
+                            .props
+                            .get("series")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "series", 0.3)),
                     }),
                     _ => diagnostics.push(Diagnostic::error(
                         "battery-terminals",
@@ -538,6 +734,293 @@ impl Circuit {
                         format!("signal generator '{}' is missing pos/neg", inst.id),
                     )),
                 },
+                "hc_sr04" => match (net("trig"), net("echo"), net("vcc"), net("gnd")) {
+                    (Some(trig), Some(echo), Some(vcc), Some(gnd)) => distances.push(DistanceCfg {
+                        component: inst.id.clone(),
+                        trig,
+                        echo,
+                        vcc,
+                        gnd,
+                        max_cm: num_param(&man, "max_cm", 400.0),
+                    }),
+                    _ => diagnostics.push(Diagnostic::error(
+                        "hc-sr04-terminals",
+                        format!("HC-SR04 '{}' is missing trig/echo/vcc/gnd", inst.id),
+                    )),
+                },
+                "servo" => match (net("pwm"), net("vcc"), net("gnd")) {
+                    (Some(pwm), Some(vcc), Some(gnd)) => servos.push(ServoCfg {
+                        component: inst.id.clone(),
+                        pwm,
+                        vcc,
+                        gnd,
+                        min_ms: num_param(&man, "min_ms", 0.5),
+                        max_ms: num_param(&man, "max_ms", 2.5),
+                        range_deg: num_param(&man, "range_deg", 180.0),
+                    }),
+                    _ => diagnostics.push(Diagnostic::error(
+                        "servo-terminals",
+                        format!("servo '{}' is missing pwm/vcc/gnd", inst.id),
+                    )),
+                },
+                "relay" => match (
+                    net("coil_a"),
+                    net("coil_b"),
+                    net("com"),
+                    net("no"),
+                    net("nc"),
+                ) {
+                    (Some(a), Some(b), Some(com), Some(no), Some(nc)) => relays.push(RelayCfg {
+                        component: inst.id.clone(),
+                        coil_a: a,
+                        coil_b: b,
+                        com,
+                        no,
+                        nc,
+                        coil_r: num_param(&man, "coil_r", 120.0),
+                        pickup: num_param(&man, "pickup", 3.5),
+                        hysteresis: num_param(&man, "hysteresis", 0.8),
+                    }),
+                    _ => diagnostics.push(Diagnostic::error(
+                        "relay-terminals",
+                        format!("relay '{}' is missing coil/com/no/nc", inst.id),
+                    )),
+                },
+                "buzzer" => match (net("pos"), net("neg")) {
+                    (Some(pos), Some(neg)) => buzzers.push(BuzzerCfg {
+                        component: inst.id.clone(),
+                        pos,
+                        neg,
+                        active: str_param(&man, "type", "active") != "passive",
+                    }),
+                    _ => diagnostics.push(Diagnostic::error(
+                        "buzzer-terminals",
+                        format!("buzzer '{}' is missing pos/neg", inst.id),
+                    )),
+                },
+                "analog_sensor" => match (net("out"), net("vcc"), net("gnd")) {
+                    (Some(out), Some(vcc), Some(gnd)) => analog_sensors.push(AnalogSensorCfg {
+                        component: inst.id.clone(),
+                        out,
+                        vcc,
+                        gnd,
+                        min_v: num_param(&man, "min_v", 0.0),
+                        max_v: num_param(&man, "max_v", 3.3),
+                        unit: str_param(&man, "unit", "value"),
+                    }),
+                    _ => diagnostics.push(Diagnostic::error(
+                        "analog-sensor-terminals",
+                        format!("analog sensor '{}' is missing out/vcc/gnd", inst.id),
+                    )),
+                },
+                "rotary_encoder" => match (net("a"), net("b"), net("vcc"), net("gnd")) {
+                    (Some(a), Some(b), Some(vcc), Some(gnd)) => rotaries.push(RotaryCfg {
+                        component: inst.id.clone(),
+                        a,
+                        b,
+                        vcc,
+                        gnd,
+                    }),
+                    _ => diagnostics.push(Diagnostic::error(
+                        "rotary-terminals",
+                        format!("rotary encoder '{}' is missing a/b/vcc/gnd", inst.id),
+                    )),
+                },
+                "stepper" => {
+                    let coils = [net("a"), net("b"), net("c"), net("d")];
+                    let vcc = net("vcc").unwrap_or(u32::MAX);
+                    let gnd = net("gnd").unwrap_or(u32::MAX);
+                    match (coils[0], coils[1], coils[2], coils[3]) {
+                        (Some(a), Some(b), Some(c), Some(d)) => steppers.push(StepperCfg {
+                            component: inst.id.clone(),
+                            coils: [a, b, c, d],
+                            vcc,
+                            gnd,
+                            step_deg: num_param(&man, "step_deg", 1.8),
+                        }),
+                        _ => diagnostics.push(Diagnostic::error(
+                            "stepper-terminals",
+                            format!("stepper '{}' is missing coil terminals a/b/c/d", inst.id),
+                        )),
+                    }
+                }
+                "inductor" => match (net("a"), net("b")) {
+                    (Some(a), Some(b)) => {
+                        let henries = inst
+                            .props
+                            .get("henries")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "henries", 1e-3))
+                            .clamp(1e-12, 1000.0);
+                        inductors.push(InductorCfg {
+                            component: inst.id.clone(),
+                            a,
+                            b,
+                            henries,
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "inductor-terminals",
+                        format!("inductor '{}' is missing terminals a/b", inst.id),
+                    )),
+                },
+                "pnp" => match (net("collector"), net("base"), net("emitter")) {
+                    (Some(c), Some(b), Some(e)) => {
+                        let model_name = str_prop(
+                            inst,
+                            &man,
+                            "model_name",
+                            &format!("Q{}", sanitize_id(&inst.id)),
+                        );
+                        let spice_model = str_prop(inst, &man, "spice_model", "");
+                        pnps.push(PnpCfg {
+                            component: inst.id.clone(),
+                            collector: c,
+                            base: b,
+                            emitter: e,
+                            model_name,
+                            spice_model,
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "pnp-terminals",
+                        format!("PNP '{}' is missing collector/base/emitter", inst.id),
+                    )),
+                },
+                "nmos" | "pmos" => match (net("drain"), net("gate"), net("source")) {
+                    (Some(d), Some(g), Some(src)) => {
+                        let model_name = str_prop(
+                            inst,
+                            &man,
+                            "model_name",
+                            &format!("M{}", sanitize_id(&inst.id)),
+                        );
+                        let spice_model = str_prop(inst, &man, "spice_model", "");
+                        moses.push(MosCfg {
+                            component: inst.id.clone(),
+                            drain: d,
+                            gate: g,
+                            source: src,
+                            model_name,
+                            spice_model,
+                            p_channel: sim.model == "pmos",
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "mos-terminals",
+                        format!("MOSFET '{}' is missing drain/gate/source", inst.id),
+                    )),
+                },
+                "opamp" | "comparator" => match (net("inp"), net("inn"), net("out")) {
+                    (Some(ip), Some(inn), Some(out)) => {
+                        let vcc = net("vcc").unwrap_or(u32::MAX);
+                        let vee = net("vee").or_else(|| net("gnd")).unwrap_or(u32::MAX);
+                        let gain = inst
+                            .props
+                            .get("gain")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| {
+                                if sim.model == "comparator" {
+                                    num_param(&man, "gain", 100_000.0)
+                                } else {
+                                    num_param(&man, "gain", 200_000.0)
+                                }
+                            });
+                        opamps.push(OpampCfg {
+                            component: inst.id.clone(),
+                            inp: ip,
+                            inn,
+                            out,
+                            vcc,
+                            vee,
+                            gain,
+                            model_name: format!("OPA{}", sanitize_id(&inst.id)),
+                            spice_model: str_prop(inst, &man, "spice_model", ""),
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "opamp-terminals",
+                        format!("op-amp '{}' is missing inp/inn/out", inst.id),
+                    )),
+                },
+                "regulator" => match (net("vin"), net("vout"), net("gnd")) {
+                    (Some(vin), Some(vout), Some(g)) => {
+                        let volts = inst
+                            .props
+                            .get("volts")
+                            .and_then(|v| v.as_f64())
+                            .unwrap_or_else(|| num_param(&man, "volts", 5.0))
+                            .clamp(0.0, 40.0);
+                        regulators.push(RegulatorCfg {
+                            component: inst.id.clone(),
+                            vin,
+                            vout,
+                            gnd: g,
+                            volts,
+                            dropout: num_param(&man, "dropout", 1.1),
+                            ron: num_param(&man, "ron", 0.3),
+                            max_current: num_param(&man, "max_current", 1.0),
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "regulator-terminals",
+                        format!("regulator '{}' is missing vin/vout/gnd", inst.id),
+                    )),
+                },
+                "photoresistor" | "thermistor" => match (net("a"), net("b")) {
+                    (Some(a), Some(b)) => {
+                        let kind = if sim.model == "photoresistor" {
+                            VarResKind::Photoresistor
+                        } else if str_param(&man, "type", "ntc").eq_ignore_ascii_case("ptc") {
+                            VarResKind::Ptc
+                        } else {
+                            VarResKind::Ntc
+                        };
+                        varres.push(VarResCfg {
+                            component: inst.id.clone(),
+                            a,
+                            b,
+                            kind,
+                            r25: num_param(&man, "r25", 10_000.0).max(0.1),
+                            r_min: num_param(&man, "r_min", 100.0).max(0.01),
+                            r_max: num_param(&man, "r_max", 1_000_000.0).max(1.0),
+                            beta: num_param(&man, "beta", 3950.0),
+                            alpha: num_param(&man, "alpha", 3900.0),
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "varres-terminals",
+                        format!("sensor resistor '{}' is missing a/b", inst.id),
+                    )),
+                },
+                "current_source" => match (net("pos"), net("neg")) {
+                    (Some(pos), Some(neg)) => current_sources.push(CurrentSourceCfg {
+                        component: inst.id.clone(),
+                        pos,
+                        neg,
+                        amps: num_param(&man, "amps", 0.001),
+                    }),
+                    _ => diagnostics.push(Diagnostic::error(
+                        "current-source-terminals",
+                        format!("current source '{}' is missing pos/neg", inst.id),
+                    )),
+                },
+                "ac_source" => match (net("pos"), net("neg")) {
+                    (Some(pos), Some(neg)) => signals.push(SignalCfg {
+                        component: inst.id.clone(),
+                        pos,
+                        neg,
+                        waveform: "sine".to_string(),
+                        amplitude: num_param(&man, "amplitude", 2.0),
+                        frequency: num_param(&man, "frequency", 50.0).clamp(0.001, 1e6),
+                        offset: num_param(&man, "offset", 0.0),
+                        duty: 0.5,
+                    }),
+                    _ => diagnostics.push(Diagnostic::error(
+                        "ac-source-terminals",
+                        format!("AC source '{}' is missing pos/neg", inst.id),
+                    )),
+                },
                 "board" | "breadboard" => {}
                 // Power symbols are handled by the netlist (rails/ground).
                 "ground" | "vcc" | "dc_supply" | "ac_source" => {}
@@ -639,6 +1122,20 @@ impl Circuit {
             npns,
             pots,
             signals,
+            inductors,
+            pnps,
+            moses,
+            opamps,
+            regulators,
+            relays,
+            varres,
+            servos,
+            buzzers,
+            analog_sensors,
+            rotaries,
+            steppers,
+            distances,
+            current_sources,
             digital,
             protocols,
             diagnostics,
@@ -662,6 +1159,55 @@ pub struct LiveState {
     pub tones: FxHashMap<i32, i32>,
     /// UART text injected from the terminal panel
     pub uart: Vec<u8>,
+    /// runtime sensor values: illumination (0..1), temperature (°C), weight, etc.
+    pub sensors: FxHashMap<String, f64>,
+    /// quadrature state of interactive rotary encoders: (A, B)
+    pub rotary: FxHashMap<String, (bool, bool)>,
+    pub rotary_pos: FxHashMap<String, i64>,
+    /// interactive tilt of an IMU: (pitch, roll) in degrees
+    pub tilt: FxHashMap<String, (f64, f64)>,
+    /// interactive angular rate for an IMU (deg/s, Z)
+    pub spin: FxHashMap<String, f64>,
+    /// nets driven by sensor models (ultrasonic echo and similar)
+    pub sensor_nets: FxHashMap<u32, bool>,
+}
+
+/// Resistance of an interactive sensor component at the current runtime value.
+pub fn sensor_resistance(cfg: &VarResCfg, live: &LiveState) -> f64 {
+    match cfg.kind {
+        VarResKind::Photoresistor => {
+            let illum = live
+                .sensors
+                .get(&cfg.component)
+                .copied()
+                .unwrap_or(0.5)
+                .clamp(0.0, 1.0);
+            // logarithmic interpolation between dark and bright
+            let r = cfg.r_min * (cfg.r_max / cfg.r_min).powf(1.0 - illum);
+            r.clamp(cfg.r_min, cfg.r_max)
+        }
+        VarResKind::Ntc => {
+            let t = live
+                .sensors
+                .get(&cfg.component)
+                .copied()
+                .unwrap_or(25.0)
+                .clamp(-55.0, 150.0);
+            let tk = t + 273.15;
+            let r = cfg.r25 * (cfg.beta * (1.0 / tk - 1.0 / 298.15)).exp();
+            r.clamp(cfg.r_min, cfg.r_max)
+        }
+        VarResKind::Ptc => {
+            let t = live
+                .sensors
+                .get(&cfg.component)
+                .copied()
+                .unwrap_or(25.0)
+                .clamp(-55.0, 150.0);
+            let r = cfg.r25 * (1.0 + cfg.alpha * (t - 25.0));
+            r.clamp(cfg.r_min, cfg.r_max)
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -713,6 +1259,34 @@ pub struct MotorState {
     pub current_ma: f64,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct ServoState {
+    pub angle: f64,
+    pub pulse_ms: f64,
+    pub powered: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct BuzzerState {
+    pub on: bool,
+    pub frequency: f64,
+    pub voltage: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RotaryState {
+    pub a: bool,
+    pub b: bool,
+    pub position: i64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct StepperState {
+    pub energized: [bool; 4],
+    pub position: i64,
+    pub angle: f64,
+}
+
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct Solved {
     pub net_voltage: FxHashMap<u32, f64>,
@@ -738,6 +1312,9 @@ pub struct Solved {
     pub analog: bool,
     /// Per-component digital state for the UI (counter value, segments, ...).
     pub digital: FxHashMap<String, crate::digital::DigitalReport>,
+    pub servos: FxHashMap<String, ServoState>,
+    pub buzzers: FxHashMap<String, BuzzerState>,
+    pub rotaries: FxHashMap<String, RotaryState>,
 }
 
 /* ------------------------------------------------------------------ */
@@ -758,6 +1335,8 @@ enum ElKind {
         ron: f64,
         on: bool,
     },
+    /// Ideal current source from a to b (positive = a -> b through the source)
+    I(f64),
 }
 
 #[derive(Clone, Copy)]
@@ -906,6 +1485,10 @@ fn solve_network(els: &[RawEl], ground: Option<u32>, variant: Variant) -> (NetMa
                     v_peak
                 };
                 m.stamp_v(p, q, v, r);
+            }
+            ElKind::I(amps) => {
+                // current is injected into node a and removed from b
+                m.stamp_i(p, q, -amps);
             }
             ElKind::D { vf, ron, on } => {
                 if variant == Variant::PeakDiode {
@@ -1077,6 +1660,75 @@ fn build_elements(
             }
         }
     }
+    for (i, a) in c.analog_sensors.iter().enumerate() {
+        let v = live
+            .sensors
+            .get(&a.component)
+            .copied()
+            .unwrap_or(0.5)
+            .clamp(0.0, 1.0);
+        let volts = a.min_v + (a.max_v - a.min_v) * v;
+        els.push(RawEl {
+            a: a.out,
+            b: ground,
+            kind: ElKind::V {
+                v_peak: volts,
+                v_avg: volts,
+                r: 200.0,
+            },
+        });
+        let _ = i;
+    }
+    for r in &c.rotaries {
+        let (a, b) = live
+            .rotary
+            .get(&r.component)
+            .copied()
+            .unwrap_or((true, true));
+        els.push(RawEl {
+            a: r.a,
+            b: ground,
+            kind: ElKind::V {
+                v_peak: if a { vdd } else { 0.0 },
+                v_avg: if a { vdd } else { 0.0 },
+                r: 5_000.0,
+            },
+        });
+        els.push(RawEl {
+            a: r.b,
+            b: ground,
+            kind: ElKind::V {
+                v_peak: if b { vdd } else { 0.0 },
+                v_avg: if b { vdd } else { 0.0 },
+                r: 5_000.0,
+            },
+        });
+    }
+    for (net, level) in &live.sensor_nets {
+        els.push(RawEl {
+            a: *net,
+            b: ground,
+            kind: ElKind::V {
+                v_peak: if *level { vdd } else { 0.0 },
+                v_avg: if *level { vdd } else { 0.0 },
+                r: GPIO_R_ON,
+            },
+        });
+    }
+    for v in &c.varres {
+        els.push(RawEl {
+            a: v.a,
+            b: v.b,
+            kind: ElKind::R(sensor_resistance(v, live)),
+        });
+    }
+    for cs in &c.current_sources {
+        els.push(RawEl {
+            a: cs.pos,
+            b: cs.neg,
+            kind: ElKind::I(cs.amps),
+        });
+    }
     for (i, led) in c.leds.iter().enumerate() {
         let on = *led_on.get(i).unwrap_or(&false);
         els.push(RawEl {
@@ -1153,7 +1805,7 @@ fn build_elements(
         }
     }
     for e in &els {
-        if matches!(e.kind, ElKind::V { .. } | ElKind::R(_)) {
+        if matches!(e.kind, ElKind::V { .. } | ElKind::R(_) | ElKind::I(_)) {
             driven.insert(e.a);
             if e.b != ground {
                 driven.insert(e.b);
@@ -1574,6 +2226,97 @@ fn solve_electrical(
         add!(*net, format!("solved {:.2} V", v));
     }
     out.net_drivers = drivers;
+
+    // servo pulse decoding: a hobby servo needs a 0.5-2.5 ms pulse, normally
+    // repeated at 50 Hz.  We derive the pulse from the solved duty and the
+    // configured PWM frequency instead of pretending a duty percentage alone
+    // positions the shaft.
+    for servo in &c.servos {
+        let mut pulse_ms = 0.0;
+        let mut powered = false;
+        if let Some((bcm, _)) = c.netlist.pin_net.iter().find(|(_, n)| **n == servo.pwm) {
+            if let Some(p) = pins.get(bcm) {
+                let freq = if p.mode == 4 {
+                    100.0
+                } else if p.mode == 2 {
+                    if p.pwm_freq > 0.0 {
+                        p.pwm_freq
+                    } else {
+                        50.0
+                    }
+                } else {
+                    0.0
+                };
+                if freq > 0.0 && p.duty > 0.0 {
+                    pulse_ms = p.duty * 1000.0 / freq;
+                }
+            }
+        }
+        let vcc_v = net_v(&m, &peak_nl, servo.vcc) - net_v(&m, &peak_nl, servo.gnd);
+        powered = vcc_v > 4.0;
+        let span = (servo.max_ms - servo.min_ms).max(1e-6);
+        let angle = ((pulse_ms - servo.min_ms) / span).clamp(0.0, 1.0) * servo.range_deg;
+        out.servos.insert(
+            servo.component.clone(),
+            ServoState {
+                angle: if pulse_ms > 0.0 { angle } else { 0.0 },
+                pulse_ms,
+                powered,
+            },
+        );
+        if pulse_ms > 0.0 && (pulse_ms < servo.min_ms - 0.1 || pulse_ms > servo.max_ms + 0.1) {
+            push_diag(
+                Diagnostic::warning(
+                    "servo-pulse",
+                    format!(
+                        "servo '{}' receives a {:.2} ms pulse; the valid range is {:.2}-{:.2} ms",
+                        servo.component, pulse_ms, servo.min_ms, servo.max_ms
+                    ),
+                )
+                .at(servo.component.clone(), "pwm"),
+            );
+        }
+    }
+    for b in &c.buzzers {
+        let voltage = net_v(&m, &avg_lin, b.pos) - net_v(&m, &avg_lin, b.neg);
+        let mut frequency = 0.0;
+        for (bcm, net) in &c.netlist.pin_net {
+            if *net == b.pos {
+                if let Some(p) = pins.get(bcm) {
+                    if let Some(t) = live.tones.get(bcm) {
+                        frequency = *t as f64;
+                    } else if p.mode == 2 || p.mode == 4 {
+                        frequency = if p.mode == 4 { 100.0 } else { p.pwm_freq };
+                    }
+                }
+            }
+        }
+        let on = voltage.abs() > 1.5 || frequency > 0.0;
+        out.buzzers.insert(
+            b.component.clone(),
+            BuzzerState {
+                on,
+                frequency,
+                voltage,
+            },
+        );
+        let _ = b.active;
+    }
+    for r in &c.rotaries {
+        let (a, b) = live
+            .rotary
+            .get(&r.component)
+            .copied()
+            .unwrap_or((true, true));
+        out.rotaries.insert(
+            r.component.clone(),
+            RotaryState {
+                a,
+                b,
+                position: live.rotary_pos.get(&r.component).copied().unwrap_or(0),
+            },
+        );
+    }
 
     out.diagnostics = diagnostics;
     out

@@ -186,10 +186,11 @@ impl Netlist {
                         }
                     }
                     "vcc" | "dc_supply" => {
-                        let volts = sim
-                            .params
+                        let volts = inst
+                            .props
                             .get("volts")
                             .and_then(|v| v.as_f64())
+                            .or_else(|| sim.params.get("volts").and_then(|v| v.as_f64()))
                             .unwrap_or(5.0);
                         for t in &man.terminals {
                             let id = t.id.to_ascii_lowercase();

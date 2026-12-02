@@ -1,0 +1,98 @@
+{
+  "id": "servo-sg90",
+  "name": "SG90 servomotor",
+  "category": "Motors and actuators",
+  "keywords": [
+    "servo",
+    "sg90",
+    "motor",
+    "pwm",
+    "actuator"
+  ],
+  "description": "Hobby servomotor. A 0.5-2.5 ms pulse at 50 Hz sets the shaft angle; the model reports the decoded pulse, angle and supply state.",
+  "image": "servo-sg90/part.svg",
+  "width": 120,
+  "height": 120,
+  "body": [
+    60.0,
+    46.0
+  ],
+  "terminals": [
+    {
+      "id": "pwm",
+      "label": "PWM",
+      "name": "PWM",
+      "x": 14.0,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "vcc",
+      "label": "VCC",
+      "name": "VCC",
+      "x": 60.0,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 106.0,
+      "y": 112,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "servo",
+    "params": {
+      "min_ms": 0.5,
+      "max_ms": 2.5,
+      "range_deg": 180.0
+    }
+  },
+  "properties": {
+    "family": "Servo",
+    "torque": "1.8 kg\u00b7cm"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "servo-sg90.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "pwm": "input",
+    "vcc": "power",
+    "gnd": "ground"
+  },
+  "parameters": [
+    {
+      "key": "min_ms",
+      "label": "Minimum pulse",
+      "kind": "number",
+      "default": 0.5,
+      "unit": "ms",
+      "min": 0.2,
+      "max": 1.5
+    },
+    {
+      "key": "max_ms",
+      "label": "Maximum pulse",
+      "kind": "number",
+      "default": 2.5,
+      "unit": "ms",
+      "min": 1.5,
+      "max": 3.0
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "SG90 servomotor"
+  }
+}

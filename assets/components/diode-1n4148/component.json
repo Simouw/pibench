@@ -1,0 +1,68 @@
+{
+  "id": "diode-1n4148",
+  "name": "Diode 1N4148",
+  "category": "Diodes",
+  "keywords": [
+    "diode",
+    "diode-1n4148",
+    "rectifier",
+    "semiconductor"
+  ],
+  "description": "Diode 1N4148",
+  "image": "diode-1n4148/part.svg",
+  "width": 58,
+  "height": 26,
+  "body": [
+    29.0,
+    13
+  ],
+  "terminals": [
+    {
+      "id": "anode",
+      "label": "A",
+      "name": "anode",
+      "x": 4,
+      "y": 13,
+      "kind": "pin"
+    },
+    {
+      "id": "cathode",
+      "label": "K",
+      "name": "cathode",
+      "x": 54,
+      "y": 13,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "diode",
+    "params": {
+      "model_name": "D1N4148",
+      "spice_model": ".model D1N4148 D ( IS=2.682n N=1.836 RS=.5664 IKf=.04417 XTI=3 Eg=1.11 CJO=4p M=.3333 VJ=.5 FC=.5 BV=100 IBV=100u TT=20n )"
+    }
+  },
+  "properties": {
+    "family": "Diode",
+    "vf": "0.7 V",
+    "type": "small signal"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "diode-1n4148.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "anode": "passive",
+    "cathode": "passive"
+  },
+  "schematic": {
+    "shape": "diode",
+    "width": 20,
+    "height": 10,
+    "label": "D"
+  }
+}

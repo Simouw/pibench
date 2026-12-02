@@ -1,0 +1,77 @@
+{
+  "id": "transistor-bs250",
+  "name": "PMOS transistor BS250",
+  "category": "Transistors",
+  "keywords": [
+    "transistor-bs250",
+    "transistor",
+    "switch",
+    "analog",
+    "pnp"
+  ],
+  "description": "PMOS transistor BS250",
+  "image": "transistor-bs250/part.svg",
+  "width": 70,
+  "height": 74,
+  "body": [
+    35,
+    30
+  ],
+  "terminals": [
+    {
+      "id": "source",
+      "label": "S",
+      "name": "S",
+      "x": 22,
+      "y": 68,
+      "kind": "pin"
+    },
+    {
+      "id": "gate",
+      "label": "G",
+      "name": "G",
+      "x": 35,
+      "y": 68,
+      "kind": "pin"
+    },
+    {
+      "id": "drain",
+      "label": "D",
+      "name": "D",
+      "x": 48,
+      "y": 68,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "pmos",
+    "params": {
+      "model_name": "TRANSISTORBS250",
+      "spice_model": ".model TRANSISTORBS250 PMOS ( LEVEL=1 VTO=-2.5 KP=0.12 LAMBDA=0.01 RD=2 RS=2 )"
+    }
+  },
+  "properties": {
+    "family": "MOSFET",
+    "type": "P-channel enhancement"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "transistor-bs250.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "source": "passive",
+    "gate": "passive",
+    "drain": "passive"
+  },
+  "schematic": {
+    "shape": "transistor",
+    "width": 24,
+    "height": 30,
+    "label": "Q"
+  }
+}

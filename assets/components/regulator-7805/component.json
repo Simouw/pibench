@@ -1,0 +1,89 @@
+{
+  "id": "regulator-7805",
+  "name": "7805 voltage regulator",
+  "category": "Analog IC",
+  "keywords": [
+    "regulator",
+    "7805",
+    "5v",
+    "power"
+  ],
+  "description": "Linear 5 V regulator. Output tracks min(vin \u2212 dropout, 5 V) with a small output resistance.",
+  "image": "regulator-7805/part.svg",
+  "width": 120,
+  "height": 90,
+  "body": [
+    60.0,
+    45.0
+  ],
+  "terminals": [
+    {
+      "id": "vin",
+      "label": "VIN",
+      "name": "VIN",
+      "x": 6,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 6,
+      "y": 38,
+      "kind": "pin"
+    },
+    {
+      "id": "vout",
+      "label": "VOUT",
+      "name": "VOUT",
+      "x": 114,
+      "y": 22,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "regulator",
+    "params": {
+      "volts": 5.0,
+      "dropout": 1.1,
+      "ron": 0.3,
+      "max_current": 1.0
+    }
+  },
+  "properties": {
+    "family": "Regulator",
+    "output": "5 V"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "regulator-7805.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "vin": "power",
+    "gnd": "ground",
+    "vout": "power"
+  },
+  "parameters": [
+    {
+      "key": "volts",
+      "label": "Output voltage",
+      "kind": "number",
+      "default": 5.0,
+      "unit": "V",
+      "min": 1.2,
+      "max": 24.0
+    }
+  ],
+  "schematic": {
+    "shape": "ic",
+    "width": 60,
+    "height": 50,
+    "label": "7805 voltage regulator"
+  }
+}

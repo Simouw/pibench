@@ -1,0 +1,68 @@
+{
+  "id": "diode-zener-5v1",
+  "name": "Zener diode 5.1 V",
+  "category": "Diodes",
+  "keywords": [
+    "diode",
+    "diode-zener-5v1",
+    "rectifier",
+    "semiconductor"
+  ],
+  "description": "Zener diode 5.1 V",
+  "image": "diode-zener-5v1/part.svg",
+  "width": 58,
+  "height": 26,
+  "body": [
+    29.0,
+    13
+  ],
+  "terminals": [
+    {
+      "id": "anode",
+      "label": "A",
+      "name": "anode",
+      "x": 4,
+      "y": 13,
+      "kind": "pin"
+    },
+    {
+      "id": "cathode",
+      "label": "K",
+      "name": "cathode",
+      "x": 54,
+      "y": 13,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "diode",
+    "params": {
+      "model_name": "DZ5V1",
+      "spice_model": ".model DZ5V1 D ( IS=1e-14 N=1.5 RS=2 BV=5.1 IBV=0.02 )"
+    }
+  },
+  "properties": {
+    "family": "Diode",
+    "vf": "5.1 V",
+    "type": "Zener"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "diode-zener-5v1.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "anode": "passive",
+    "cathode": "passive"
+  },
+  "schematic": {
+    "shape": "diode",
+    "width": 20,
+    "height": 10,
+    "label": "D"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "regulator-lm317",
+  "name": "LM317 adjustable regulator",
+  "category": "Analog IC",
+  "keywords": [
+    "regulator",
+    "lm317",
+    "adjustable",
+    "power"
+  ],
+  "description": "Adjustable linear regulator. The output voltage is a component property (the resistor divider is not required for the behavioural model).",
+  "image": "regulator-lm317/part.svg",
+  "width": 120,
+  "height": 90,
+  "body": [
+    60.0,
+    45.0
+  ],
+  "terminals": [
+    {
+      "id": "vin",
+      "label": "VIN",
+      "name": "VIN",
+      "x": 6,
+      "y": 22,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "ADJ",
+      "name": "ADJ",
+      "x": 6,
+      "y": 38,
+      "kind": "pin"
+    },
+    {
+      "id": "vout",
+      "label": "VOUT",
+      "name": "VOUT",
+      "x": 114,
+      "y": 22,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "regulator",
+    "params": {
+      "volts": 3.3,
+      "dropout": 2.5,
+      "ron": 0.3,
+      "max_current": 1.5
+    }
+  },
+  "properties": {
+    "family": "Regulator",
+    "output": "adjustable"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "regulator-lm317.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "vin": "power",
+    "gnd": "ground",
+    "vout": "power"
+  },
+  "parameters": [
+    {
+      "key": "volts",
+      "label": "Output voltage",
+      "kind": "number",
+      "default": 3.3,
+      "unit": "V",
+      "min": 1.2,
+      "max": 24.0
+    }
+  ],
+  "schematic": {
+    "shape": "ic",
+    "width": 60,
+    "height": 50,
+    "label": "LM317 adjustable regulator"
+  }
+}

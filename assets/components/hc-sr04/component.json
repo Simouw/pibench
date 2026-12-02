@@ -1,0 +1,95 @@
+{
+  "id": "hc-sr04",
+  "name": "HC-SR04 ultrasonic sensor",
+  "category": "Sensors",
+  "keywords": [
+    "ultrasonic",
+    "distance",
+    "hc-sr04",
+    "sensor"
+  ],
+  "description": "Ultrasonic distance sensor. A trigger pulse starts a real echo pulse whose width is 58 us per centimetre of the configured distance.",
+  "image": "hc-sr04/part.svg",
+  "width": 120,
+  "height": 120,
+  "body": [
+    60.0,
+    46.0
+  ],
+  "terminals": [
+    {
+      "id": "vcc",
+      "label": "VCC",
+      "name": "VCC",
+      "x": 14.0,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "trig",
+      "label": "TRIG",
+      "name": "TRIG",
+      "x": 44.66666666666667,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "echo",
+      "label": "ECHO",
+      "name": "ECHO",
+      "x": 75.33333333333334,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 106.0,
+      "y": 112,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "hc_sr04",
+    "params": {
+      "max_cm": 400.0
+    }
+  },
+  "properties": {
+    "family": "Distance sensor",
+    "range": "2-400 cm"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "hc-sr04.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "vcc": "power",
+    "trig": "input",
+    "echo": "output",
+    "gnd": "ground"
+  },
+  "parameters": [
+    {
+      "key": "max_cm",
+      "label": "Maximum range",
+      "kind": "number",
+      "default": 400.0,
+      "unit": "cm",
+      "min": 2.0,
+      "max": 400.0
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "HC-SR04 ultrasonic sensor"
+  }
+}

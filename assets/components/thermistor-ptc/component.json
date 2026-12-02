@@ -1,0 +1,70 @@
+{
+  "id": "thermistor-ptc",
+  "name": "PTC thermistor (10 k)",
+  "category": "Sensors",
+  "keywords": [
+    "thermistor",
+    "ptc",
+    "temperature",
+    "sensor"
+  ],
+  "description": "10 k PTC thermistor. Temperature is an interactive runtime value.",
+  "image": "thermistor-ptc/part.svg",
+  "width": 64,
+  "height": 26,
+  "body": [
+    32.0,
+    13
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "1",
+      "name": "pin 1",
+      "x": 4,
+      "y": 13,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "2",
+      "name": "pin 2",
+      "x": 60,
+      "y": 13,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "thermistor",
+    "params": {
+      "type": "ptc",
+      "r25": 10000.0,
+      "alpha": 3900.0,
+      "r_min": 50.0,
+      "r_max": 2000000.0
+    }
+  },
+  "properties": {
+    "family": "Sensor",
+    "type": "PTC"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "thermistor-ptc.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "a": "passive",
+    "b": "passive"
+  },
+  "schematic": {
+    "shape": "two_pin",
+    "width": 30,
+    "height": 12,
+    "label": "PTC"
+  }
+}

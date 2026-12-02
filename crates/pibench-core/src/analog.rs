@@ -42,6 +42,10 @@ pub struct AnalogBuild {
     /// component id -> current expression for each LED / diode
     pub leds: Vec<(String, String)>,
     pub diodes: Vec<(String, String)>,
+    /// component id -> (net a, net b) of each inductor
+    pub inds: Vec<(String, u32, u32)>,
+    /// component id -> current expression for each inductor
+    pub inductor_currents: Vec<(String, String)>,
     /// nets worth showing on the scope
     pub interesting: Vec<u32>,
 }
@@ -88,6 +92,8 @@ pub fn build(
     let mut caps = Vec::new();
     let mut leds = Vec::new();
     let mut diodes = Vec::new();
+    let mut inds = Vec::new();
+    let mut inductor_currents = Vec::new();
     let mut interesting: BTreeSet<u32> = BTreeSet::new();
 
     // GPIO drivers and pulls
@@ -171,6 +177,168 @@ pub fn build(
         used.insert(d.cathode);
         interesting.insert(d.anode);
         interesting.insert(d.cathode);
+    }
+
+    for (i, l) in c.inductors.iter().enumerate() {
+        let a = node(l.a, ground);
+        let b = node(l.b, ground);
+        let mid = format!("nli{i}");
+        lines.push(format!("VsenI{i} {a} {mid} 0"));
+        lines.push(format!("L{i} {mid} {b} {:.9} ic=0", l.henries.max(1e-12)));
+        let ic = ind_i.get(&l.component).copied().unwrap_or(0.0);
+        alters.push((format!("@l{i}[ic]"), ic));
+        outputs.insert(format!("i(vsenI{i})"));
+        inductor_currents.push((l.component.clone(), format!("i(vsenI{i})")));
+        inds.push((l.component.clone(), l.a, l.b));
+        used.insert(l.a);
+        used.insert(l.b);
+        interesting.insert(l.a);
+    }
+
+    for (i, q) in c.pnps.iter().enumerate() {
+        lines.push(format!(
+            "Qp{i} {} {} {} {}",
+            node(q.collector, ground),
+            node(q.base, ground),
+            node(q.emitter, ground),
+            q.model_name
+        ));
+        if !q.spice_model.trim().is_empty() {
+            lines.push(q.spice_model.trim().to_string());
+        } else {
+            lines.push(format!(
+                ".model {} PNP ( IS=1e-14 BF=180 VAF=60 IKF=0.1 RB=10 RC=1 )",
+                q.model_name
+            ));
+        }
+        for n in [q.collector, q.base, q.emitter] {
+            used.insert(n);
+            interesting.insert(n);
+        }
+    }
+
+    for (i, m) in c.moses.iter().enumerate() {
+        // body tied to source keeps the model 3-terminal and avoids an
+        // unconnected substrate node
+        lines.push(format!(
+            "M{i} {} {} {} {} {}",
+            node(m.drain, ground),
+            node(m.gate, ground),
+            node(m.source, ground),
+            node(m.source, ground),
+            m.model_name
+        ));
+        if !m.spice_model.trim().is_empty() {
+            lines.push(m.spice_model.trim().to_string());
+        } else if m.p_channel {
+            lines.push(format!(
+                ".model {} PMOS ( LEVEL=1 VTO=-2.0 KP=0.5m LAMBDA=0.02 )",
+                m.model_name
+            ));
+        } else {
+            lines.push(format!(
+                ".model {} NMOS ( LEVEL=1 VTO=2.0 KP=0.6m LAMBDA=0.02 )",
+                m.model_name
+            ));
+        }
+        for n in [m.drain, m.gate, m.source] {
+            used.insert(n);
+            interesting.insert(n);
+        }
+    }
+
+    for (i, op) in c.opamps.iter().enumerate() {
+        let inp = node(op.inp, ground);
+        let inn = node(op.inn, ground);
+        let out = node(op.out, ground);
+        let vcc = if op.vcc == u32::MAX {
+            None
+        } else {
+            Some(node(op.vcc, ground))
+        };
+        let vee = if op.vee == u32::MAX {
+            None
+        } else {
+            Some(node(op.vee, ground))
+        };
+        let sub = &op.model_name;
+        lines.push(format!(
+            "Xop{i} {inp} {inn} {out} {} {} {sub}",
+            vcc.clone().unwrap_or_else(|| "0".into()),
+            vee.clone().unwrap_or_else(|| "0".into())
+        ));
+        lines.push(format!(".subckt {sub} inp inn out vcc vee"));
+        lines.push("Rin inp inn 2Meg".to_string());
+        lines.push(format!("Ea n1 0 inp inn {:.1}", op.gain.max(1.0)));
+        lines.push("Ro n1 out 75".to_string());
+        lines.push("Dcl1 out vcc DCLAMP".to_string());
+        lines.push("Dcl2 vee out DCLAMP".to_string());
+        lines.push("Rleako out 0 1G".to_string());
+        lines.push(".model DCLAMP D ( IS=1e-12 N=1 RS=8 )".to_string());
+        lines.push(".ends".to_string());
+        used.insert(op.inp);
+        used.insert(op.inn);
+        used.insert(op.out);
+        interesting.insert(op.out);
+    }
+
+    for (i, r) in c.regulators.iter().enumerate() {
+        let vin = node(r.vin, ground);
+        let vout = node(r.vout, ground);
+        let g = node(r.gnd, ground);
+        lines.push(format!(
+            "Breg{i} nreg{i} {g} V = min(max(v({vin})-{:.3},{g}), {:.3})",
+            r.dropout.max(0.0),
+            r.volts.max(0.0)
+        ));
+        lines.push(format!("Rreg{i} nreg{i} {vout} {:.3}", r.ron.max(0.01)));
+        used.insert(r.vin);
+        used.insert(r.vout);
+        interesting.insert(r.vout);
+    }
+
+    for (i, r) in c.relays.iter().enumerate() {
+        let ca = node(r.coil_a, ground);
+        let cb = node(r.coil_b, ground);
+        let com = node(r.com, ground);
+        let no = node(r.no, ground);
+        let nc = node(r.nc, ground);
+        lines.push(format!("Rcoil{i} {ca} {cb} {:.3}", r.coil_r.max(1.0)));
+        lines.push(format!("Sno{i} {com} {no} {ca} {cb} SW{i}"));
+        lines.push(format!("Snc{i} {com} {nc} {cb} {ca} SW{i}"));
+        lines.push(format!(
+            ".model SW{i} SW ( ROFF=1e9 RON=0.08 VT={:.3} VH={:.3} )",
+            r.pickup.max(0.1),
+            r.hysteresis.max(0.01)
+        ));
+        for n in [r.coil_a, r.coil_b, r.com, r.no, r.nc] {
+            used.insert(n);
+            interesting.insert(n);
+        }
+    }
+
+    for (i, v) in c.varres.iter().enumerate() {
+        let r_ohm = crate::circuit::sensor_resistance(v, live);
+        lines.push(format!(
+            "Rvar{i} {} {} {:.3}",
+            node(v.a, ground),
+            node(v.b, ground),
+            r_ohm.max(0.01)
+        ));
+        used.insert(v.a);
+        used.insert(v.b);
+        interesting.insert(v.a);
+    }
+
+    for (i, cs) in c.current_sources.iter().enumerate() {
+        lines.push(format!(
+            "Ics{i} {} {} {:.6}",
+            node(cs.pos, ground),
+            node(cs.neg, ground),
+            cs.amps
+        ));
+        used.insert(cs.pos);
+        used.insert(cs.neg);
     }
 
     for (i, q) in c.npns.iter().enumerate() {
@@ -418,6 +586,8 @@ pub fn build(
         caps,
         leds,
         diodes,
+        inds,
+        inductor_currents,
         interesting: interesting.into_iter().collect(),
     })
 }

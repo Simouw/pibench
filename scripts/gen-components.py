@@ -277,17 +277,17 @@ def module_part(
     )
 
 
-def passive_2pin(part_id, name, category, keywords, description, sim, props, length=64, label=""):
+def passive_2pin(part_id, name, category, keywords, description, sim, props, length=64, label="", ids=("a", "b")):
     w, h = length, 26
     body = rect(14, 8, w - 28, 10, fill="#6b4b3a")
     body += text(w / 2, 22, label, 6, fill="#d9c8bf")
     terms = [
-        {"id": "a", "label": "1", "name": "pin 1", "x": 4, "y": 13, "kind": "pin", "side": "left"},
-        {"id": "b", "label": "2", "name": "pin 2", "x": w - 4, "y": 13, "kind": "pin", "side": "right"},
+        {"id": ids[0], "label": "1", "name": "pin 1", "x": 4, "y": 13, "kind": "pin", "side": "left"},
+        {"id": ids[1], "label": "2", "name": "pin 2", "x": w - 4, "y": 13, "kind": "pin", "side": "right"},
     ]
     return write_part(
         part_id, name, category, keywords, description, w, h, [w / 2, 13], terms, sim, props,
-        {"a": "passive", "b": "passive"}, [], {"shape": "two_pin", "width": 30, "height": 12, "label": label},
+        {ids[0]: "passive", ids[1]: "passive"}, [], {"shape": "two_pin", "width": 30, "height": 12, "label": label},
     )
 
 
@@ -543,6 +543,267 @@ def main():
         ]),
     ))
 
+    # ---------------------------------------------------------- passives
+    entries.append(passive_2pin(
+        "inductor-10mh", "Inductor (10 mH)", "Passives", ["inductor", "coil", "henry", "rl", "filter"],
+        "10 mH inductor. ngspice transient simulation carries the winding current between segments.",
+        {"model": "inductor", "params": {"henries": 0.01}},
+        {"family": "Inductor", "inductance": "10 mH"}, length=70, label="10mH",
+    ))
+    entries.append(passive_2pin(
+        "photoresistor", "Photoresistor (LDR)", "Sensors", ["ldr", "light", "photoresistor", "sensor", "analog"],
+        "Light-dependent resistor. Drag the illumination slider while the program runs; the resistance changes logarithmically.",
+        {"model": "photoresistor", "params": {"r_min": 200.0, "r_max": 200000.0}},
+        {"family": "Sensor", "range": "200 ohm .. 200 kohm"}, length=64, label="LDR",
+    ))
+    entries.append(passive_2pin(
+        "thermistor-ntc", "NTC thermistor (10 k)", "Sensors", ["thermistor", "ntc", "temperature", "sensor"],
+        "10 k NTC thermistor (B=3950). Temperature is an interactive runtime value.",
+        {"model": "thermistor", "params": {"type": "ntc", "r25": 10000.0, "beta": 3950.0, "r_min": 50.0, "r_max": 2000000.0}},
+        {"family": "Sensor", "type": "NTC", "B": "3950 K"}, length=64, label="NTC",
+    ))
+    entries.append(passive_2pin(
+        "thermistor-ptc", "PTC thermistor (10 k)", "Sensors", ["thermistor", "ptc", "temperature", "sensor"],
+        "10 k PTC thermistor. Temperature is an interactive runtime value.",
+        {"model": "thermistor", "params": {"type": "ptc", "r25": 10000.0, "alpha": 3900.0, "r_min": 50.0, "r_max": 2000000.0}},
+        {"family": "Sensor", "type": "PTC"}, length=64, label="PTC",
+    ))
+
+    # ------------------------------------------------------------ diodes
+    def diode_part(part_id, name, sim, props, color="#2b3138", symbol="▶|"):
+        w, h = 58, 26
+        body = f'<path d="M20 6 L34 13 L20 20 Z" fill="{color}" stroke="#c9ced4" stroke-width="1.2"/>'
+        body += f'<line x1="35" y1="6" x2="35" y2="20" stroke="#c9ced4" stroke-width="2"/>'
+        body += text(w / 2, 24, symbol, 5)
+        return write_part(
+            part_id, name, "Diodes", ["diode", part_id, "rectifier", "semiconductor"], name,
+            w, h, [w / 2, 13],
+            [{"id": "anode", "label": "A", "name": "anode", "x": 4, "y": 13, "kind": "pin", "side": "left"},
+             {"id": "cathode", "label": "K", "name": "cathode", "x": w - 4, "y": 13, "kind": "pin", "side": "right"}],
+            sim, props,
+            {"anode": "passive", "cathode": "passive"}, [],
+            {"shape": "diode", "width": 20, "height": 10, "label": "D"},
+            body_svg=body,
+        )
+    entries.append(diode_part("diode-1n4148", "Diode 1N4148",
+        {"model": "diode", "params": {"model_name": "D1N4148", "spice_model": ".model D1N4148 D ( IS=2.682n N=1.836 RS=.5664 IKf=.04417 XTI=3 Eg=1.11 CJO=4p M=.3333 VJ=.5 FC=.5 BV=100 IBV=100u TT=20n )"}},
+        {"family": "Diode", "vf": "0.7 V", "type": "small signal"}))
+    entries.append(diode_part("diode-1n5819", "Schottky diode 1N5819",
+        {"model": "diode", "params": {"model_name": "D1N5819", "spice_model": ".model D1N5819 D ( IS=31.7u N=1.05 RS=0.048 BV=40 IBV=1m CJO=120p VJ=0.45 M=0.4 TT=10n )"}},
+        {"family": "Diode", "vf": "0.35 V", "type": "Schottky"}, color="#3a4a5a", symbol="▶|S"))
+    entries.append(diode_part("diode-zener-5v1", "Zener diode 5.1 V",
+        {"model": "diode", "params": {"model_name": "DZ5V1", "spice_model": ".model DZ5V1 D ( IS=1e-14 N=1.5 RS=2 BV=5.1 IBV=0.02 )"}},
+        {"family": "Diode", "vf": "5.1 V", "type": "Zener"}, color="#4a3a5a", symbol="▶|Z"))
+    entries.append(diode_part("diode-zener-3v6", "Zener diode 3.6 V",
+        {"model": "diode", "params": {"model_name": "DZ3V6", "spice_model": ".model DZ3V6 D ( IS=1e-14 N=1.5 RS=2 BV=3.6 IBV=0.02 )"}},
+        {"family": "Diode", "vf": "3.6 V", "type": "Zener"}, color="#4a3a5a", symbol="▶|Z"))
+    for color_name, code, vf in [("green", "#2ecc71", 2.1), ("blue", "#4a90e2", 3.0), ("yellow", "#f1c40f", 2.0)]:
+        entries.append(write_part(
+            f"led-5mm-{color_name}", f"LED 5 mm ({color_name})", "Output", ["led", color_name, "light", "indicator"],
+            f"Generic {color_name} 5 mm LED, Vf {vf} V, nominal 20 mA.",
+            22, 40, [11, 20],
+            [{"id": "cathode", "label": "K", "name": "cathode", "x": 7, "y": 35, "kind": "pin", "side": "bottom"},
+             {"id": "anode", "label": "A", "name": "anode", "x": 16, "y": 35, "kind": "pin", "side": "bottom"}],
+            {"model": "led", "params": {"color": code, "imf": 0.02, "imax": 0.02, "ron": 12.0, "vf": vf}},
+            {"family": "LED", "color": color_name, "vf": f"{vf} V"},
+            {"anode": "passive", "cathode": "passive"}, [],
+            {"shape": "led", "width": 14, "height": 20, "label": "LED"},
+            body_svg=f'<path d="M7 12 h10 v8 a5 5 0 0 1 -10 0 z" fill="{code}" opacity="0.55" stroke="#c9ced4" stroke-width="1"/>',
+        ))
+
+    # -------------------------------------------------------- transistors
+    def transistor_part(part_id, name, model, terminals, spice, props, pnp=False):
+        w, h = 70, 74
+        body = f'<circle cx="35" cy="30" r="20" fill="#252b31" stroke="#8a949e"/>'
+        body += f'<line x1="25" y1="18" x2="25" y2="42" stroke="#c9ced4" stroke-width="2.4"/>'
+        body += f'<line x1="25" y1="26" x2="40" y2="18" stroke="#c9ced4" stroke-width="2"/>'
+        body += f'<line x1="25" y1="34" x2="40" y2="42" stroke="#c9ced4" stroke-width="2"/>'
+        body += f'<path d="M36 20 L30 15 L32 22 Z" fill="#c9ced4"/>'
+        body += text(35, 66, "PNP" if pnp else "NPN", 6)
+        terms = []
+        for tid, label, x in terminals:
+            terms.append({"id": tid, "label": label, "name": label, "x": x, "y": h - 6, "kind": "pin", "side": "bottom"})
+        return write_part(
+            part_id, name, "Transistors", [part_id, "transistor", "switch", "analog", "npn" if not pnp else "pnp"],
+            name, w, h, [35, 30], terms,
+            {"model": model, "params": {"model_name": part_id.upper().replace("-", ""), "spice_model": spice}},
+            props,
+            {t[0]: "passive" for t in terminals}, [],
+            {"shape": "transistor", "width": 24, "height": 30, "label": "Q"},
+            body_svg=body,
+        )
+    entries.append(transistor_part("transistor-2n3906", "PNP transistor 2N3906", "pnp",
+        [("collector", "C", 22), ("base", "B", 35), ("emitter", "E", 48)],
+        ".model TRANSISTOR2N3906 PNP ( IS=1.41f BF=180 VAF=18 IKF=0.1 ISE=1e-13 NE=1.5 BR=4 RB=10 RC=1 CJE=9.8p VJE=0.75 MJE=0.33 CJC=8.5p VJC=0.75 MJC=0.33 TF=600p TR=20n )",
+        {"family": "Bipolar", "type": "PNP (CBE)"}, pnp=True))
+    entries.append(transistor_part("transistor-2n7000", "NMOS transistor 2N7000", "nmos",
+        [("source", "S", 22), ("gate", "G", 35), ("drain", "D", 48)],
+        ".model TRANSISTOR2N7000 NMOS ( LEVEL=1 VTO=2.1 KP=0.15 LAMBDA=0.01 RD=1 RS=1 )",
+        {"family": "MOSFET", "type": "N-channel enhancement"}))
+    entries.append(transistor_part("transistor-bs250", "PMOS transistor BS250", "pmos",
+        [("source", "S", 22), ("gate", "G", 35), ("drain", "D", 48)],
+        ".model TRANSISTORBS250 PMOS ( LEVEL=1 VTO=-2.5 KP=0.12 LAMBDA=0.01 RD=2 RS=2 )",
+        {"family": "MOSFET", "type": "P-channel enhancement"}, pnp=True))
+
+    # -------------------------------------------------------- actuators
+    entries.append(module_part(
+        "servo-sg90", "SG90 servomotor", "Motors and actuators", ["servo", "sg90", "motor", "pwm", "actuator"],
+        "Hobby servomotor. A 0.5-2.5 ms pulse at 50 Hz sets the shaft angle; the model reports the decoded pulse, angle and supply state.",
+        {"model": "servo", "params": {"min_ms": 0.5, "max_ms": 2.5, "range_deg": 180.0}},
+        [("pwm", "PWM"), ("vcc", "VCC"), ("gnd", "GND")],
+        properties={"family": "Servo", "torque": "1.8 kg·cm"},
+        pin_types={"pwm": "input", "vcc": "power", "gnd": "ground"},
+        parameters=[param("min_ms", "Minimum pulse", 0.5, 0.2, 1.5, "ms"), param("max_ms", "Maximum pulse", 2.5, 1.5, 3.0, "ms")],
+        width=120, height=120,
+    ))
+    entries.append(module_part(
+        "stepper-28byj48", "28BYJ-48 stepper motor", "Motors and actuators", ["stepper", "28byj", "motor", "unipolar"],
+        "Unipolar stepper motor. The four coil nets are monitored; the half-step sequence advances the shaft position.",
+        {"model": "stepper", "params": {"step_deg": 0.0879}},
+        [("a", "A"), ("b", "B"), ("c", "C"), ("d", "D"), ("vcc", "VCC"), ("gnd", "GND")],
+        properties={"family": "Stepper", "steps": "4096/rev"},
+        pin_types={"a": "input", "b": "input", "c": "input", "d": "input", "vcc": "power", "gnd": "ground"},
+        width=140, height=130,
+    ))
+    entries.append(module_part(
+        "relay-5v", "Relay module (5 V)", "Motors and actuators", ["relay", "switch", "coil", "actuator"],
+        "Electromagnetic relay: the coil is a resistor and the contacts are voltage-controlled switches with pickup/dropout hysteresis.",
+        {"model": "relay", "params": {"coil_r": 120.0, "pickup": 3.5, "hysteresis": 0.8}},
+        [("coil_a", "IN"), ("coil_b", "GND"), ("com", "COM"), ("no", "NO"), ("nc", "NC")],
+        properties={"family": "Relay", "coil": "5 V"},
+        pin_types={"coil_a": "input", "coil_b": "ground", "com": "passive", "no": "passive", "nc": "passive"},
+        parameters=[param("coil_r", "Coil resistance", 120.0, 10.0, 2000.0, "ohm"), param("pickup", "Pickup voltage", 3.5, 0.5, 24.0, "V")],
+        width=140, height=120,
+    ))
+    entries.append(passive_2pin(
+        "buzzer-active", "Active buzzer", "Motors and actuators", ["buzzer", "sound", "active", "alarm"],
+        "Active buzzer: sounds when its supply voltage is above the threshold. The tone is generated inside the device.",
+        {"model": "buzzer", "params": {"type": "active"}},
+        {"family": "Buzzer", "type": "active"}, length=54, label="BZ", ids=("pos", "neg"),
+    ))
+    entries.append(passive_2pin(
+        "buzzer-passive", "Passive buzzer", "Motors and actuators", ["buzzer", "sound", "passive", "tone"],
+        "Passive buzzer: requires a waveform. Frequency comes from PWM or softToneWrite.",
+        {"model": "buzzer", "params": {"type": "passive"}},
+        {"family": "Buzzer", "type": "passive"}, length=54, label="BZ~", ids=("pos", "neg"),
+    ))
+
+    # ----------------------------------------------------------- sensors
+    entries.append(module_part(
+        "hc-sr04", "HC-SR04 ultrasonic sensor", "Sensors", ["ultrasonic", "distance", "hc-sr04", "sensor"],
+        "Ultrasonic distance sensor. A trigger pulse starts a real echo pulse whose width is 58 us per centimetre of the configured distance.",
+        {"model": "hc_sr04", "params": {"max_cm": 400.0}},
+        [("vcc", "VCC"), ("trig", "TRIG"), ("echo", "ECHO"), ("gnd", "GND")],
+        properties={"family": "Distance sensor", "range": "2-400 cm"},
+        pin_types={"vcc": "power", "trig": "input", "echo": "output", "gnd": "ground"},
+        parameters=[param("max_cm", "Maximum range", 400.0, 2.0, 400.0, "cm")],
+        width=120, height=120, style="sensor",
+    ))
+    entries.append(module_part(
+        "mpu6050", "MPU-6050 accelerometer/gyroscope", "Sensors", ["imu", "mpu6050", "i2c", "accel", "gyro"],
+        "6-axis MEMS IMU on I2C. WHO_AM_I and the acceleration/gyroscope registers are implemented; orientation is interactive.",
+        {"model": "mpu6050", "params": {"address": 104}},
+        [("vdd", "VDD"), ("gnd", "GND"), ("scl", "SCL"), ("sda", "SDA")],
+        properties={"family": "IMU", "axes": "6"},
+        pin_types={"vdd": "power", "gnd": "ground", "scl": "input", "sda": "bidirectional"},
+        parameters=[param("address", "I2C address", 104, 0, 127)],
+        width=120, height=110, style="sensor",
+    ))
+    entries.append(module_part(
+        "analog-sensor", "Analog sensor (generic)", "Sensors", ["sensor", "analog", "light", "pressure", "load"],
+        "Ratiometric analog sensor with an interactive value. The output net is driven between the configured minimum and maximum voltage.",
+        {"model": "analog_sensor", "params": {"min_v": 0.0, "max_v": 3.3, "unit": "value"}},
+        [("out", "OUT"), ("vcc", "VCC"), ("gnd", "GND")],
+        properties={"family": "Analog sensor"},
+        pin_types={"out": "analog", "vcc": "power", "gnd": "ground"},
+        parameters=[param("min_v", "Minimum output", 0.0, 0.0, 24.0, "V"), param("max_v", "Maximum output", 3.3, 0.0, 24.0, "V")],
+        width=110, height=110, style="sensor",
+    ))
+    entries.append(module_part(
+        "rotary-encoder", "Rotary encoder", "Sensors", ["encoder", "rotary", "quadrature", "input"],
+        "Incremental quadrature encoder. Rotating it in the UI advances the A/B phase sequence; the program polls both channels.",
+        {"model": "rotary_encoder", "params": {}},
+        [("a", "A"), ("b", "B"), ("vcc", "VCC"), ("gnd", "GND")],
+        properties={"family": "Encoder", "type": "quadrature"},
+        pin_types={"a": "output", "b": "output", "vcc": "power", "gnd": "ground"},
+        width=120, height=110,
+    ))
+
+    # ---------------------------------------------------------- analog ICs
+    # ---------------------------------------------------------- analog ICs
+    entries.append(dip_part(
+        "opamp-lm358", "LM358 dual op-amp (unit A)", "Analog IC", ["opamp", "lm358", "operational amplifier", "analog"],
+        "One unit of an LM358-style operational amplifier. Supply rails clip the output.",
+        {"model": "opamp", "params": {"gain": 200000.0}},
+        left=[("inp", "IN+"), ("inn", "IN−"), ("vcc", "VCC")],
+        right=[("out", "OUT"), ("vee", "VEE")],
+        properties={"family": "Op-amp", "channels": "2"},
+        pin_types={"inp": "input", "inn": "input", "out": "output", "vcc": "power", "vee": "power"},
+        parameters=[param("gain", "Open-loop gain", 200000.0, 1000.0, 10000000.0)],
+        width=130,
+    ))
+    entries.append(dip_part(
+        "comparator-lm393", "LM393 comparator", "Analog IC", ["comparator", "lm393", "analog"],
+        "Analog comparator with a high-gain output stage. The output saturates to the supply rails.",
+        {"model": "comparator", "params": {"gain": 1000000.0}},
+        left=[("inp", "IN+"), ("inn", "IN−"), ("vcc", "VCC")],
+        right=[("out", "OUT"), ("gnd", "GND")],
+        properties={"family": "Comparator"},
+        pin_types={"inp": "input", "inn": "input", "out": "output", "vcc": "power", "gnd": "ground"},
+        width=130,
+    ))
+    entries.append(dip_part(
+        "regulator-7805", "7805 voltage regulator", "Analog IC", ["regulator", "7805", "5v", "power"],
+        "Linear 5 V regulator. Output tracks min(vin − dropout, 5 V) with a small output resistance.",
+        {"model": "regulator", "params": {"volts": 5.0, "dropout": 1.1, "ron": 0.3, "max_current": 1.0}},
+        left=[("vin", "VIN"), ("gnd", "GND")],
+        right=[("vout", "VOUT")],
+        properties={"family": "Regulator", "output": "5 V"},
+        pin_types={"vin": "power", "gnd": "ground", "vout": "power"},
+        parameters=[param("volts", "Output voltage", 5.0, 1.2, 24.0, "V")],
+        width=120,
+    ))
+    entries.append(dip_part(
+        "regulator-lm317", "LM317 adjustable regulator", "Analog IC", ["regulator", "lm317", "adjustable", "power"],
+        "Adjustable linear regulator. The output voltage is a component property (the resistor divider is not required for the behavioural model).",
+        {"model": "regulator", "params": {"volts": 3.3, "dropout": 2.5, "ron": 0.3, "max_current": 1.5}},
+        left=[("vin", "VIN"), ("gnd", "ADJ")],
+        right=[("vout", "VOUT")],
+        properties={"family": "Regulator", "output": "adjustable"},
+        pin_types={"vin": "power", "gnd": "ground", "vout": "power"},
+        parameters=[param("volts", "Output voltage", 3.3, 1.2, 24.0, "V")],
+        width=120,
+    ))
+
+    # ------------------------------------------------------------ power
+    entries.append(write_part(
+        "ac-source", "AC source", "Power", ["ac", "sine", "generator", "signal", "source"],
+        "Adjustable AC voltage source. Amplitude, frequency and offset are component properties.",
+        92, 70, [46, 35],
+        [{"id": "pos", "label": "+", "name": "positive", "x": 84, "y": 20, "kind": "pin", "side": "right"},
+         {"id": "neg", "label": "−", "name": "negative", "x": 84, "y": 50, "kind": "pin", "side": "right"}],
+        {"model": "ac_source", "params": {"amplitude": 2.0, "frequency": 50.0, "offset": 0.0}},
+        {"family": "AC source"},
+        {"pos": "power", "neg": "passive"},
+        [param("amplitude", "Amplitude", 2.0, 0.0, 24.0, "V"), param("frequency", "Frequency", 50.0, 0.01, 100000.0, "Hz"), param("offset", "Offset", 0.0, -24.0, 24.0, "V")],
+        {"shape": "source", "width": 30, "height": 30, "label": "~"},
+        body_svg=rect(10, 8, 56, 54) + f'<path d="M20 35 q6 -14 12 0 t12 0 t12 0" fill="none" stroke="#7fd18a" stroke-width="2"/>' + text(38, 22, "AC", 7),
+    ))
+    entries.append(write_part(
+        "current-source", "Current source", "Power", ["current", "source", "bias", "analog"],
+        "Ideal DC current source. The current is a component property and flows from + to −.",
+        80, 66, [40, 33],
+        [{"id": "pos", "label": "+", "name": "positive", "x": 74, "y": 20, "kind": "pin", "side": "right"},
+         {"id": "neg", "label": "−", "name": "negative", "x": 74, "y": 46, "kind": "pin", "side": "right"}],
+        {"model": "current_source", "params": {"amps": 0.001}},
+        {"family": "Current source"},
+        {"pos": "power", "neg": "passive"},
+        [param("amps", "Current", 0.001, 0.0, 2.0, "A")],
+        {"shape": "source", "width": 30, "height": 30, "label": "I"},
+        body_svg=rect(10, 8, 48, 50) + text(34, 30, "I", 12) + f'<line x1="34" y1="16" x2="34" y2="26" stroke="#c9ced4"/>' + f'<path d="M30 22 L34 28 L38 22" fill="none" stroke="#c9ced4"/>',
+    ))
+
+    # --------------------------------------------------------- converters
     # --------------------------------------------------------- converters
     entries.append(dip_part(
         "mcp3008", "MCP3008 10-bit SPI ADC", "Converters", ["adc", "spi", "mcp3008", "10-bit", "analog"],

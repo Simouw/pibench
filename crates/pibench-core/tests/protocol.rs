@@ -383,3 +383,109 @@ int main(void) {
     let _ = snap;
     assert!(wait_until(|| true, Duration::from_millis(1)));
 }
+
+#[test]
+fn bit_banged_shiftout_reaches_the_595() {
+    let mut p = Project::default();
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("vcc", "vcc-3v3"),
+        inst("gnd", "ground"),
+        inst("sr", "shift74hc595"),
+        ohms("r1", "resistor", 220.0),
+        inst("led", "led-5mm-red"),
+    ];
+    p.wires = vec![
+        w(("sr", "q0"), ("r1", "a")),
+        w(("r1", "b"), ("led", "anode")),
+        w(("led", "cathode"), ("gnd", "gnd")),
+        w(("sr", "vcc"), ("vcc", "vcc")),
+        w(("sr", "gnd"), ("gnd", "gnd")),
+        w(("sr", "ds"), ("pi", "phys11")),
+        w(("sr", "shcp"), ("pi", "phys13")),
+        w(("sr", "stcp"), ("pi", "phys15")),
+    ];
+    p.source.files.clear();
+    p.source.files.insert(
+        "main.c".into(),
+        r#"#include <wiringPi.h>
+int main(void) {
+  wiringPiSetup();
+  pinMode(0, OUTPUT);   /* DS   */
+  pinMode(2, OUTPUT);   /* SHCP */
+  pinMode(3, OUTPUT);   /* STCP */
+  digitalWrite(3, LOW);
+  shiftOut(0, 2, MSBFIRST, 0x01);
+  digitalWrite(3, HIGH);
+  digitalWrite(3, LOW);
+  delay(500);
+  return 0;
+}
+"#
+        .into(),
+    );
+    p.source.active = "main.c".into();
+    let (engine, bus) = start_engine(&p);
+    let runtime = Runtime::new(engine.clone(), bus.clone());
+    runtime.start(p).expect("start");
+    let mut lit = false;
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while Instant::now() < deadline {
+        if let Some(l) = engine
+            .current()
+            .components
+            .get("led")
+            .and_then(|c| c.led.as_ref())
+        {
+            if l.brightness > 0.1 {
+                lit = true;
+                break;
+            }
+        }
+        if matches!(runtime.status().phase, RunPhase::Failed) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let st = runtime.status();
+    runtime.stop();
+    assert!(st.build_ok, "build failed: {:?}", st.build);
+    assert!(lit, "bit-banged shiftOut did not latch Q0");
+}
+
+#[test]
+fn mpu6050_reports_identity_and_interactive_orientation() {
+    let mut p = Project::default();
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("gnd", "ground"),
+        inst("imu", "mpu6050"),
+    ];
+    p.wires = vec![
+        w(("imu", "sda"), ("pi", "phys3")),
+        w(("imu", "scl"), ("pi", "phys5")),
+        w(("imu", "vdd"), ("pi", "phys1")),
+        w(("imu", "gnd"), ("gnd", "gnd")),
+    ];
+    p.source.files.clear();
+    let (engine, _bus) = start_engine(&p);
+    std::thread::sleep(Duration::from_millis(50));
+    let who = engine
+        .ipc(Op::I2cReadReg8 {
+            fd: 0x68,
+            reg: 0x75,
+        })
+        .expect("whoami");
+    assert_eq!(who, 0x68);
+    engine.interact("imu", "tilt", Some(30.0));
+    std::thread::sleep(Duration::from_millis(40));
+    let raw = engine
+        .ipc(Op::I2cReadReg16 {
+            fd: 0x68,
+            reg: 0x3B,
+        })
+        .expect("accel");
+    let ax = raw as i16;
+    println!("MPU6050 ax={ax}");
+    assert!((ax as f64 - 8192.0).abs() < 400.0, "ax {ax}");
+}

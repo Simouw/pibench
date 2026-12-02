@@ -1,0 +1,102 @@
+{
+  "id": "stepper-28byj48",
+  "name": "28BYJ-48 stepper motor",
+  "category": "Motors and actuators",
+  "keywords": [
+    "stepper",
+    "28byj",
+    "motor",
+    "unipolar"
+  ],
+  "description": "Unipolar stepper motor. The four coil nets are monitored; the half-step sequence advances the shaft position.",
+  "image": "stepper-28byj48/part.svg",
+  "width": 140,
+  "height": 130,
+  "body": [
+    70.0,
+    51.0
+  ],
+  "terminals": [
+    {
+      "id": "a",
+      "label": "A",
+      "name": "A",
+      "x": 14.0,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "name": "B",
+      "x": 36.4,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "c",
+      "label": "C",
+      "name": "C",
+      "x": 58.8,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "d",
+      "label": "D",
+      "name": "D",
+      "x": 81.19999999999999,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "vcc",
+      "label": "VCC",
+      "name": "VCC",
+      "x": 103.6,
+      "y": 122,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 126.0,
+      "y": 122,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "stepper",
+    "params": {
+      "step_deg": 0.0879
+    }
+  },
+  "properties": {
+    "family": "Stepper",
+    "steps": "4096/rev"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "stepper-28byj48.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "a": "input",
+    "b": "input",
+    "c": "input",
+    "d": "input",
+    "vcc": "power",
+    "gnd": "ground"
+  },
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "28BYJ-48 stepper motor"
+  }
+}

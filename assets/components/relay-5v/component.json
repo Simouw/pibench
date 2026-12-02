@@ -1,0 +1,115 @@
+{
+  "id": "relay-5v",
+  "name": "Relay module (5 V)",
+  "category": "Motors and actuators",
+  "keywords": [
+    "relay",
+    "switch",
+    "coil",
+    "actuator"
+  ],
+  "description": "Electromagnetic relay: the coil is a resistor and the contacts are voltage-controlled switches with pickup/dropout hysteresis.",
+  "image": "relay-5v/part.svg",
+  "width": 140,
+  "height": 120,
+  "body": [
+    70.0,
+    46.0
+  ],
+  "terminals": [
+    {
+      "id": "coil_a",
+      "label": "IN",
+      "name": "IN",
+      "x": 14.0,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "coil_b",
+      "label": "GND",
+      "name": "GND",
+      "x": 42.0,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "com",
+      "label": "COM",
+      "name": "COM",
+      "x": 70.0,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "no",
+      "label": "NO",
+      "name": "NO",
+      "x": 98.0,
+      "y": 112,
+      "kind": "pin"
+    },
+    {
+      "id": "nc",
+      "label": "NC",
+      "name": "NC",
+      "x": 126.0,
+      "y": 112,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "relay",
+    "params": {
+      "coil_r": 120.0,
+      "pickup": 3.5,
+      "hysteresis": 0.8
+    }
+  },
+  "properties": {
+    "family": "Relay",
+    "coil": "5 V"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "relay-5v.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "coil_a": "input",
+    "coil_b": "ground",
+    "com": "passive",
+    "no": "passive",
+    "nc": "passive"
+  },
+  "parameters": [
+    {
+      "key": "coil_r",
+      "label": "Coil resistance",
+      "kind": "number",
+      "default": 120.0,
+      "unit": "ohm",
+      "min": 10.0,
+      "max": 2000.0
+    },
+    {
+      "key": "pickup",
+      "label": "Pickup voltage",
+      "kind": "number",
+      "default": 3.5,
+      "unit": "V",
+      "min": 0.5,
+      "max": 24.0
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "Relay module"
+  }
+}

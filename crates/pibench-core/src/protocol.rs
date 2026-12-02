@@ -29,6 +29,14 @@ pub enum ProtocolKind {
     Mcp4725,
     Pca9685,
     UartTerminal,
+    Mpu6050,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct BbPins {
+    pub ds: u32,
+    pub shcp: u32,
+    pub stcp: u32,
 }
 
 #[derive(Debug, Clone)]
@@ -46,6 +54,7 @@ pub struct ProtocolCfg {
     /// PWM output nets: (net, index in the PWM vector).
     pub pwm_outputs: Vec<u32>,
     pub params: serde_json::Value,
+    pub bb_pins: Option<BbPins>,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -84,6 +93,8 @@ pub enum DeviceState {
     Shift595 {
         shift: u8,
         storage: u8,
+        bb_shift: u8,
+        bb_count: u8,
     },
     Ssd1306 {
         fb: Vec<u8>,
@@ -107,6 +118,11 @@ pub enum DeviceState {
         pwm: [u16; 16],
     },
     UartTerminal,
+    Mpu6050 {
+        accel: [i16; 3],
+        gyro: [i16; 3],
+        pointer: u8,
+    },
 }
 
 impl DeviceState {
@@ -129,6 +145,8 @@ impl DeviceState {
             ProtocolKind::Shift595 => DeviceState::Shift595 {
                 shift: 0,
                 storage: 0,
+                bb_shift: 0,
+                bb_count: 0,
             },
             ProtocolKind::Ssd1306 => DeviceState::Ssd1306 {
                 fb: vec![0; 128 * 8],
@@ -148,6 +166,11 @@ impl DeviceState {
             ProtocolKind::Mcp4725 => DeviceState::Mcp4725 { value: 0 },
             ProtocolKind::Pca9685 => DeviceState::Pca9685 { pwm: [0; 16] },
             ProtocolKind::UartTerminal => DeviceState::UartTerminal,
+            ProtocolKind::Mpu6050 => DeviceState::Mpu6050 {
+                accel: [0, 0, 16384],
+                gyro: [0, 0, 0],
+                pointer: 0,
+            },
         }
     }
 }
@@ -243,6 +266,7 @@ pub fn build_cfg(
         "mcp4725" => ProtocolKind::Mcp4725,
         "pca9685" => ProtocolKind::Pca9685,
         "uart_terminal" => ProtocolKind::UartTerminal,
+        "mpu6050" => ProtocolKind::Mpu6050,
         _ => return None,
     };
     let address = prop_u8(inst, "address").or_else(|| {
@@ -260,6 +284,7 @@ pub fn build_cfg(
             .map(|v| v as u8)
     });
     let mut outputs = Vec::new();
+    let mut bb_pins = None;
     let mut analog_inputs: Vec<Option<u32>> = Vec::new();
     let mut analog_outputs = Vec::new();
     let mut pwm_outputs = Vec::new();
@@ -288,6 +313,9 @@ pub fn build_cfg(
                     None => return Some(Err(diag(format!("'{component}' is missing Q{i}")))),
                 }
             }
+            if let (Some(ds), Some(shcp), Some(stcp)) = (net("ds"), net("shcp"), net("stcp")) {
+                bb_pins = Some(BbPins { ds, shcp, stcp });
+            }
         }
         ProtocolKind::Ads1115 => {
             for i in 0..4 {
@@ -314,6 +342,7 @@ pub fn build_cfg(
             }
         }
         ProtocolKind::Ssd1306 | ProtocolKind::Lcd1602 | ProtocolKind::UartTerminal => {}
+        ProtocolKind::Mpu6050 => {}
     }
     // Bus wiring checks are warnings, not errors: a user may intentionally
     // leave a device unconnected while editing, and the diagnostic explains it.
@@ -364,6 +393,7 @@ pub fn build_cfg(
             .as_ref()
             .map(|s| s.params.clone())
             .unwrap_or_default(),
+        bb_pins,
     };
     Some(match d {
         None => Ok(cfg),
@@ -533,6 +563,17 @@ fn make_report(cfg: &ProtocolCfg, state: &ProtocolState) -> ProtocolReport {
         }
         Some(DeviceState::UartTerminal) => {
             rep.detail = Some("virtual UART terminal".to_string());
+        }
+        Some(DeviceState::Mpu6050 { accel, gyro, .. }) => {
+            rep.values = Some(vec![
+                accel[0] as i64,
+                accel[1] as i64,
+                accel[2] as i64,
+                gyro[0] as i64,
+                gyro[1] as i64,
+                gyro[2] as i64,
+            ]);
+            rep.detail = Some("MPU-6050 6-axis".to_string());
         }
         None => {}
     }
@@ -721,6 +762,39 @@ pub fn i2c_transaction(
                     _ => 0,
                 };
                 out.push(byte);
+            }
+        }
+        DeviceState::Mpu6050 {
+            accel,
+            gyro,
+            pointer,
+        } => {
+            if !write.is_empty() {
+                *pointer = write[0];
+            }
+            let reg = |r: u8| -> u8 {
+                match r {
+                    0x75 => 0x68,
+                    0x3B => (accel[0] >> 8) as u8,
+                    0x3C => (accel[0] & 0xFF) as u8,
+                    0x3D => (accel[1] >> 8) as u8,
+                    0x3E => (accel[1] & 0xFF) as u8,
+                    0x3F => (accel[2] >> 8) as u8,
+                    0x40 => (accel[2] & 0xFF) as u8,
+                    0x41 => 0,
+                    0x42 => 0,
+                    0x43 => (gyro[0] >> 8) as u8,
+                    0x44 => (gyro[0] & 0xFF) as u8,
+                    0x45 => (gyro[1] >> 8) as u8,
+                    0x46 => (gyro[1] & 0xFF) as u8,
+                    0x47 => (gyro[2] >> 8) as u8,
+                    0x48 => (gyro[2] & 0xFF) as u8,
+                    0x1A | 0x1B | 0x1C | 0x6B => 0,
+                    _ => 0,
+                }
+            };
+            for i in 0..read_len {
+                out.push(reg((*pointer as usize + i) as u8));
             }
         }
         DeviceState::Lcd1602 {
@@ -941,7 +1015,7 @@ pub fn spi_transaction(
                         )),
                     });
                 }
-                DeviceState::Shift595 { shift, storage } => {
+                DeviceState::Shift595 { shift, storage, .. } => {
                     for b in data.iter_mut() {
                         *shift = *b;
                         *storage = *shift;
@@ -973,6 +1047,80 @@ pub fn spi_transaction(
         }
     }
     Ok(())
+}
+
+/// Update the motion vector of an MPU-6050 from the interactive orientation.
+pub fn set_motion(state: &mut ProtocolState, component: &str, ax: f64, ay: f64, az: f64, gz: f64) {
+    if let Some(DeviceState::Mpu6050 { accel, gyro, .. }) = state.devices.get_mut(component) {
+        let clamp = |v: f64| v.clamp(-32768.0, 32767.0) as i16;
+        *accel = [clamp(ax), clamp(ay), clamp(az)];
+        *gyro = [0, 0, clamp(gz)];
+    }
+}
+
+/// Feed a GPIO edge to bit-banged protocol devices.  The 74HC595 is the first
+/// user: `shiftOut()` is ordinary wiringPi code, so PiBench must understand the
+/// clock/data sequence at the pins, not just the SPI API.
+pub fn bitbang_pin(
+    cfgs: &[ProtocolCfg],
+    state: &mut ProtocolState,
+    pin_net: u32,
+    level: bool,
+    net_level: &dyn Fn(u32) -> bool,
+) -> bool {
+    let mut changed = false;
+    for cfg in cfgs {
+        let Some(bb) = cfg.bb_pins else { continue };
+        if cfg.kind != ProtocolKind::Shift595 {
+            continue;
+        }
+        state.ensure(cfg);
+        let mut latch = false;
+        {
+            let Some(DeviceState::Shift595 {
+                storage,
+                bb_shift,
+                bb_count,
+                ..
+            }) = state.devices.get_mut(&cfg.component)
+            else {
+                continue;
+            };
+            if pin_net == bb.shcp && level {
+                let bit = net_level(bb.ds);
+                *bb_shift = (*bb_shift << 1) | bit as u8;
+                *bb_count += 1;
+            } else if pin_net == bb.stcp && level {
+                *storage = *bb_shift;
+                latch = true;
+            }
+        }
+        if latch {
+            sync_outputs(cfg, state);
+            state.reported.insert(
+                cfg.component.clone(),
+                ProtocolReport {
+                    kind: "Shift595".into(),
+                    value: Some(
+                        state
+                            .devices
+                            .get(&cfg.component)
+                            .and_then(|d| match d {
+                                DeviceState::Shift595 { storage, .. } => Some(*storage as i64),
+                                _ => None,
+                            })
+                            .unwrap_or(0),
+                    ),
+                    values: None,
+                    address: None,
+                    text: None,
+                    detail: Some("bit-banged latch".into()),
+                },
+            );
+            changed = true;
+        }
+    }
+    changed
 }
 
 /// Public helper used by the engine to refresh reports after a transaction.

@@ -1,0 +1,77 @@
+{
+  "id": "transistor-2n3906",
+  "name": "PNP transistor 2N3906",
+  "category": "Transistors",
+  "keywords": [
+    "transistor-2n3906",
+    "transistor",
+    "switch",
+    "analog",
+    "pnp"
+  ],
+  "description": "PNP transistor 2N3906",
+  "image": "transistor-2n3906/part.svg",
+  "width": 70,
+  "height": 74,
+  "body": [
+    35,
+    30
+  ],
+  "terminals": [
+    {
+      "id": "collector",
+      "label": "C",
+      "name": "C",
+      "x": 22,
+      "y": 68,
+      "kind": "pin"
+    },
+    {
+      "id": "base",
+      "label": "B",
+      "name": "B",
+      "x": 35,
+      "y": 68,
+      "kind": "pin"
+    },
+    {
+      "id": "emitter",
+      "label": "E",
+      "name": "E",
+      "x": 48,
+      "y": 68,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "pnp",
+    "params": {
+      "model_name": "TRANSISTOR2N3906",
+      "spice_model": ".model TRANSISTOR2N3906 PNP ( IS=1.41f BF=180 VAF=18 IKF=0.1 ISE=1e-13 NE=1.5 BR=4 RB=10 RC=1 CJE=9.8p VJE=0.75 MJE=0.33 CJC=8.5p VJC=0.75 MJC=0.33 TF=600p TR=20n )"
+    }
+  },
+  "properties": {
+    "family": "Bipolar",
+    "type": "PNP (CBE)"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "transistor-2n3906.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "collector": "passive",
+    "base": "passive",
+    "emitter": "passive"
+  },
+  "schematic": {
+    "shape": "transistor",
+    "width": 24,
+    "height": 30,
+    "label": "Q"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "id": "transistor-2n7000",
+  "name": "NMOS transistor 2N7000",
+  "category": "Transistors",
+  "keywords": [
+    "transistor-2n7000",
+    "transistor",
+    "switch",
+    "analog",
+    "npn"
+  ],
+  "description": "NMOS transistor 2N7000",
+  "image": "transistor-2n7000/part.svg",
+  "width": 70,
+  "height": 74,
+  "body": [
+    35,
+    30
+  ],
+  "terminals": [
+    {
+      "id": "source",
+      "label": "S",
+      "name": "S",
+      "x": 22,
+      "y": 68,
+      "kind": "pin"
+    },
+    {
+      "id": "gate",
+      "label": "G",
+      "name": "G",
+      "x": 35,
+      "y": 68,
+      "kind": "pin"
+    },
+    {
+      "id": "drain",
+      "label": "D",
+      "name": "D",
+      "x": 48,
+      "y": 68,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "nmos",
+    "params": {
+      "model_name": "TRANSISTOR2N7000",
+      "spice_model": ".model TRANSISTOR2N7000 NMOS ( LEVEL=1 VTO=2.1 KP=0.15 LAMBDA=0.01 RD=1 RS=1 )"
+    }
+  },
+  "properties": {
+    "family": "MOSFET",
+    "type": "N-channel enhancement"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "transistor-2n7000.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "source": "passive",
+    "gate": "passive",
+    "drain": "passive"
+  },
+  "schematic": {
+    "shape": "transistor",
+    "width": 24,
+    "height": 30,
+    "label": "Q"
+  }
+}

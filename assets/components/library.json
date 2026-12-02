@@ -1158,6 +1158,406 @@
       "image": "uart-terminal/part.svg",
       "simulatable": true,
       "path": "uart-terminal/component.json"
+    },
+    {
+      "id": "inductor-10mh",
+      "name": "Inductor (10 mH)",
+      "category": "Passives",
+      "keywords": [
+        "inductor",
+        "coil",
+        "henry",
+        "rl",
+        "filter"
+      ],
+      "image": "inductor-10mh/part.svg",
+      "simulatable": true,
+      "path": "inductor-10mh/component.json"
+    },
+    {
+      "id": "photoresistor",
+      "name": "Photoresistor (LDR)",
+      "category": "Sensors",
+      "keywords": [
+        "ldr",
+        "light",
+        "photoresistor",
+        "sensor",
+        "analog"
+      ],
+      "image": "photoresistor/part.svg",
+      "simulatable": true,
+      "path": "photoresistor/component.json"
+    },
+    {
+      "id": "thermistor-ntc",
+      "name": "NTC thermistor (10 k)",
+      "category": "Sensors",
+      "keywords": [
+        "thermistor",
+        "ntc",
+        "temperature",
+        "sensor"
+      ],
+      "image": "thermistor-ntc/part.svg",
+      "simulatable": true,
+      "path": "thermistor-ntc/component.json"
+    },
+    {
+      "id": "thermistor-ptc",
+      "name": "PTC thermistor (10 k)",
+      "category": "Sensors",
+      "keywords": [
+        "thermistor",
+        "ptc",
+        "temperature",
+        "sensor"
+      ],
+      "image": "thermistor-ptc/part.svg",
+      "simulatable": true,
+      "path": "thermistor-ptc/component.json"
+    },
+    {
+      "id": "diode-1n4148",
+      "name": "Diode 1N4148",
+      "category": "Diodes",
+      "keywords": [
+        "diode",
+        "diode-1n4148",
+        "rectifier",
+        "semiconductor"
+      ],
+      "image": "diode-1n4148/part.svg",
+      "simulatable": true,
+      "path": "diode-1n4148/component.json"
+    },
+    {
+      "id": "diode-1n5819",
+      "name": "Schottky diode 1N5819",
+      "category": "Diodes",
+      "keywords": [
+        "diode",
+        "diode-1n5819",
+        "rectifier",
+        "semiconductor"
+      ],
+      "image": "diode-1n5819/part.svg",
+      "simulatable": true,
+      "path": "diode-1n5819/component.json"
+    },
+    {
+      "id": "diode-zener-5v1",
+      "name": "Zener diode 5.1 V",
+      "category": "Diodes",
+      "keywords": [
+        "diode",
+        "diode-zener-5v1",
+        "rectifier",
+        "semiconductor"
+      ],
+      "image": "diode-zener-5v1/part.svg",
+      "simulatable": true,
+      "path": "diode-zener-5v1/component.json"
+    },
+    {
+      "id": "led-5mm-green",
+      "name": "LED 5 mm (green)",
+      "category": "Output",
+      "keywords": [
+        "led",
+        "green",
+        "light",
+        "indicator"
+      ],
+      "image": "led-5mm-green/part.svg",
+      "simulatable": true,
+      "path": "led-5mm-green/component.json"
+    },
+    {
+      "id": "led-5mm-blue",
+      "name": "LED 5 mm (blue)",
+      "category": "Output",
+      "keywords": [
+        "led",
+        "blue",
+        "light",
+        "indicator"
+      ],
+      "image": "led-5mm-blue/part.svg",
+      "simulatable": true,
+      "path": "led-5mm-blue/component.json"
+    },
+    {
+      "id": "led-5mm-yellow",
+      "name": "LED 5 mm (yellow)",
+      "category": "Output",
+      "keywords": [
+        "led",
+        "yellow",
+        "light",
+        "indicator"
+      ],
+      "image": "led-5mm-yellow/part.svg",
+      "simulatable": true,
+      "path": "led-5mm-yellow/component.json"
+    },
+    {
+      "id": "transistor-2n3906",
+      "name": "PNP transistor 2N3906",
+      "category": "Transistors",
+      "keywords": [
+        "transistor-2n3906",
+        "transistor",
+        "switch",
+        "analog",
+        "pnp"
+      ],
+      "image": "transistor-2n3906/part.svg",
+      "simulatable": true,
+      "path": "transistor-2n3906/component.json"
+    },
+    {
+      "id": "transistor-2n7000",
+      "name": "NMOS transistor 2N7000",
+      "category": "Transistors",
+      "keywords": [
+        "transistor-2n7000",
+        "transistor",
+        "switch",
+        "analog",
+        "npn"
+      ],
+      "image": "transistor-2n7000/part.svg",
+      "simulatable": true,
+      "path": "transistor-2n7000/component.json"
+    },
+    {
+      "id": "transistor-bs250",
+      "name": "PMOS transistor BS250",
+      "category": "Transistors",
+      "keywords": [
+        "transistor-bs250",
+        "transistor",
+        "switch",
+        "analog",
+        "pnp"
+      ],
+      "image": "transistor-bs250/part.svg",
+      "simulatable": true,
+      "path": "transistor-bs250/component.json"
+    },
+    {
+      "id": "opamp-lm358",
+      "name": "LM358 dual op-amp (unit A)",
+      "category": "Analog IC",
+      "keywords": [
+        "opamp",
+        "lm358",
+        "operational amplifier",
+        "analog"
+      ],
+      "image": "opamp-lm358/part.svg",
+      "simulatable": true,
+      "path": "opamp-lm358/component.json"
+    },
+    {
+      "id": "comparator-lm393",
+      "name": "LM393 comparator",
+      "category": "Analog IC",
+      "keywords": [
+        "comparator",
+        "lm393",
+        "analog"
+      ],
+      "image": "comparator-lm393/part.svg",
+      "simulatable": true,
+      "path": "comparator-lm393/component.json"
+    },
+    {
+      "id": "regulator-7805",
+      "name": "7805 voltage regulator",
+      "category": "Analog IC",
+      "keywords": [
+        "regulator",
+        "7805",
+        "5v",
+        "power"
+      ],
+      "image": "regulator-7805/part.svg",
+      "simulatable": true,
+      "path": "regulator-7805/component.json"
+    },
+    {
+      "id": "regulator-lm317",
+      "name": "LM317 adjustable regulator",
+      "category": "Analog IC",
+      "keywords": [
+        "regulator",
+        "lm317",
+        "adjustable",
+        "power"
+      ],
+      "image": "regulator-lm317/part.svg",
+      "simulatable": true,
+      "path": "regulator-lm317/component.json"
+    },
+    {
+      "id": "ac-source",
+      "name": "AC source",
+      "category": "Power",
+      "keywords": [
+        "ac",
+        "sine",
+        "generator",
+        "signal",
+        "source"
+      ],
+      "image": "ac-source/part.svg",
+      "simulatable": true,
+      "path": "ac-source/component.json"
+    },
+    {
+      "id": "current-source",
+      "name": "Current source",
+      "category": "Power",
+      "keywords": [
+        "current",
+        "source",
+        "bias",
+        "analog"
+      ],
+      "image": "current-source/part.svg",
+      "simulatable": true,
+      "path": "current-source/component.json"
+    },
+    {
+      "id": "servo-sg90",
+      "name": "SG90 servomotor",
+      "category": "Motors and actuators",
+      "keywords": [
+        "servo",
+        "sg90",
+        "motor",
+        "pwm",
+        "actuator"
+      ],
+      "image": "servo-sg90/part.svg",
+      "simulatable": true,
+      "path": "servo-sg90/component.json"
+    },
+    {
+      "id": "stepper-28byj48",
+      "name": "28BYJ-48 stepper motor",
+      "category": "Motors and actuators",
+      "keywords": [
+        "stepper",
+        "28byj",
+        "motor",
+        "unipolar"
+      ],
+      "image": "stepper-28byj48/part.svg",
+      "simulatable": true,
+      "path": "stepper-28byj48/component.json"
+    },
+    {
+      "id": "relay-5v",
+      "name": "Relay module (5 V)",
+      "category": "Motors and actuators",
+      "keywords": [
+        "relay",
+        "switch",
+        "coil",
+        "actuator"
+      ],
+      "image": "relay-5v/part.svg",
+      "simulatable": true,
+      "path": "relay-5v/component.json"
+    },
+    {
+      "id": "buzzer-active",
+      "name": "Active buzzer",
+      "category": "Motors and actuators",
+      "keywords": [
+        "buzzer",
+        "sound",
+        "active",
+        "alarm"
+      ],
+      "image": "buzzer-active/part.svg",
+      "simulatable": true,
+      "path": "buzzer-active/component.json"
+    },
+    {
+      "id": "buzzer-passive",
+      "name": "Passive buzzer",
+      "category": "Motors and actuators",
+      "keywords": [
+        "buzzer",
+        "sound",
+        "passive",
+        "tone"
+      ],
+      "image": "buzzer-passive/part.svg",
+      "simulatable": true,
+      "path": "buzzer-passive/component.json"
+    },
+    {
+      "id": "hc-sr04",
+      "name": "HC-SR04 ultrasonic sensor",
+      "category": "Sensors",
+      "keywords": [
+        "ultrasonic",
+        "distance",
+        "hc-sr04",
+        "sensor"
+      ],
+      "image": "hc-sr04/part.svg",
+      "simulatable": true,
+      "path": "hc-sr04/component.json"
+    },
+    {
+      "id": "analog-sensor",
+      "name": "Analog sensor (generic)",
+      "category": "Sensors",
+      "keywords": [
+        "sensor",
+        "analog",
+        "light",
+        "pressure",
+        "load"
+      ],
+      "image": "analog-sensor/part.svg",
+      "simulatable": true,
+      "path": "analog-sensor/component.json"
+    },
+    {
+      "id": "rotary-encoder",
+      "name": "Rotary encoder",
+      "category": "Sensors",
+      "keywords": [
+        "encoder",
+        "rotary",
+        "quadrature",
+        "input"
+      ],
+      "image": "rotary-encoder/part.svg",
+      "simulatable": true,
+      "path": "rotary-encoder/component.json"
+    },
+    {
+      "id": "mpu6050",
+      "name": "MPU-6050 accelerometer/gyroscope",
+      "category": "Sensors",
+      "keywords": [
+        "imu",
+        "mpu6050",
+        "i2c",
+        "accel",
+        "gyro"
+      ],
+      "image": "mpu6050/part.svg",
+      "simulatable": true,
+      "path": "mpu6050/component.json"
     }
   ]
 }

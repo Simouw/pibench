@@ -151,6 +151,12 @@ extern int wiringPiISR2(int pin, int edgeMode,
 extern void delay(unsigned int ms);
 extern void delayMicroseconds(unsigned int us);
 extern void delayMicrosecondsHard(unsigned int us);
+
+/* bit-banged shift helpers, as in wiringPi 2.x/3.x */
+#define LSBFIRST 0
+#define MSBFIRST 1
+extern void shiftOut(int dPin, int cPin, int order, int val);
+extern unsigned char shiftIn(int dPin, int cPin, int order);
 extern unsigned int millis(void);
 extern unsigned int micros(void);
 extern unsigned long long piMicros64(void);
