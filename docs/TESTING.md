@@ -50,7 +50,7 @@ browser acceptance                      51 checks, 0 failures
 | `engine` | 4 | PWM range/duty, unsupported PWM pins, setup requirement, softPWM stop |
 | `solver` | 10 | LED current, PWM, pulls, L293D, overcurrent, conflict, breadboard buses, shorts, Pi variants |
 | `digital` | 7 | gate truth table through the solver, full adder, counter/divider, SR latch, mux, block instance, nested blocks |
-| `protocol` | 10 | MCP3008, ADS1115, PCF8574, MCP23017, 74HC595, LCD1602, MPU-6050, TM1638, SPI ADC + UART + 595 real C, bit-banged 595 |
+| `protocol` | 14 | MCP3008, ADS1115, PCF8574, MCP23017, 74HC595, LCD1602, MPU-6050, TM1638, SPI ADC + UART + 595 real C, bit-banged 595 |
 | `components` | 7 | servo pulse, buzzer, relay, ultrasonic echo, rotary encoder, stepper, DMM V/A/R |
 | `timing` | 2 | 30 µs pulses reach an ISR; rapid unobserved writes preserve final state |
 | `analog` | 11 | RC, RL, diode, pot, signal generator, op-amp, comparator, regulator, photoresistor |
