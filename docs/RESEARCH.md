@@ -255,3 +255,59 @@ proof of concept and the validated RC/diode/pot/source tests are in
   `scripts/gen-components.py`.
 * No GPL-incompatible code or asset was copied from CircuitJS1, Logisim,
   Wokwi or KiCad.
+
+## Consolidated-release research notes
+
+### 1-Wire / DS18B20
+
+* The Maxim 1-Wire specification defines reset (>=480 us low), presence
+  (15-60 us delay, 60-240 us low), write-1 (1-15 us low), write-0 (60-120 us
+  low) and read slots (master low 1-15 us, sample within 15 us).
+* PaulStoffregen/OneWire confirmed the search-ROM algorithm and the
+  read-bit/complement/direction triplet.  Its AVR direct-register macros are not
+  portable to a Raspberry Pi, so PiBench keeps the protocol and uses ordinary
+  WiringPi pin operations.
+* The Linux `w1` driver was inspected but not used: PiBench never reads or
+  writes the host `/sys`.  Bit-banging through virtual GPIO is portable and
+  exercises the same code a student can run on a real Pi.
+* The DS18B20 power-on scratchpad, configuration byte values, 93.75 ms base
+  conversion time and CRC-8 (reflected 0x31) were taken from the datasheet.
+
+### SSD1306
+
+* Adafruit_SSD1306 and u8g2 were used as references for the init sequence,
+  horizontal/page addressing, segment remap, COM scan direction and the
+  128x32 variant.
+* The controller model accepts the setup commands but only the state that
+  affects the visible framebuffer is rendered: addressing, on/off, invert,
+  remap/scan, offset and contrast.
+
+### TM1638
+
+* The Titan Micro datasheet and rjbatista/tm1638-library were compared.  The
+  key-scan bytes encode K3/K2/K1 in bits 2/1/0 and 6/5/4 of each of four bytes;
+  the library's `getButtons` shift is a convenience for its own matrix wiring,
+  not the raw datasheet layout, so PiBench follows the datasheet.
+* DIO is open drain and changes direction for reads; the engine follows
+  `pinMode` and presents the device levels on CLK falling.
+
+### Schematic symbols and layout
+
+* KiCad symbol libraries and ELK/elkjs were evaluated.  KiCad's `.kicad_sym`
+  format and licence exception are workable, but importing a subset would still
+  require a per-part pin mapping.  Because every PiBench manifest already owns
+  authoritative terminal ids and pin types, the symbol geometry is derived from
+  those, which guarantees correct electrical pin mapping for all 108 parts.
+* The initial layout uses a deterministic breadth-first layer assignment from
+  the board; routing is orthogonal with explicit route points per wire.
+* Fritzing schematic symbols were not copied; the breadboard artwork remains
+  the only Fritzing asset, under its original CC BY-SA terms.
+
+### clangd
+
+* clangd 23.1.4 was tested with `--compile-commands-dir`, `--enable-config=0`,
+  `--background-index=0`, `--clang-tidy=0` and `--log=error`.
+* The server writes a compilation database with the exact build flags and the
+  virtual WiringPi include path, then proxies LSP frames over WebSocket.
+  `--enable-config=0` and the absence of `--query-driver` prevent project
+  configuration from executing commands.

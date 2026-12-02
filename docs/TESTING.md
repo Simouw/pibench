@@ -61,14 +61,17 @@ browser acceptance                       34 checks, 0 failures
 | `pibench-import` | 4 | FZP transforms/buses, FZPZ, SVG, metadata |
 | `pibench-server` | 4 | HTTP run, save/open, export, auth, bad docs, examples |
 
-## Browser acceptance (34 checks)
+## Browser acceptance (48 checks)
 
-Workspace load, 107-part library, search, 40-pin header, artwork, sandbox,
+Workspace load, 108-part library, search, 40-pin header, artwork, sandbox,
 compile/run, LED brightness, GPIO mode/pull/level, button press/release, GPIO
 table, analyzer traces, no unexpected problems, stop, GPIO reset, drag/drop,
 wiring, undo/redo, rotation, deletion, persistence, compiler failure and
 diagnostics, hybrid ngspice, capacitor charging, scope traces, DMM panel, UART
-panel, protocol decoder, zero console errors.
+panel, protocol decoder, schematic rendering and shared netlist, independent
+layout persistence, PNG/SVG export, switching views during a run, clangd
+connection/status, DS18B20 acquisition, SSD1306 framebuffer rendering, the
+hierarchical block editor and zero console errors.
 
 ## Required acceptance scenarios
 
@@ -120,3 +123,42 @@ panel, protocol decoder, zero console errors.
 Tests that are explicitly documented as partial are not reported as passing
 acceptance criteria.  See [COMPATIBILITY.md](COMPATIBILITY.md) for the
 laboratory matrix.
+
+## Consolidated-release test matrix
+
+Run everything with:
+
+```bash
+./scripts/test-all.sh
+```
+
+The suite now includes:
+
+| Area | Real assertion |
+|---|---|
+| 1-Wire reset/presence | A C program gets presence=1 only with a powered sensor and pull-up |
+| DS18B20 ROM | READ ROM returns family 0x28 and a CRC-valid 64-bit address |
+| Scratchpad | Temperature 25.0000 C, negative -10.125 C, 9-bit quantisation, config 0x7F/0x1F |
+| Multiple sensors | SEARCH ROM enumerates two distinct ROMs; MATCH ROM reads each temperature |
+| Invalid CRC | A fault-injected sensor makes the program print `crc=bad` |
+| Timing errors | Missing pull-up diagnostic; short/ambiguous slots produce a diagnostic |
+| SSD1306 | 128x64 and 128x32, horizontal addressing, framebuffer bytes, invert/off commands |
+| TM1638 keys | A C program reads 0x42 key data; one and two simultaneous keys are observed |
+| Schematic | Netlist identity across layouts, layout JSON round-trip, independent placement |
+| Blocks | Nested expansion, recursion guard, pin directions and layout persistence |
+| Export | Browser downloads a PNG and an SVG of the schematic |
+| clangd | LSP workspace, initialization, didOpen/didChange, diagnostics and status |
+| View switching | Runs while switching to schematic; simulation time keeps advancing |
+
+The browser suite additionally opens the DS18B20, SSD1306 and hierarchical
+examples, verifies the OLED framebuffer is rendered, and opens the nested block
+in the dedicated editor.
+
+Current results:
+
+```
+cargo test --workspace --all-targets   112 passed / 0 failed
+frontend tsc -b && vite build          PASS
+browser acceptance                     48 checks / 0 failures
+./scripts/test-all.sh                  ALL CHECKS PASSED
+```

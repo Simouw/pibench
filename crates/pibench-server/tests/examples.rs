@@ -11,7 +11,7 @@ use std::sync::Arc;
 #[test]
 fn every_example_is_valid_and_compiles() {
     let dir = pibench_server::examples_dir().expect("examples directory");
-    let lib = Arc::new(Library::builtin().expect("component library"));
+    let base_lib = Arc::new(Library::builtin().expect("component library"));
     let mut checked = 0;
 
     let (bus, _keep) = tokio::sync::broadcast::channel(64);
@@ -41,8 +41,10 @@ fn every_example_is_valid_and_compiles() {
             "{} has no main.c",
             path.display()
         );
-        let nl = Netlist::build(&p, &lib.manifests);
-        let c = Circuit::build(&p, &lib.manifests, nl);
+        let mut manifests = base_lib.manifests.clone();
+        pibench_core::block::install_manifests(&p, &mut manifests);
+        let nl = Netlist::build(&p, &manifests);
+        let c = Circuit::build(&p, &manifests, nl);
         let errors: Vec<_> = c
             .diagnostics
             .iter()
@@ -63,7 +65,14 @@ fn every_example_is_valid_and_compiles() {
                     .unwrap_or_else(|| {
                         panic!("{}: missing component {}", path.display(), ep.component)
                     });
-                let man = lib.manifests.get(&inst.part).unwrap();
+                let man = manifests.get(&inst.part).unwrap_or_else(|| {
+                    panic!(
+                        "{}: unknown part {} on {}",
+                        path.display(),
+                        inst.part,
+                        ep.component
+                    )
+                });
                 assert!(
                     man.terminals.iter().any(|t| t.id == ep.terminal),
                     "{}: missing terminal {}.{}",
@@ -75,7 +84,7 @@ fn every_example_is_valid_and_compiles() {
         }
 
         if runtime.is_none() {
-            let engine = EngineHandle::spawn(lib.clone(), p.clone(), bus.clone());
+            let engine = EngineHandle::spawn(base_lib.clone(), p.clone(), bus.clone());
             runtime = Some(Runtime::new(engine, bus.clone()));
         }
         let out = runtime.as_ref().unwrap().build_only(&p);

@@ -6,7 +6,7 @@ mod support;
 use pibench_core::model::{Endpoint, Instance, Project, Wire};
 use pibench_proto::{Op, PinNumbering};
 use std::collections::BTreeMap;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use support::start_engine;
 
 fn inst(id: &str, part: &str) -> Instance {

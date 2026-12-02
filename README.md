@@ -23,38 +23,56 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 
 ## What is in this release
 
-* **107 placeable components / 70 simulated models**: passives, diodes,
-  transistors, op-amps, regulators, relays, motors, servos, steppers, sensors,
-  logic gates, flip-flops, counters, registers, encoders/decoders, adders, an
-  ALU, seven-segment and LCD/OLED/TM1638 displays, ADC/DAC/expanders, and the
-  Raspberry Pi itself.
+* **108 placeable components / 70 simulated models**: passives, diodes,
+  transistors, op-amps, regulators, relays, motors, servos, steppers, sensors
+  including the DS18B20, logic gates, flip-flops, counters, registers,
+  encoders/decoders, adders, an ALU, seven-segment and LCD/OLED/TM1638
+  displays, ADC/DAC/expanders, and the Raspberry Pi itself.
 * **Analog simulation** through an isolated ngspice worker (RC/RL, rectifiers,
   Zener, transistor bias, op-amps, comparators, regulators, 555-class circuits
   when built from primitives).
 * **Digital simulation** on the same netlist: gates, sequential logic, clocks,
   counters, shift registers, and hierarchical reusable blocks.
 * **Virtual Raspberry Pi** with GPIO, pulls, hardware/software PWM, interrupts,
-  I2C, SPI, UART, `shiftOut`/`shiftIn`, bit-banged 74HC595 and TM1638.
+  I2C, SPI, UART, `shiftOut`/`shiftIn`, bit-banged 74HC595 and TM1638, and a
+  genuine open-drain **1-Wire** bus with DS18B20 ROM search, MATCH/SKIP ROM,
+  scratchpad, CRC-8 and resolution-dependent conversion timing.
+* **Two synchronized representations**: the physical breadboard and a
+  professional schematic share the same components, nets and simulation state.
+  Schematic editing, orthogonal routing, junctions, net labels, power/ground
+  symbols, multi-select, undo/redo and independent layouts are included.
+* **Graphical displays and input**: the actual SSD1306 framebuffer is rendered
+  on the OLED part (including 128x32), and TM1638 key scan returns button state
+  through the real STB/CLK/DIO protocol.
+* **PNG and SVG circuit export** for either representation, with transparent or
+  white backgrounds, selection-only output, labels, grid and high-resolution
+  rasterisation.
+* **clangd language intelligence** in the editor: completion, diagnostics,
+  hover, signatures, definition, references, symbols, rename and formatting,
+  configured against the same virtual WiringPi headers and compiler flags as
+  the real build.
 * **Instruments**: DMM (V/A/Ω/continuity/diode/power), oscilloscope with
   trigger/single/cursors/measurements/CSV, logic analyser with SPI/I2C/UART
   decoding.
-* **Real reusable blocks**: instances expand into the netlist, including nested
-  blocks.
+* **Real reusable blocks** with a dedicated block editor: create from a
+  selection, open and edit definitions, expose/name/reorder/direction external
+  pins, duplicate, import/export, navigate nested definitions, and safely
+  reject recursive definitions.
 
 Verified in this tree:
 
 ```
-87 Rust tests                 0 failures
-34 browser acceptance checks  0 failures
+112 Rust tests                0 failures
+48 browser acceptance checks  0 failures
 ./scripts/test-all.sh         ALL CHECKS PASSED
 ```
 
 See [docs/FINAL-REPORT.md](docs/FINAL-REPORT.md) for implemented vs partial vs
 unsupported functionality, [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the
 university laboratory matrix, and [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for
-the explicit gaps (DHT/DS18B20/1-Wire, HX711, WS2812B, LED matrix, TM1637, 555,
-schematic view, energy meter, Python/GDB).  This is a **validated expanded
-intermediate release**, not a claim that every possible requirement is done.
+the explicit gaps (DHT, HX711, WS2812B, LED matrix, TM1637, 555, energy
+integration, Python/GDB, physical GPIO).  This is a **validated consolidated
+release**, not a claim that every possible requirement is done.
 
 ## What is genuinely happening
 
@@ -90,7 +108,9 @@ intermediate release**, not a claim that every possible requirement is done.
 
 ```bash
 sudo pacman -S --needed base-devel rust nodejs npm gcc pkgconf \
-                       webkit2gtk-4.1 libsoup3 gtk3 bubblewrap
+                       webkit2gtk-4.1 libsoup3 gtk3 bubblewrap \
+                       clang            # optional: clangd language intelligence
+# optional analog solver: ngspice / libngspice
 git clone <this repository> pibench && cd pibench
 ./run.sh
 ```
@@ -126,7 +146,7 @@ Detailed instructions, environment variables and packaging notes are in
 
 ## Using the laboratory
 
-* **Library** — search and drag 107 parts across analog, digital, sensors,
+* **Library** — search and drag 108 parts across analog, digital, sensors,
   displays, power, actuators and reusable blocks.
 * **Canvas** — drag to move, scroll to zoom, middle-drag or space-drag to pan,
   `R` rotates, `Del` deletes.  Drag from one pin to another to wire; drop on a
@@ -134,8 +154,12 @@ Detailed instructions, environment variables and packaging notes are in
 * **Inspector** — properties, live terminal voltages, LED current/brightness,
   motor/servo/stepper state, sensor sliders, rotary encoder, IMU tilt, logic
   input, protocol device state, block detach, rotation and labels.
+* **Breadboard / Schematic** — switch representations at any time.  Both use
+  the same netlist and simulation state; positions, rotations and wire routes
+  are stored independently.  Switching during a run does not restart it.
 * **Code** — Monaco editor with C/C++ highlighting, multiple files, compiler
-  markers, and `Ctrl+Enter` to run.
+  markers, `Ctrl+Enter` to run, and clangd completion, diagnostics, hover,
+  signature help, definition/references, rename and formatting.
 * **GPIO / Analyzer** — all 40 header pins with physical, BCM and wiringPi
   numbers, mode, level, voltage, pull, PWM and ISR registration, plus a
   timestamped logic analyser with SPI/I2C/UART decoding.
@@ -143,18 +167,21 @@ Detailed instructions, environment variables and packaging notes are in
   and a virtual serial terminal.
 * **Problems** — electrical validation (shorts, conflicts, overcurrent,
   floating inputs, protocol wiring) and structured compiler diagnostics.
-* **Save / export** — versioned JSON projects and a one-click ZIP of the
-  **unchanged** C sources plus a Makefile for a physical Raspberry Pi.
+* **Save / export** — versioned JSON projects, PNG/SVG circuit images for either
+  view, and a one-click ZIP of the **unchanged** C sources plus a Makefile for a
+  physical Raspberry Pi.
 
 Push buttons react to a click while the program runs; toggle switches flip on
 click; pots, light/temperature/distance sensors, encoders and IMU tilt are all
 live controls.  Select components and press **Block** to encapsulate them into
-a reusable, nestable circuit block; select a block and **Detach internals** to
-edit it in place.
+a reusable, nestable circuit block; select a block and **Open block editor** to
+edit its definition without detaching it.  The block editor has its own
+navigation breadcrumb, external-pin editor, undo/redo, duplication, import and
+export.
 
 ## Examples
 
-Seven ready-to-run practicals, each with a standalone `main.c` and a project:
+Fourteen ready-to-run practicals, each with a standalone `main.c` and a project:
 
 | Example | Demonstrates |
 |---|---|
@@ -166,6 +193,12 @@ Seven ready-to-run practicals, each with a standalone `main.c` and a project:
 | [06-rc-charge](examples/06-rc-charge) | hybrid ngspice RC transient |
 | [07-spi-adc](examples/07-spi-adc) | MCP3008 SPI acquisition and potentiometer |
 | [08-full-adder](examples/08-full-adder) | digital full adder driving LEDs |
+| [09-ds18b20-temperature](examples/09-ds18b20-temperature) | real 1-Wire bit-banging, ROM, scratchpad and CRC |
+| [10-multiple-onewire](examples/10-multiple-onewire) | SEARCH ROM and MATCH ROM with two DS18B20 sensors |
+| [11-ssd1306-graphics](examples/11-ssd1306-graphics) | text, pixels, lines, rectangles, bitmap and animation on the OLED framebuffer |
+| [12-tm1638-buttons](examples/12-tm1638-buttons) | TM1638 key scan, press/release events and display updates |
+| [13-schematic-rc-filter](examples/13-schematic-rc-filter) | the same circuit opened as a live schematic |
+| [14-hierarchical-blocks](examples/14-hierarchical-blocks) | a nested divide-by-4 block with two independent instances |
 
 ![Dual motor practical](docs/screenshots/dual-motor.png)
 
@@ -188,14 +221,14 @@ gcc -O2 -Wall -o blink main.c -lwiringPi
 helpers and explicit diagnostics for unsupported subsystems.  See
 [docs/WIRINGPI.md](docs/WIRINGPI.md).
 
-**Components** — Raspberry Pi 4B (40-pin header), full breadboard (840 tie
-points, 136 buses), jumper wires, resistors, 3 mm/5 mm LEDs, push button, SPDT
-toggle, DC motor, L293D, 6 V battery holder.  See
-[docs/COMPONENTS.md](docs/COMPONENTS.md).
+**Components** — the complete catalogue in [docs/COMPONENTS.md](docs/COMPONENTS.md):
+passives, semiconductors, analog ICs, digital logic, displays, sensors,
+actuators, protocol peripherals, power symbols, breadboards and the Raspberry Pi.
 
-**Not in V0** — analog/SPICE simulation, I2C/SPI/serial peripherals, capacitors,
-transistors, inertia/back-EMF motor dynamics, multi-board circuits.  The
-electrical model is deliberately simplified and documented in
+**Not included** — DHT11/22, HX711, WS2812B, LED matrices, TM1637, NE555,
+energy integration/battery autonomy, Python/GDB, physical GPIO, SSH/SFTP,
+remote deployment, robotics or 2D/3D mechanical simulation.  The electrical
+model and its approximations are documented in
 [docs/SIMULATION.md](docs/SIMULATION.md); every limitation is listed in
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
@@ -252,7 +285,7 @@ src-tauri             Tauri v2 desktop shell
 virtual-wiringpi      drop-in virtual WiringPi (C)
 assets/components     generated component library (SVG + manifest)
 assets/overlays       authoring metadata used to generate the library
-examples              five practicals with standalone C sources
+examples              fourteen practicals with standalone C sources
 docs                  architecture, simulation, API, testing, limitations
 vendor/fritzing-parts the exact Fritzing parts used, for reproducible builds
 ```

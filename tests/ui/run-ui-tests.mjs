@@ -336,6 +336,144 @@ try {
   const decoded = await page.locator("text=Decoded I2C").count();
   check("protocol decoder is selectable", decoded > 0);
 
+
+  /* ---------------- schematic view and shared netlist ---------------- */
+  await fetch(BASE + "/api/projects/06-rc-charge");
+  await page.reload({ waitUntil: "networkidle" });
+  await sleep(700);
+  const beforeNets = await api("/api/state");
+  const netPairs = (st) =>
+    Object.entries(st.net_of || {})
+      .map(([k, v]) => `${k}:${v}`)
+      .sort()
+      .join("|");
+  const netSig = netPairs(beforeNets);
+  await page.locator(".view-tab", { hasText: "Schematic" }).click();
+  await sleep(800);
+  const schParts = await page.locator(".schematic-part").count();
+  check("schematic view renders symbols", schParts >= 3, `${schParts} symbols`);
+  const afterNets = await api("/api/state");
+  check(
+    "schematic and breadboard share one netlist",
+    netPairs(afterNets) === netSig,
+    `${Object.keys(afterNets.net_of || {}).length} terminals`
+  );
+  const schFirst = page.locator(".schematic-part").first();
+  const schBox = await schFirst.boundingBox();
+  if (schBox) {
+    await page.mouse.move(schBox.x + schBox.width / 2, schBox.y + schBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(schBox.x + schBox.width / 2 + 70, schBox.y + schBox.height / 2 + 20);
+    await page.mouse.up();
+    await sleep(500);
+  }
+  const layoutProject = await api("/api/project");
+  check(
+    "schematic positions persist independently",
+    Object.keys(layoutProject.schematic?.components || {}).length >= 3,
+    `${Object.keys(layoutProject.schematic?.components || {}).length} placements`
+  );
+
+  /* ---------------- image export ---------------- */
+  await page.locator('button[title="Export circuit as PNG or SVG"]').click();
+  await sleep(250);
+  const dl = page.waitForEvent("download", { timeout: 15000 });
+  await page.getByRole("button", { name: /Export PNG/ }).click();
+  const download = await dl;
+  check("PNG circuit export downloads", download.suggestedFilename().endsWith("-schematic.png"), download.suggestedFilename());
+  await page.locator('button[title="Export circuit as PNG or SVG"]').click();
+  await sleep(200);
+  await page.locator(".seg-btn", { hasText: "SVG" }).click();
+  const dl2 = page.waitForEvent("download", { timeout: 15000 });
+  await page.getByRole("button", { name: /Export SVG/ }).click();
+  const download2 = await dl2;
+  check("SVG circuit export downloads", download2.suggestedFilename().endsWith(".svg"), download2.suggestedFilename());
+
+  /* ---------------- switching views during a run ---------------- */
+  await page.locator(".view-tab", { hasText: "Breadboard" }).click();
+  await sleep(300);
+  await page.getByRole("button", { name: /^Run$/ }).first().click();
+  let runStarted = false;
+  for (let i = 0; i < 60; i++) {
+    if ((await api("/api/status")).phase === "running") { runStarted = true; break; }
+    await sleep(120);
+  }
+  const t0 = (await api("/api/state")).sim_time_us;
+  await page.locator(".view-tab", { hasText: "Schematic" }).click();
+  await sleep(900);
+  const during = await api("/api/status");
+  const t1 = (await api("/api/state")).sim_time_us;
+  check("switching views does not stop the simulation", runStarted && during.phase === "running", during.phase);
+  check("simulation time advances across the view switch", t1 > t0, `${t0} → ${t1}`);
+  await page.getByRole("button", { name: /^Stop$/ }).click();
+  await sleep(400);
+
+  /* ---------------- language intelligence ---------------- */
+  const pill = (await page.locator(".lsp-pill").first().textContent().catch(() => "")) || "";
+  check("clangd language server is connected", pill.trim() === "clangd", pill);
+  const lsp = await api("/api/lsp/status");
+  check("clangd is detected with a version", lsp.available === true && !!lsp.version, lsp.version || lsp.detail);
+
+  /* ---------------- DS18B20 example ---------------- */
+  await fetch(BASE + "/api/projects/09-ds18b20-temperature");
+  await page.reload({ waitUntil: "networkidle" });
+  await sleep(700);
+  await page.getByRole("button", { name: /^Run$/ }).first().click();
+  let sawWireTemp = false;
+  for (let i = 0; i < 90; i++) {
+    const st = await api("/api/state");
+    const ow = st.components?.T1?.one_wire;
+    if (ow && ow.crc_ok && typeof ow.temperature_c === "number" && Math.abs(ow.temperature_c - 25) < 0.2) {
+      sawWireTemp = true;
+      break;
+    }
+    if ((await api("/api/status")).phase === "failed") break;
+    await sleep(150);
+  }
+  check("DS18B20 example reads 25 C over 1-Wire", sawWireTemp);
+  await page.getByRole("button", { name: /^Stop$/ }).click();
+  await sleep(300);
+
+  /* ---------------- SSD1306 example ---------------- */
+  await fetch(BASE + "/api/projects/11-ssd1306-graphics");
+  await page.reload({ waitUntil: "networkidle" });
+  await sleep(700);
+  await page.getByRole("button", { name: /^Run$/ }).first().click();
+  let sawOled = false;
+  for (let i = 0; i < 90; i++) {
+    const st = await api("/api/state");
+    const rep = st.components?.OLED?.protocol;
+    if (rep && (rep.value || 0) > 100 && rep.pixels && rep.pixels.length > 100) { sawOled = true; break; }
+    if ((await api("/api/status")).phase === "failed") break;
+    await sleep(200);
+  }
+  check("SSD1306 example sends a real framebuffer", sawOled);
+  const oledRects = await page.locator(".oled-view rect").count();
+  check("OLED framebuffer is rendered on the part", oledRects > 10, `${oledRects} runs`);
+  await page.getByRole("button", { name: /^Stop$/ }).click();
+  await sleep(300);
+
+  /* ---------------- hierarchical block editor ---------------- */
+  await fetch(BASE + "/api/projects/14-hierarchical-blocks");
+  await page.reload({ waitUntil: "networkidle" });
+  await sleep(700);
+  await page.locator('.part-group[data-comp-id="DIV"]').click();
+  await sleep(300);
+  const openBlock = page.getByRole("button", { name: /Open block editor/ });
+  if (await openBlock.count()) {
+    await openBlock.click();
+    await sleep(600);
+    const editor = await page.locator(".block-editor").count();
+    const pins = await page.locator(".block-pin").count();
+    const crumbs = await page.locator(".crumb").allTextContents();
+    check("block editor opens the definition", editor === 1 && pins >= 2, `${pins} pins`);
+    check("block editor shows hierarchical breadcrumbs", crumbs.includes("Main circuit") && crumbs.length >= 2, crumbs.join(" / "));
+    await page.getByRole("button", { name: /^Close$/ }).last().click();
+    await sleep(200);
+  } else {
+    fail("block editor entry point present");
+  }
+
   check("no browser console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 } catch (e) {
   fail("unexpected exception", e.stack || String(e));

@@ -333,6 +333,7 @@ fn reusable_block_instance_drives_the_parent_circuit() {
         ],
         components: vec![inst("g", "gate-and-2")],
         wires: vec![],
+        ..Default::default()
     });
     p.components = vec![
         inst("pi", "rpi4b"),
@@ -387,6 +388,7 @@ fn nested_blocks_expand_recursively() {
         ],
         components: vec![inst("g", "gate-not-1")],
         wires: vec![],
+        ..Default::default()
     });
     p.blocks.push(BlockDef {
         id: "buffer2".into(),
@@ -410,6 +412,7 @@ fn nested_blocks_expand_recursively() {
         ],
         components: vec![inst("a", "block:inv"), inst("b", "block:inv")],
         wires: vec![w(("a", "out"), ("b", "in"))],
+        ..Default::default()
     });
     p.components = vec![
         inst("pi", "rpi4b"),

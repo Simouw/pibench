@@ -5,7 +5,7 @@ mod support;
 use pibench_core::circuit::{solve, Circuit};
 use pibench_core::engine::RunPhase;
 use pibench_core::library::Library;
-use pibench_core::model::{Instance, Project, Wire};
+use pibench_core::model::{Instance, Project};
 use pibench_core::netlist::Netlist;
 use pibench_core::runtime::Runtime;
 use std::collections::BTreeMap;

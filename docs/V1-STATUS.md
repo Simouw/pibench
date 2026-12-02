@@ -14,25 +14,34 @@ This page supersedes the V1 gap report.  The full, itemised delivery report is
 | Analog devices and ngspice hybrid | complete for the documented subset | analytical comparisons |
 | Digital gates/sequential logic | complete for the documented catalogue | truth tables, ALU, counters, blocks |
 | Mixed analog/digital/GPIO netlist | complete | shared-net tests |
-| Component catalogue | 107 placeable, 70 registered models | catalogue validation test |
+| Component catalogue | 108 placeable, 70 registered models | catalogue validation test |
 | DMM, scope, logic analyzer | complete for documented modes | API tests and UI acceptance |
-| Reusable blocks | simulation-complete; editing via detach | nested block tests |
+| Reusable blocks | simulation-complete; dedicated editor | nested block tests + browser editor check |
 | Persistence | complete for project, blocks and sources | server/API tests |
 | Laboratory matrix | documented | COMPATIBILITY.md |
 
+## Delivered in the consolidated release
+
+* Genuine 1-Wire bus and complete DS18B20 sensor model.
+* SSD1306 framebuffer rendered on the part, with full command handling.
+* TM1638 0x42 key scan and interactive virtual buttons.
+* Synchronized schematic view with a shared netlist.
+* PNG/SVG circuit export.
+* Dedicated block editor with stable external pins and nested navigation.
+* clangd completion, diagnostics, navigation and formatting.
+
 ## Explicitly partial or missing
 
-* DHT11/22, DS18B20 1-Wire, HX711, WS2812B, LED matrix, TM1637, 555 and
-  multi-gate 74HC packages.
-* SSD1306 framebuffer is stored but not rendered as a bitmap in the UI.
-* TM1638 display writes are decoded; key scanning is not.
-* Block editing is detach → edit → re-encapsulate, not a dedicated editor.
-* No schematic view, circuit image export or energy meter.
-* No Python/GDB/clangd, SSH/SFTP, physical hardware or robotics environment.
-* Several laboratory exercises are possible with validated primitives but are
-  not yet automated as acceptance tests.
+* DHT11/22, HX711, WS2812B, LED matrix, TM1637, 555 and multi-gate 74HC
+  packages.
+* Energy integration / battery autonomy.
+* Parasite-powered 1-Wire and the Linux `w1` sysfs interface.
+* Python/GDB, SSH/SFTP, physical hardware or robotics environment.
+* Some laboratory worksheets are possible with validated primitives but are
+  not individually automated.
 
 ## Release classification
 
-This is a **validated expanded intermediate release**.  It is not the final
-release while the missing items above remain.
+This is a **validated consolidated functional release**.  The eight requested
+features are implemented and covered by automated tests; the remaining items
+are explicitly out of scope or documented as partial.

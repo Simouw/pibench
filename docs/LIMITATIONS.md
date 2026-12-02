@@ -27,16 +27,26 @@ a diagnostic; it is never silently replaced with a successful result.
 * **Wires and breadboard contacts are ideal.**
 * **One Raspberry Pi per project**; the 40-pin header is simulated; BCM 28–31
   (P5-only) are unavailable.
-* **No schematic view.**  The breadboard canvas is the editor; the same netlist
-  could drive a schematic renderer in a future release.
+* **1-Wire is timing-based and real-time.**  The model accepts reset low times
+  >=400 us and classifies slots by the locally measured low duration; a heavily
+  loaded host can still produce timing diagnostics.  Parasite power is not
+  modelled (external VDD is required), and the Linux `w1` sysfs interface is
+  not emulated.
+* **Schematic layout is visual only.**  It is keyed by stable instance/wire ids
+  and never changes connectivity, but there is no electrical rule check
+  specific to schematic geometry (ERC), no auto-placement optimiser and no
+  multi-sheet hierarchy beyond reusable blocks.
 
 ## Components
 
-* DHT11/DHT22, DS18B20 1-Wire, HX711/load cells, WS2812B, LED matrices, TM1637,
-  parallel HD44780, matrix-keypad scanning and multi-gate 74HC packages are not
+* DHT11/DHT22, HX711/load cells, WS2812B, LED matrices, TM1637, parallel
+  HD44780, matrix-keypad scanning and multi-gate 74HC packages are not
   implemented and are not advertised as functional.
-* The SSD1306 stores a real framebuffer but the current UI reports its pixel
-  count/state rather than rendering the bitmap.
+* The DS18B20 supports externally powered operation.  Parasite power is not
+  modelled; a sensor with VDD disconnected does not answer a reset.
+* The SSD1306 renders the actual framebuffer.  Contrast is reported but not used
+  to change the drawn brightness, and the charge-pump/timing registers are
+  accepted without a timing model.
 * The PCF8574 read path returns the output latch; it does not model a pin being
   externally forced low.
 * The MCP23017 interrupt registers are not implemented (GPIO/IODIR/OLAT/GPPU
@@ -56,7 +66,9 @@ a diagnostic; it is never silently replaced with a successful result.
   modelled.
 * UART is a virtual peer (terminal), not a physical UART line model.  Framing
   errors and baud-rate mismatch between two external devices are not simulated.
-* There is no 1-Wire implementation.
+* 1-Wire is implemented at the DS18B20 level (ROM commands, scratchpad,
+  conversion, CRC, search).  Other 1-Wire families and the `w1` kernel
+  interface are not modelled.
 
 ## Instruments
 
@@ -72,17 +84,19 @@ a diagnostic; it is never silently replaced with a successful result.
   cannot show a PWM carrier above the engine's step rate.
 * Logic analyser decoding covers SPI mode 0, I2C and UART 8N1 from the recorded
   edge stream; other decoders are not integrated.
-* There is no circuit image export or waveform archive beyond CSV.
+* Circuit images export as PNG/SVG; waveform archive is CSV only.
 
 ## Reusable blocks
 
 * Blocks are electrically real: instances are expanded into the same netlist,
   including nested blocks.
-* Editing is done by detaching a block instance, editing the resulting
-  components, and encapsulating them again.  A dedicated block-editor canvas is
-  future work.
+* The dedicated block editor supports internal component/wire editing, stable
+  external pins, labels, order, direction, duplication, import/export and
+  nested navigation.  A pin that is still connected in a parent cannot be
+  removed until those wires are disconnected.
 * Interactions with components *inside* a block while it is instantiated are not
-  exposed; detach to interact with internal pots/buttons.
+  exposed; open the block editor to change its definition.  Runtime state is
+  independent per instance.
 
 ## Runtime and platform
 
@@ -94,7 +108,11 @@ a diagnostic; it is never silently replaced with a successful result.
 * Compiler and program limits: 2 GiB address space, 256 file descriptors,
   64 MiB output files, 120 s compile timeout.
 * Programs run in real time.
-* No Python (gpiozero/RPi.GPIO/pigpio/libgpiod), clangd or GDB integration.
+* No Python (gpiozero/RPi.GPIO/pigpio/libgpiod) or GDB integration.
+* clangd is optional: PiBench detects it, explains how to install it when
+  missing, and keeps normal editing/compilation working.  It is not downloaded
+  automatically.  Only a generated compilation database is used; project
+  documents cannot inject compiler flags or language-server configuration.
 * No physical GPIO, SSH, SFTP, remote deployment, Arduino/ESP32/STM32 or
   robotics environment.  The deferred 2D/3D environment is not implemented.
 

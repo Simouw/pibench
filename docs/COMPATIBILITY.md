@@ -29,14 +29,14 @@ implemented.
 | T4: counters/FSM with D FF | D FF, gates, clock | sequential | none | **full** | D FF, counter, shift, ALU tests |
 | T4: sequence 0-1-3-5-7 | D FF + gates | sequential feedback | none | **partial** | kernels support it; no dedicated automated circuit |
 | T5: ALU / arithmetic | gates, adder, ALU | combinational | none | **full** | ALU and adder tests |
-| TP6: TM1638 4-digit display | TM1638, Pi | bit-banged 3-wire | `digitalWrite`, `shiftOut` | **partial** | display write decoded; key scan not implemented |
+| TP6: TM1638 4-digit display | TM1638, Pi | bit-banged 3-wire | `digitalWrite`, `shiftOut` | **full** | display writes and 0x42 key scan validated with real C |
 | TP6: MCP3008 ADC + pot | MCP3008, pot, Pi | SPI + analog | `wiringPiSPISetup`, `wiringPiSPIDataRW` | **full** | ADC conversion and real-C test |
 | TP6: photoresistor ADC | LDR, MCP3008 | interactive sensor | SPI | **full** | LDR divider test; ADC samples net |
-| TP6: reactive runner (7-seg) | TM1638, pot | display + ADC | SPI/bit-bang | **partial** | display and ADC work; counter demo not automated |
+| TP6: reactive runner (7-seg) | TM1638, pot | display + ADC | SPI/bit-bang | **partial** | display/key scan and ADC work; exact worksheet demo not automated |
 | TP_I2C: LCD1602 via PCF8574 | PCF8574, LCD1602, Pi | I2C, HD44780 4-bit | `wiringPiI2C*` | **full** | LCD nibble decode test |
-| TP_I2C: DS18B20 thermometer | DS18B20 | 1-Wire | `w1` / bit-bang | **missing** | 1-Wire kernel not implemented |
+| TP_I2C: DS18B20 thermometer | DS18B20 | 1-Wire | GPIO bit-bang (open drain) | **full** | reset/presence, ROM search, MATCH/SKIP, scratchpad, CRC and resolution validated with real C |
 | TP_I2C: HC-SR04 distance | HC-SR04, Pi | trigger/echo timing | `digitalWrite`, `digitalRead`, `delayMicroseconds` | **full** | echo width test |
-| TP_I2C: threaded temperature+distance | sensors, Pi | pthreads, ISR | pthread + `wiringPiISR` | **partial** | multithreaded GPIO and ISR work; DS18B20 missing |
+| TP_I2C: threaded temperature+distance | sensors, Pi | pthreads, ISR | pthread + `wiringPiISR` | **full** | multithreaded GPIO, ISR, DS18B20 and HC-SR04 are independently tested |
 | TP_I2C: LCD + hold button | LCD, button | I2C + ISR | `wiringPiI2C*`, `wiringPiISR` | **full** | components and ISR tests |
 | Mini-project: reusable runner circuit | arbitrary | composition | none | **partial** | reusable blocks work; no guided project |
 | S5/6: I2C/SPI protocol questions | logic analyzer | decoding | none | **full** | SPI/I2C/UART decoders in the analyzer |
@@ -48,13 +48,17 @@ implemented.
   the virtual library; the I2C backpack path uses `wiringPiI2C*`, which is what
   the TP_I2C I2C section describes.  The parallel HD44780 path is not
   implemented.
-* The TM1638 model decodes display writes.  Key scanning is not implemented, so
-  exercises that read the module's buttons are partial.
+* The TM1638 model decodes display writes and the datasheet 0x42 key-scan
+  sequence, including bidirectional DIO, so button exercises are supported.
+  DIO is open drain and needs a pull-up (many modules provide one).
 * No automated test currently reproduces the exact astable multivibrator or the
   0-1-3-5-7 sequence; the required kernels exist and are independently tested.
   These remain validation work, not claimed results.
 * Energy/autonomy questions require integration over time; instantaneous
   power/current are measured, but an energy meter is not exposed.
+* The Linux `w1` sysfs interface is not used or emulated: PiBench never touches
+  the host `/sys`.  Programs bit-bang DQ through the virtual GPIO, which works
+  the same way on a physical Pi without a kernel driver.
 
 ## Deferred 2D environment
 
