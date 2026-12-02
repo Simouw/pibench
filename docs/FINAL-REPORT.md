@@ -279,6 +279,7 @@ The final commit series on `main` (oldest first):
 | 6 | `5353ea2` | Correct SSD1306 orientation and command consumption |
 | 6 | `edad0f5` | Make 1-Wire timing deterministic under host scheduling jitter |
 | 6 | `94ce053` | Document deterministic 1-Wire delay timing |
+| 6 | `7f76dd7` | Report wiring diagnostics and add clangd completion acceptance |
 
 The branch was pushed to `gitlab.com/simolorotor/pibench` (remote `gitlab`).
 
