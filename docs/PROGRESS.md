@@ -68,7 +68,7 @@ what is implemented, partial or missing is
 ## Phase 6 — Consolidation
 
 - [x] 115 Rust tests (`cargo test --workspace --all-targets`).
-- [x] 49 browser acceptance checks.
+- [x] 51 browser acceptance checks.
 - [x] Six new example projects (09–14) and all fourteen examples compile.
 - [x] Real DS18B20, multi-sensor, SSD1306, TM1638, schematic and nested-block
       examples added.
@@ -82,7 +82,7 @@ what is implemented, partial or missing is
 ```
 cargo test --workspace --all-targets   115 passed / 0 failed
 frontend tsc -b && vite build          PASS
-browser acceptance                     49 checks (49 observed PASS lines)
+browser acceptance                     51 checks (51 observed PASS lines)
 ./scripts/test-all.sh                  ALL CHECKS PASSED
 ```
 

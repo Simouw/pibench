@@ -358,6 +358,10 @@ try {
     netPairs(afterNets) === netSig,
     `${Object.keys(afterNets.net_of || {}).length} terminals`
   );
+  const beforeDrag = await api("/api/project");
+  const dragId = await page.locator(".schematic-part").first().getAttribute("data-comp-id");
+  const beforeX = beforeDrag.schematic?.components?.[dragId]?.x;
+  const beforeBreadX = beforeDrag.components.find((c) => c.id === dragId)?.x;
   const schFirst = page.locator(".schematic-part").first();
   const schBox = await schFirst.boundingBox();
   if (schBox) {
@@ -372,6 +376,17 @@ try {
     "schematic positions persist independently",
     Object.keys(layoutProject.schematic?.components || {}).length >= 3,
     `${Object.keys(layoutProject.schematic?.components || {}).length} placements`
+  );
+  const afterX = layoutProject.schematic?.components?.[dragId]?.x;
+  const afterBreadX = layoutProject.components.find((c) => c.id === dragId)?.x;
+  check("moving a schematic symbol does not move the breadboard part", beforeBreadX === afterBreadX, `${beforeBreadX} / ${afterBreadX}`);
+  await page.keyboard.press("Control+z");
+  await sleep(500);
+  const undone = await api("/api/project");
+  check(
+    "undo works across the schematic representation",
+    typeof beforeX === "number" && Math.abs((undone.schematic?.components?.[dragId]?.x ?? 0) - beforeX) < 0.6,
+    `${beforeX} → ${afterX} → ${undone.schematic?.components?.[dragId]?.x}`
   );
 
   /* ---------------- image export ---------------- */

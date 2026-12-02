@@ -38,7 +38,7 @@ suite requires the `pibench-analog` worker and libngspice.
 ```
 cargo test --workspace --all-targets    115 passed, 0 failed
 frontend tsc -b && vite build           PASS
-browser acceptance                      49 checks, 0 failures
+browser acceptance                      51 checks, 0 failures
 ```
 
 ## Rust suites
@@ -64,7 +64,7 @@ browser acceptance                      49 checks, 0 failures
 | `schematic` | 4 | layout round-trip, netlist identity, block pin directions, recursion guard |
 | `examples_run` | 5 | DS18B20, multi-sensor, SSD1306, TM1638 and nested divider examples |
 
-## Browser acceptance (49 checks)
+## Browser acceptance (51 checks)
 
 Workspace load, 108-part library, search, 40-pin header, artwork, sandbox,
 compile/run, LED brightness, GPIO mode/pull/level, button press/release, GPIO
@@ -162,6 +162,6 @@ Current results:
 ```
 cargo test --workspace --all-targets   115 passed / 0 failed
 frontend tsc -b && vite build          PASS
-browser acceptance                     49 checks / 0 failures
+browser acceptance                     51 checks / 0 failures
 ./scripts/test-all.sh                  ALL CHECKS PASSED
 ```

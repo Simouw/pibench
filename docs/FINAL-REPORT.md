@@ -147,7 +147,7 @@ one set of component instances and one simulation state.
 ```
 cargo test --workspace --all-targets   115 passed / 0 failed
 frontend tsc -b && vite build          PASS
-browser acceptance                     49 checks, 0 failures
+browser acceptance                     51 checks, 0 failures
 ./scripts/test-all.sh                  ALL CHECKS PASSED
 ```
 
@@ -285,7 +285,7 @@ The final commit series on `main` (oldest first):
 The branch was pushed to `gitlab.com/simolorotor/pibench` (remote `gitlab`).
 
 The baseline commit reported 87 Rust tests and 34 browser checks; the final tree
-reports 115 Rust tests and 49 browser checks.
+reports 115 Rust tests and 51 browser checks.
 
 ## 11. Philosophy
 
