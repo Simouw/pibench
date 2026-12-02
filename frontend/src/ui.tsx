@@ -30,7 +30,8 @@ export type IconName =
   | "upload"
   | "pin"
   | "layers"
-  | "gauge";
+  | "gauge"
+  | "image";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   play: <path d="M8 5.5v13l10-6.5z" fill="currentColor" stroke="none" />,
@@ -162,6 +163,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M4 17a8 8 0 1116 0" />
       <path d="M12 17l4-5" />
       <path d="M6 17h12" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="1.5" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="M4.5 17l5-5 4 4 2.5-2.5 3.5 3.5" />
     </>
   ),
 };

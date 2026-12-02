@@ -280,3 +280,71 @@ that cannot observe them.
 
 The DMM, scope and analyzer are UI clients of these APIs and of the recorded
 edge stream; none of them synthesise readings.
+
+## Consolidated release additions (December 2026)
+
+### 1-Wire and DS18B20
+
+`crates/pibench-core/src/onewire.rs` owns one open-drain bus per DQ net.  The
+nestlist contains the DS18B20 terminals, but the bus model is driven by the
+same GPIO transitions the student program produces.  The virtual WiringPi
+client measures the local gap between consecutive RPCs (excluding socket
+latency) and sends it as `gap_us`; the bus reconstructs reset, write and read
+slots from those gaps.  Slaves only pull low; the external pull-up resistor
+supplies the idle high level, so a missing pull-up and a missing device are
+genuine electrical outcomes rather than special cases.
+
+The DS18B20 model implements the 64-bit ROM (family 0x28, unique serial, CRC),
+READ ROM, MATCH ROM, SKIP ROM, SEARCH ROM, ALARM SEARCH, CONVERT T, READ/WRITE
+SCRATCHPAD, COPY SCRATCHPAD and READ POWER SUPPLY.  Conversion time is
+93.75 ms << (resolution - 9); the scratchpad is quantised to the selected
+resolution and the CRC is computed over bytes 0-7.  Parasite power is not
+modelled and is documented as a limitation.
+
+### Schematic representation
+
+`Project.schematic` stores only visual state: per-instance placement/rotation,
+orthogonal route points per wire id, zoom/pan and optional net labels.  It is
+keyed by the same stable instance and wire ids as the document, so the
+breadboard and schematic can never diverge electrically.  Switching views does
+not touch the engine unless a layout is created for the first time; a running
+program keeps its process, GPIO state, protocol state and simulation time.
+
+`frontend/src/canvas/Symbols.tsx` derives a symbol geometry for every manifest
+from its terminal ids, pin types and optional `schematic` metadata.  Generic
+IC/module/block symbols, two-terminal passives, transistors, op-amps, gates,
+power symbols and the 40-pin Raspberry Pi share that mapping, which guarantees
+that rendered pins and netlist endpoints are the same points.  Routing is
+orthogonal with junctions and optional live voltage badges.
+
+### Export
+
+`frontend/src/exportScene.ts` clones the live canvas SVG (breadboard or
+schematic), strips editor-only affordances, inlines component artwork, builds a
+tight viewBox and optionally adds a background/grid.  The same renderer that is
+on screen therefore produces the export.  PNG is rasterised in the browser at
+the requested scale; SVG is written as vector graphics.
+
+### Dedicated block editor
+
+`frontend/src/BlockEditor.tsx` edits a `BlockDef` in a separate modal with its
+own undo/redo and navigation breadcrumb.  External pins have stable ids,
+labels, order and direction; removing a pin that is still connected in a parent
+instance is refused.  Saving replaces the definition in the project, after
+which the existing `block::expand` path rebuilds every instance.  Import/export
+packages include nested dependencies and remap ids on collision.
+
+### clangd
+
+`crates/pibench-server/src/lsp.rs` spawns one clangd per editor WebSocket in a
+generated workspace.  It writes the project sources and a compilation database
+that mirrors the real GCC build (`-std=gnu11`/`gnu++17`, the virtual WiringPi
+include path and the same warning flags).  Project documents cannot supply
+compiler flags, `.clangd` files or `--query-driver`; clangd runs with
+`--enable-config=0`, no background index and a sanitised environment.  The
+server proxies LSP frames over WebSocket; `frontend/src/lsp.ts` maps
+completion, diagnostics, hover, signatures, definition, references, symbols,
+rename and formatting into Monaco.  The editor stays mounted while other dock
+tabs are visible, so switching tabs does not restart the server; project
+changes create a fresh workspace and process, and closing the editor shuts the
+child down.

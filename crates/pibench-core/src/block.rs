@@ -208,7 +208,7 @@ fn expand_instance(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::{Endpoint, Instance, Wire};
+    use crate::model::Instance;
 
     fn inst(id: &str, part: &str) -> Instance {
         Instance {
@@ -221,22 +221,6 @@ mod tests {
             props: Default::default(),
         }
     }
-    fn wire(a: (&str, &str), b: (&str, &str)) -> Wire {
-        Wire {
-            id: format!("{}{}{}{}", a.0, a.1, b.0, b.1),
-            a: Endpoint {
-                component: a.0.into(),
-                terminal: a.1.into(),
-            },
-            b: Endpoint {
-                component: b.0.into(),
-                terminal: b.1.into(),
-            },
-            color: "#fff".into(),
-            points: vec![],
-        }
-    }
-
     #[test]
     fn expands_ports_and_nested_wires() {
         let mut p = Project::default();
@@ -262,6 +246,7 @@ mod tests {
             ],
             components: vec![inst("g", "gate-not-1")],
             wires: vec![],
+            ..Default::default()
         });
         p.components = vec![inst("u1", "block:inv"), inst("u2", "block:inv")];
         let e = expand(&p);

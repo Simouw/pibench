@@ -29,11 +29,13 @@ export function TopBar({
   onOpen,
   onNew,
   onImport,
+  onExport,
 }: {
   onSave: () => void;
   onOpen: () => void;
   onNew: () => void;
   onImport: () => void;
+  onExport: () => void;
 }) {
   const project = useStore((s) => s.project);
   const status = useStore((s) => s.status);
@@ -43,6 +45,8 @@ export function TopBar({
   const sidebarOpen = useStore((s) => s.sidebarOpen);
   const running = status.phase === "running" || status.phase === "compiling" || status.phase === "starting";
   const selection = useStore((s) => s.selection);
+  const view = useStore((s) => s.view);
+  const setView = useStore((s) => s.setView);
   const pv = phaseView(status);
 
   return (
@@ -52,6 +56,14 @@ export function TopBar({
         <span className="brand-sub">virtual electronics lab</span>
       </div>
       <div className="topbar-sep" />
+      <div className="view-switch" role="tablist" aria-label="Circuit representation">
+        <button className={`view-tab${view === "breadboard" ? " active" : ""}`} onClick={() => setView("breadboard")} role="tab" aria-selected={view === "breadboard"}>
+          Breadboard
+        </button>
+        <button className={`view-tab${view === "schematic" ? " active" : ""}`} onClick={() => setView("schematic")} role="tab" aria-selected={view === "schematic"}>
+          Schematic
+        </button>
+      </div>
       <button
         className="btn ghost icon"
         title={sidebarOpen ? "Hide component library" : "Show component library"}
@@ -122,6 +134,9 @@ export function TopBar({
       </button>
       <button className="btn ghost icon" title="Save project (Ctrl+S)" onClick={onSave}>
         <Icon name="save" size={15} />
+      </button>
+      <button className="btn ghost icon" title="Export circuit as PNG or SVG" onClick={onExport}>
+        <Icon name="image" size={15} />
       </button>
       <button className="btn ghost icon" title="Export C sources for a physical Raspberry Pi" onClick={() => useStore.getState().exportSource()}>
         <Icon name="download" size={15} />

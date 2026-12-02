@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
+import { api } from "../api";
 import type { ComponentManifest, Instance, Project } from "../types";
 import { Icon } from "../ui";
+import { OledView, Tm1638Buttons, Tm1638View } from "./DisplayOverlays";
 
 /* ------------------------------------------------------------------ */
 /* geometry                                                            */
@@ -101,6 +103,9 @@ const PartView = React.memo(function PartView({
           </text>
         </g>
       )}
+      <text className="part-label" x={man.width / 2} y={man.height + 10} textAnchor="middle" fontSize={7.5} fill="#d8e0ea">
+        {inst.label}
+      </text>
       <rect className="sel-box" x={-2} y={-2} width={man.width + 4} height={man.height + 4} rx={3} />
       {man.terminals.map((t) => {
         const r = t.kind === "hole" ? 2.05 : 3.1;
@@ -141,6 +146,48 @@ function StateOverlay({ inst, man }: { inst: Instance; man: ComponentManifest })
   if (!state || !model) return null;
   const cx = man.body?.[0] ?? man.width / 2;
   const cy = man.body?.[1] ?? man.height / 2;
+
+  if (model === "ssd1306" && state.protocol) {
+    return (
+      <g transform={`translate(${inst.x} ${inst.y})`} pointerEvents="none">
+        <rect x={26} y={34} width={68} height={36} rx={1} fill="#07090b" stroke="#3b434c" strokeWidth={1} />
+        <OledView state={state} width={128} height={64} x={28} y={36} scale={0.5} />
+      </g>
+    );
+  }
+
+  if (model === "tm1638" && state.protocol) {
+    const keys = state.protocol.values?.[0] ?? 0;
+    return (
+      <g transform={`translate(${inst.x} ${inst.y})`}>
+        <rect x={13} y={27} width={122} height={38} rx={2} fill="#0d1013" stroke="#3b434c" strokeWidth={1} />
+        <Tm1638View state={state} x={30} y={47} scale={0.86} />
+        <Tm1638Buttons
+          inst={inst}
+          on={keys}
+          x={22}
+          y={86}
+          scale={1}
+          onKey={(i, down) => {
+            const current = useStore.getState().snapshot?.components?.[inst.id]?.protocol?.values?.[0] ?? 0;
+            const bit = 1 << i;
+            const next = down ? current | bit : current & ~bit;
+            void api.interact(inst.id, "keys", next).catch(() => undefined);
+          }}
+        />
+      </g>
+    );
+  }
+
+  if (model === "ds18b20" && state.one_wire) {
+    return (
+      <g transform={`translate(${inst.x} ${inst.y})`} pointerEvents="none">
+        <text x={cx} y={man.height + 8} textAnchor="middle" className="badge" style={{ fill: "#9fe0bd" }}>
+          {state.one_wire.temperature_c.toFixed(2)} °C
+        </text>
+      </g>
+    );
+  }
 
   if (model === "capacitor" && state.capacitor) {
     return (
@@ -651,7 +698,9 @@ export function Canvas() {
             return (
               <React.Fragment key={c.id}>
                 <PartView inst={c} man={man} selected={selectedComp.has(c.id)} />
-                <StateOverlay inst={c} man={man} />
+                <g data-overlay-for={c.id}>
+                  <StateOverlay inst={c} man={man} />
+                </g>
               </React.Fragment>
             );
           })}

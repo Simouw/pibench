@@ -160,3 +160,45 @@ form, so a block is never a visual-only group.
 
 Version 1 projects without `blocks` load unchanged.  Unknown fields are ignored,
 but an unknown `part` is reported as a diagnostic rather than silently dropped.
+
+## Schematic layout (v1 extension)
+
+The `schematic` object stores only presentation state.  It is optional and
+ignored by the simulator:
+
+```json
+"schematic": {
+  "components": {
+    "R1": { "x": 340, "y": 120, "rotation": 90 }
+  },
+  "wires": { "w1": [[420, 120], [420, 180]] },
+  "zoom": 1.75,
+  "pan": [12, 34],
+  "net_labels": { "R1/a": "SENSE" }
+}
+```
+
+* `components` keys are stable instance ids from `components`.
+* `wires` keys are stable wire ids; each point is an orthogonal route vertex.
+* `net_labels` is keyed by `component/terminal` so labels survive netlist
+  regeneration.
+* The breadboard position remains in the instance's `x`/`y`/`rotation`; moving
+  a symbol in one representation never changes the other.
+
+Block definitions have the same optional `schematic` object plus:
+
+```json
+"pin_directions": { "pin_in": "input", "pin_out": "output" }
+```
+
+External pins keep their `id` as the stable electrical identifier.  Adding,
+renaming or reordering pins does not change wiring; removing one that is still
+used in a parent instance is rejected/diagnosed.
+
+## Compilation database (not part of the project)
+
+The project never contains compiler flags.  The server generates a read-only
+`compile_commands.json` for clangd from the same flags used by the real build:
+`-std=gnu11` or `-std=gnu++17`, `-O2 -g -Wall -Wextra`, the virtual WiringPi
+include directory and the source path.  Project documents cannot supply
+additional flags.

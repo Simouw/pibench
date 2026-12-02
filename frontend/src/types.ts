@@ -57,6 +57,20 @@ export interface UiState {
   sidebar_collapsed: boolean;
 }
 
+export interface SchematicPlacement {
+  x: number;
+  y: number;
+  rotation: number;
+}
+
+export interface SchematicLayout {
+  components: Record<string, SchematicPlacement>;
+  wires: Record<string, [number, number][]>;
+  zoom: number;
+  pan: [number, number];
+  net_labels: Record<string, string>;
+}
+
 export interface BlockPort {
   id: string;
   label: string;
@@ -73,6 +87,8 @@ export interface BlockDef {
   terminals: BlockPort[];
   components: Instance[];
   wires: Wire[];
+  schematic?: SchematicLayout;
+  pin_directions?: Record<string, string>;
 }
 
 export interface Project {
@@ -86,6 +102,7 @@ export interface Project {
   sim: SimConfig;
   ui: UiState;
   blocks: BlockDef[];
+  schematic?: SchematicLayout;
 }
 
 export interface Terminal {
@@ -125,6 +142,24 @@ export interface ComponentManifest {
   sim: SimSpec | null;
   properties: Record<string, string>;
   source?: SourceInfo;
+  pin_types?: Record<string, string>;
+  parameters?: {
+    key: string;
+    label: string;
+    kind: string;
+    default: number | string | boolean;
+    unit?: string;
+    min?: number;
+    max?: number;
+    choices?: string[];
+  }[];
+  schematic?: {
+    shape?: string;
+    width?: number;
+    height?: number;
+    label?: string;
+  };
+  capability?: string;
 }
 
 export interface LibraryIndex {
@@ -229,6 +264,28 @@ export interface ProtocolReport {
   values?: number[];
   address?: number;
   detail?: string;
+  pixels?: string;
+  width?: number;
+  height?: number;
+  inverted?: boolean;
+  seg_remap?: boolean;
+  com_scan_dec?: boolean;
+}
+
+export interface OneWireReport {
+  kind: string;
+  rom: string;
+  temperature_c: number;
+  ambient_c: number;
+  resolution: number;
+  scratchpad: number[];
+  crc_ok: boolean;
+  powered: boolean;
+  phase: string;
+  command: string;
+  conversion_ms: number;
+  converting: boolean;
+  devices: number;
 }
 
 export interface SensorState {
@@ -277,6 +334,7 @@ export interface ComponentState {
   pot?: PotState;
   digital?: DigitalReport;
   protocol?: ProtocolReport;
+  one_wire?: OneWireReport;
   sensor?: SensorState;
   servo?: ServoState;
   buzzer?: BuzzerState;

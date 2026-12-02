@@ -36,6 +36,51 @@ pub struct Project {
     /// Reusable circuit blocks defined by the user.
     #[serde(default)]
     pub blocks: Vec<BlockDef>,
+    /// Independent layout for the schematic representation.  Electrical
+    /// connectivity lives in `components` and `wires`; this only stores where
+    /// the schematic symbols are drawn.
+    #[serde(default)]
+    pub schematic: SchematicLayout,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SchematicLayout {
+    #[serde(default)]
+    pub components: BTreeMap<String, SchematicPlacement>,
+    /// Orthogonal route points per wire id.
+    #[serde(default)]
+    pub wires: BTreeMap<String, Vec<[f64; 2]>>,
+    #[serde(default = "default_schematic_zoom")]
+    pub zoom: f64,
+    #[serde(default)]
+    pub pan: [f64; 2],
+    /// Optional user net names, keyed by `component/terminal`.
+    #[serde(default)]
+    pub net_labels: BTreeMap<String, String>,
+}
+
+fn default_schematic_zoom() -> f64 {
+    1.2
+}
+
+impl Default for SchematicLayout {
+    fn default() -> Self {
+        Self {
+            components: BTreeMap::new(),
+            wires: BTreeMap::new(),
+            zoom: default_schematic_zoom(),
+            pan: [40.0, 40.0],
+            net_labels: BTreeMap::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SchematicPlacement {
+    pub x: f64,
+    pub y: f64,
+    #[serde(default)]
+    pub rotation: f64,
 }
 
 fn default_format() -> String {
@@ -58,6 +103,7 @@ impl Default for Project {
             sim: SimConfig::default(),
             ui: UiState::default(),
             blocks: Vec::new(),
+            schematic: SchematicLayout::default(),
         }
     }
 }
@@ -83,6 +129,11 @@ pub struct BlockDef {
     pub components: Vec<Instance>,
     #[serde(default)]
     pub wires: Vec<Wire>,
+    #[serde(default)]
+    pub schematic: SchematicLayout,
+    /// Port direction metadata keyed by stable port id.
+    #[serde(default)]
+    pub pin_directions: BTreeMap<String, String>,
 }
 
 fn default_block_width() -> f64 {
@@ -90,6 +141,23 @@ fn default_block_width() -> f64 {
 }
 fn default_block_height() -> f64 {
     90.0
+}
+
+impl Default for BlockDef {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            name: String::new(),
+            description: String::new(),
+            width: default_block_width(),
+            height: default_block_height(),
+            terminals: Vec::new(),
+            components: Vec::new(),
+            wires: Vec::new(),
+            schematic: SchematicLayout::default(),
+            pin_directions: BTreeMap::new(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -12,6 +12,7 @@ import type {
   ProjectMeta,
   RightTab,
   RunStatus,
+  SchematicLayout,
   Snapshot,
   Wire,
 } from "./types";
@@ -55,6 +56,7 @@ export interface Toast {
 interface Store {
   initialized: boolean;
   connected: boolean;
+  projectEpoch: number;
   libraryIndex: LibraryIndex | null;
   manifests: Record<string, ComponentManifest>;
   project: Project | null;
@@ -66,6 +68,11 @@ interface Store {
   selection: Selection;
   zoom: number;
   pan: { x: number; y: number };
+  view: "breadboard" | "schematic";
+  schZoom: number;
+  schPan: { x: number; y: number };
+  clipboard: { components: import("./types").Instance[]; wires: Wire[] } | null;
+  blockEditorId: string | null;
   dockTab: DockTab;
   rightTab: RightTab;
   dockHeight: number;
@@ -99,6 +106,25 @@ interface Store {
   clearSelection: () => void;
   setZoom: (z: number) => void;
   setPan: (x: number, y: number) => void;
+  setView: (v: "breadboard" | "schematic") => void;
+  setSchZoom: (z: number) => void;
+  setSchPan: (x: number, y: number) => void;
+  moveSchematic: (ids: string[], dx: number, dy: number) => void;
+  rotateSchematic: (ids: string[]) => void;
+  setSchematicPlacement: (id: string, patch: { x?: number; y?: number; rotation?: number }) => void;
+  setSchematicRoute: (wireId: string, points: [number, number][]) => void;
+  previewSchematicRoute: (wireId: string, points: [number, number][]) => void;
+  setNetLabel: (key: string, label: string) => void;
+  ensureSchematicLayout: (p?: Project) => void;
+  copySelection: () => void;
+  pasteSelection: (x?: number, y?: number) => void;
+  openBlockEditor: (id: string) => void;
+  closeBlockEditor: () => void;
+  saveBlockDef: (def: BlockDef) => void;
+  duplicateBlockDef: (id: string) => void;
+  deleteBlockDef: (id: string) => void;
+  exportBlockDef: (id: string) => void;
+  addBlockDef: (def: BlockDef) => void;
   setDockTab: (t: DockTab) => void;
   setRightTab: (t: RightTab) => void;
   setDockHeight: (h: number) => void;
@@ -183,7 +209,76 @@ export function blockManifest(def: BlockDef): ComponentManifest {
     buses: [],
     sim: { model: "block", params: { block: def.id } },
     properties: { block: def.id },
+    pin_types: Object.fromEntries(
+      def.terminals.map((p) => [p.id, def.pin_directions?.[p.id] ?? "bidirectional"])
+    ),
+    schematic: { shape: "block", width: def.width / 2, height: def.height / 2, label: def.name },
   };
+}
+
+function slug(s: string): string {
+  return (
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "block"
+  );
+}
+
+/** A deterministic, readable first-pass schematic layout. */
+export function autoLayoutProject(
+  project: Project,
+  manifests: Record<string, ComponentManifest>
+): SchematicLayout {
+  const layout: SchematicLayout = {
+    components: {},
+    wires: {},
+    zoom: 1.2,
+    pan: [40, 40],
+    net_labels: {},
+  };
+  const board = project.components.find((c) => manifests[c.part]?.sim?.model === "board");
+  const adj: Record<string, Set<string>> = {};
+  for (const c of project.components) adj[c.id] = new Set();
+  for (const w of project.wires) {
+    if (adj[w.a.component] && adj[w.b.component] && w.a.component !== w.b.component) {
+      adj[w.a.component].add(w.b.component);
+      adj[w.b.component].add(w.a.component);
+    }
+  }
+  const layer: Record<string, number> = {};
+  const queue: string[] = [];
+  if (board) {
+    layer[board.id] = 0;
+    queue.push(board.id);
+  }
+  while (queue.length) {
+    const id = queue.shift()!;
+    for (const n of adj[id] ?? []) {
+      if (layer[n] === undefined) {
+        layer[n] = (layer[id] ?? 0) + 1;
+        queue.push(n);
+      }
+    }
+  }
+  for (const c of project.components) if (layer[c.id] === undefined) layer[c.id] = 1;
+  const byLayer: Record<number, string[]> = {};
+  for (const c of project.components) (byLayer[layer[c.id]] ??= []).push(c.id);
+  for (const [ls, ids] of Object.entries(byLayer)) {
+    const l = Number(ls);
+    ids.sort();
+    const step = 130;
+    ids.forEach((id, i) => {
+      const inst = project.components.find((c) => c.id === id)!;
+      const model = manifests[inst.part]?.sim?.model ?? "";
+      let x = 80 + l * 220;
+      let y = (i - (ids.length - 1) / 2) * step;
+      if (model === "ground") { x = 60 + l * 220; y = 210; }
+      if (model === "vcc" || model === "dc_supply") { x = 60 + l * 220; y = -210; }
+      layout.components[id] = { x, y, rotation: 0 };
+    });
+  }
+  return layout;
 }
 
 function withBlockManifests(
@@ -198,6 +293,7 @@ function withBlockManifests(
 export const useStore = create<Store>((set, get) => ({
   initialized: false,
   connected: false,
+  projectEpoch: 0,
   libraryIndex: null,
   manifests: {},
   project: null,
@@ -216,6 +312,11 @@ export const useStore = create<Store>((set, get) => ({
   selection: { components: [], wires: [] },
   zoom: 2.4,
   pan: { x: 40, y: 40 },
+  view: "breadboard",
+  schZoom: 1.2,
+  schPan: { x: 40, y: 40 },
+  clipboard: null,
+  blockEditorId: null,
   dockTab: "code",
   rightTab: "inspector",
   dockHeight: 310,
@@ -246,9 +347,12 @@ export const useStore = create<Store>((set, get) => ({
         status,
         zoom: project.ui?.zoom ?? 1.6,
         pan: { x: project.ui?.pan?.[0] ?? 24, y: project.ui?.pan?.[1] ?? 20 },
+        schZoom: project.schematic?.zoom ?? 1.2,
+        schPan: { x: project.schematic?.pan?.[0] ?? 40, y: project.schematic?.pan?.[1] ?? 40 },
         dockHeight: project.ui?.editor_height ?? 310,
         sidebarOpen: !(project.ui?.sidebar_collapsed ?? false),
         initialized: true,
+        projectEpoch: get().projectEpoch + 1,
       });
       get().connect();
       void get().refreshProjects();
@@ -369,6 +473,7 @@ export const useStore = create<Store>((set, get) => ({
       history: history.slice(0, -1),
       future: future.concat(clone(project)),
       project: prev,
+      manifests: withBlockManifests(prev, get().manifests),
     });
     scheduleSync(prev);
     set({ selection: { components: [], wires: [] } });
@@ -382,6 +487,7 @@ export const useStore = create<Store>((set, get) => ({
       future: future.slice(0, -1),
       history: history.concat(clone(project)),
       project: next,
+      manifests: withBlockManifests(next, get().manifests),
     });
     scheduleSync(next);
     set({ selection: { components: [], wires: [] } });
@@ -404,6 +510,11 @@ export const useStore = create<Store>((set, get) => ({
     get().mutate(
       (p) => {
         p.components.push(inst);
+        if (get().view === "schematic") {
+          p.schematic ??= { components: {}, wires: {}, zoom: 1.2, pan: [40, 40], net_labels: {} };
+          p.schematic.components ??= {};
+          p.schematic.components[inst.id] = { x, y, rotation: 0 };
+        }
         if (man.sim?.model === "board") {
           const model = man.sim.params?.model;
           if (typeof model === "string") p.board = { model };
@@ -421,6 +532,9 @@ export const useStore = create<Store>((set, get) => ({
       (p) => {
         const comps = new Set(selection.components);
         p.components = p.components.filter((c) => !comps.has(c.id));
+        if (p.schematic?.components) {
+          for (const id of comps) delete p.schematic.components[id];
+        }
         p.wires = p.wires.filter(
           (w) =>
             !selection.wires.includes(w.id) &&
@@ -515,6 +629,354 @@ export const useStore = create<Store>((set, get) => ({
   clearSelection: () => set({ selection: { components: [], wires: [] } }),
   setZoom: (z) => set({ zoom: Math.min(8, Math.max(0.35, z)) }),
   setPan: (x, y) => set({ pan: { x, y } }),
+  setView: (v) => {
+    if (v === "schematic") get().ensureSchematicLayout();
+    set({ view: v, selection: { components: [], wires: [] } });
+  },
+  setSchZoom: (z) => set({ schZoom: Math.min(8, Math.max(0.2, z)) }),
+  setSchPan: (x, y) => set({ schPan: { x, y } }),
+
+  ensureSchematicLayout: (p) => {
+    const project = p ?? get().project;
+    if (!project) return;
+    const manifests = get().manifests;
+    const layout: SchematicLayout = project.schematic ?? {
+      components: {},
+      wires: {},
+      zoom: 1.2,
+      pan: [40, 40],
+      net_labels: {},
+    };
+    layout.components ??= {};
+    layout.wires ??= {};
+    layout.net_labels ??= {};
+    const missing = project.components.filter((c) => !layout.components[c.id]);
+    if (!missing.length) {
+      if (!project.schematic) get().mutate((pp) => { pp.schematic = layout; }, { history: false });
+      return;
+    }
+    const board = project.components.find((c) => manifests[c.part]?.sim?.model === "board");
+    // Breadth-first layering from the board gives a readable left-to-right
+    // signal flow instead of a random pile of symbols.
+    const adj: Record<string, Set<string>> = {};
+    for (const c of project.components) adj[c.id] = new Set();
+    for (const w of project.wires) {
+      if (adj[w.a.component] && adj[w.b.component] && w.a.component !== w.b.component) {
+        adj[w.a.component].add(w.b.component);
+        adj[w.b.component].add(w.a.component);
+      }
+    }
+    const layer: Record<string, number> = {};
+    const queue: string[] = [];
+    if (board) {
+      layer[board.id] = 0;
+      queue.push(board.id);
+    }
+    while (queue.length) {
+      const id = queue.shift()!;
+      for (const n of adj[id] ?? []) {
+        if (layer[n] === undefined) {
+          layer[n] = (layer[id] ?? 0) + 1;
+          queue.push(n);
+        }
+      }
+    }
+    for (const c of project.components) {
+      if (layer[c.id] === undefined) layer[c.id] = 1;
+    }
+    const byLayer: Record<number, string[]> = {};
+    for (const c of project.components) (byLayer[layer[c.id]] ??= []).push(c.id);
+    for (const [ls, ids] of Object.entries(byLayer)) {
+      const l = Number(ls);
+      ids.sort();
+      const step = 130;
+      ids.forEach((id, i) => {
+        if (layout.components[id]) return;
+        const inst = project.components.find((c) => c.id === id)!;
+        const model = manifests[inst.part]?.sim?.model ?? "";
+        let x = 80 + l * 220;
+        let y = (i - (ids.length - 1) / 2) * step;
+        if (model === "ground") { x = 60 + l * 220; y = 210; }
+        if (model === "vcc" || model === "dc_supply") { x = 60 + l * 220; y = -210; }
+        layout.components[id] = { x, y, rotation: 0 };
+      });
+    }
+    layout.zoom = layout.zoom || 1.2;
+    layout.pan = layout.pan ?? [40, 40];
+    project.schematic = layout;
+    get().mutate(
+      (pp) => {
+        pp.schematic = layout;
+      },
+      { history: false }
+    );
+    set({ schZoom: layout.zoom, schPan: { x: layout.pan[0], y: layout.pan[1] } });
+  },
+
+  moveSchematic: (ids, dx, dy) => {
+    get().mutate(
+      (p) => {
+        p.schematic ??= { components: {}, wires: {}, zoom: 1.2, pan: [40, 40], net_labels: {} };
+        p.schematic.components ??= {};
+        for (const id of ids) {
+          const placement = p.schematic.components[id];
+          if (placement) {
+            placement.x += dx;
+            placement.y += dy;
+          }
+        }
+      },
+      { history: false }
+    );
+  },
+
+  setSchematicPlacement: (id, patch) => {
+    get().mutate(
+      (p) => {
+        p.schematic ??= { components: {}, wires: {}, zoom: 1.2, pan: [40, 40], net_labels: {} };
+        p.schematic.components ??= {};
+        const pl = p.schematic.components[id];
+        if (pl) Object.assign(pl, patch);
+      },
+      { history: true }
+    );
+  },
+
+  rotateSchematic: (ids) => {
+    get().mutate(
+      (p) => {
+        p.schematic ??= { components: {}, wires: {}, zoom: 1.2, pan: [40, 40], net_labels: {} };
+        p.schematic.components ??= {};
+        for (const id of ids) {
+          const placement = p.schematic.components[id];
+          if (placement) placement.rotation = (placement.rotation + 90) % 360;
+        }
+      },
+      { history: true }
+    );
+  },
+
+  setSchematicRoute: (wireId, points) => {
+    get().mutate(
+      (p) => {
+        p.schematic ??= { components: {}, wires: {}, zoom: 1.2, pan: [40, 40], net_labels: {} };
+        p.schematic.wires ??= {};
+        p.schematic.wires[wireId] = points;
+      },
+      { history: true }
+    );
+  },
+
+  previewSchematicRoute: (wireId, points) => {
+    get().mutate(
+      (p) => {
+        p.schematic ??= { components: {}, wires: {}, zoom: 1.2, pan: [40, 40], net_labels: {} };
+        p.schematic.wires ??= {};
+        p.schematic.wires[wireId] = points;
+      },
+      { history: false }
+    );
+  },
+
+  setNetLabel: (key, label) => {
+    get().mutate(
+      (p) => {
+        p.schematic ??= { components: {}, wires: {}, zoom: 1.2, pan: [40, 40], net_labels: {} };
+        p.schematic.net_labels ??= {};
+        if (label.trim()) p.schematic.net_labels[key] = label.trim();
+        else delete p.schematic.net_labels[key];
+      },
+      { history: true }
+    );
+  },
+
+  copySelection: () => {
+    const { project, selection } = get();
+    if (!project) return;
+    const ids = new Set(selection.components);
+    const components = project.components.filter((c) => ids.has(c.id));
+    const wires = project.wires.filter((w) => ids.has(w.a.component) && ids.has(w.b.component));
+    set({ clipboard: { components, wires } });
+    get().setToast({
+      kind: "info",
+      message: `Copied ${components.length} component${components.length === 1 ? "" : "s"}`,
+    });
+  },
+
+  pasteSelection: (x, y) => {
+    const { clipboard, project } = get();
+    if (!clipboard || !clipboard.components.length || !project) return;
+    const map = new Map<string, string>();
+    const comps = clipboard.components.map((c) => {
+      const nid = uid(c.part.replace(/[^a-z0-9]/gi, "").slice(0, 6) || "c");
+      map.set(c.id, nid);
+      return { ...c, id: nid, props: { ...c.props } };
+    });
+    const wires = clipboard.wires.map((w) => ({
+      ...w,
+      id: uid("w"),
+      a: { ...w.a, component: map.get(w.a.component) ?? w.a.component },
+      b: { ...w.b, component: map.get(w.b.component) ?? w.b.component },
+    }));
+    let dx = 30;
+    let dy = 30;
+    if (x !== undefined && y !== undefined) {
+      const xs = comps.map((c) => c.x);
+      const ys = comps.map((c) => c.y);
+      dx = x - Math.min(...xs);
+      dy = y - Math.min(...ys);
+    }
+    get().mutate(
+      (p) => {
+        p.components.push(...comps.map((c) => ({ ...c, x: c.x + dx, y: c.y + dy })));
+        p.wires.push(...wires);
+        p.schematic ??= { components: {}, wires: {}, zoom: 1.2, pan: [40, 40], net_labels: {} };
+        p.schematic.components ??= {};
+        for (const c of comps) {
+          const old = clipboard.components.find((o) => map.get(o.id) === c.id);
+          const placement = old ? p.schematic.components[old.id] : undefined;
+          p.schematic.components[c.id] = placement
+            ? { ...placement, x: placement.x + dx, y: placement.y + dy }
+            : { x: c.x + dx, y: c.y + dy, rotation: 0 };
+        }
+      },
+      { history: true }
+    );
+    set({ selection: { components: comps.map((c) => c.id), wires: [] } });
+  },
+
+  openBlockEditor: (id) => {
+    const project = get().project;
+    if (!project) return;
+    const def = project.blocks.find((b) => b.id === id);
+    if (!def) return;
+    set({ blockEditorId: id });
+    // Give the block a readable starting layout if it has never been opened.
+    if (!def.schematic || !Object.keys(def.schematic.components ?? {}).length) {
+      const pseudo = {
+        ...project,
+        components: def.components,
+        wires: def.wires,
+      } as Project;
+      const before = get().project;
+      const layout = autoLayoutProject(pseudo, get().manifests);
+      if (before) {
+        get().mutate(
+          (p) => {
+            const target = p.blocks.find((b) => b.id === id);
+            if (target) target.schematic = layout;
+          },
+          { history: false }
+        );
+      }
+    }
+  },
+
+  closeBlockEditor: () => set({ blockEditorId: null }),
+
+  saveBlockDef: (def) => {
+    get().mutate(
+      (p) => {
+        const i = p.blocks.findIndex((b) => b.id === def.id);
+        if (i >= 0) p.blocks[i] = def;
+        else p.blocks.push(def);
+      },
+      { history: true }
+    );
+    const project = get().project;
+    if (project) set({ manifests: withBlockManifests(project, get().manifests) });
+    get().setToast({ kind: "success", message: `Saved block “${def.name}”` });
+  },
+
+  duplicateBlockDef: (id) => {
+    const project = get().project;
+    const def = project?.blocks.find((b) => b.id === id);
+    if (!project || !def) return;
+    const nid = uid("block");
+    const copy: BlockDef = {
+      ...structuredClone(def),
+      id: nid,
+      name: `${def.name} copy`,
+      terminals: def.terminals.map((t) => ({ ...t })),
+    };
+    get().mutate(
+      (p) => {
+        p.blocks.push(copy);
+      },
+      { history: true }
+    );
+    set({ blockEditorId: nid });
+    get().setToast({ kind: "success", message: `Duplicated block as “${copy.name}”` });
+  },
+
+  deleteBlockDef: (id) => {
+    const project = get().project;
+    const def = project?.blocks.find((b) => b.id === id);
+    if (!project || !def) return;
+    const part = `block:${id}`;
+    const usedInMain = project.components.some((c) => c.part === part);
+    const usedInBlock = project.blocks.some(
+      (b) => b.id !== id && b.components.some((c) => c.part === part)
+    );
+    if (usedInMain || usedInBlock) {
+      get().setToast({
+        kind: "error",
+        message: `“${def.name}” is still instantiated. Delete those instances first.`,
+      });
+      return;
+    }
+    get().mutate(
+      (p) => {
+        p.blocks = p.blocks.filter((b) => b.id !== id);
+      },
+      { history: true }
+    );
+    set({ blockEditorId: null });
+    get().setToast({ kind: "info", message: `Deleted block “${def.name}”` });
+  },
+
+  exportBlockDef: (id) => {
+    const project = get().project;
+    const def = project?.blocks.find((b) => b.id === id);
+    if (!project || !def) return;
+    const deps: BlockDef[] = [];
+    const visit = (d: BlockDef) => {
+      for (const c of d.components) {
+        const bid = c.part.startsWith("block:") ? c.part.slice(6) : "";
+        if (!bid) continue;
+        const dep = project.blocks.find((b) => b.id === bid);
+        if (dep && !deps.some((x) => x.id === dep.id)) {
+          deps.push(structuredClone(dep));
+          visit(dep);
+        }
+      }
+    };
+    visit(def);
+    const payload = {
+      format: "pibench-block",
+      version: 1,
+      block: def,
+      dependencies: deps,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${slug(def.name)}.pibench-block.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  },
+
+  addBlockDef: (def) => {
+    get().mutate(
+      (p) => {
+        p.blocks.push(def);
+      },
+      { history: true }
+    );
+    const project = get().project;
+    if (project) set({ manifests: withBlockManifests(project, get().manifests) });
+  },
+
   setDockTab: (t) => set({ dockTab: t }),
   setRightTab: (t) => set({ rightTab: t }),
   setDockHeight: (h) => set({ dockHeight: Math.max(140, Math.min(window.innerHeight - 220, h)) }),
@@ -588,6 +1050,10 @@ export const useStore = create<Store>((set, get) => ({
       p.ui.pan = [get().pan.x, get().pan.y];
       p.ui.editor_height = get().dockHeight;
       p.ui.sidebar_collapsed = !get().sidebarOpen;
+      if (p.schematic) {
+        p.schematic.zoom = get().schZoom;
+        p.schematic.pan = [get().schPan.x, get().schPan.y];
+      }
       const r = await api.saveProject(name, undefined, p);
       set({ project: p, saving: false });
       void get().refreshProjects();
@@ -617,9 +1083,12 @@ export const useStore = create<Store>((set, get) => ({
         selection: { components: [], wires: [] },
         zoom: p.ui?.zoom ?? get().zoom,
         pan: { x: p.ui?.pan?.[0] ?? 24, y: p.ui?.pan?.[1] ?? 20 },
+        schZoom: p.schematic?.zoom ?? 1.2,
+        schPan: { x: p.schematic?.pan?.[0] ?? 40, y: p.schematic?.pan?.[1] ?? 40 },
         dockHeight: p.ui?.editor_height ?? get().dockHeight,
         sidebarOpen: !(p.ui?.sidebar_collapsed ?? false),
         dockTab: "code",
+        projectEpoch: get().projectEpoch + 1,
       });
       get().setToast({ kind: "success", message: `Opened “${p.meta.name}”` });
     } catch (e) {
@@ -647,8 +1116,11 @@ export const useStore = create<Store>((set, get) => ({
         selection: { components: [], wires: [] },
         zoom: created.ui?.zoom ?? 1.6,
         pan: { x: created.ui?.pan?.[0] ?? 24, y: created.ui?.pan?.[1] ?? 20 },
+        schZoom: created.schematic?.zoom ?? 1.2,
+        schPan: { x: created.schematic?.pan?.[0] ?? 40, y: created.schematic?.pan?.[1] ?? 40 },
         dockHeight: created.ui?.editor_height ?? 310,
         dockTab: "code",
+        projectEpoch: get().projectEpoch + 1,
       });
     } catch (e) {
       get().setToast({ kind: "error", message: `New project failed: ${e}` });

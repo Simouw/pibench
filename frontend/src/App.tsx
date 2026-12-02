@@ -4,6 +4,9 @@ import { api } from "./api";
 import { TopBar } from "./TopBar";
 import { LibraryPanel } from "./LibraryPanel";
 import { Canvas } from "./canvas/Canvas";
+import { SchematicCanvas } from "./canvas/SchematicCanvas";
+import { BlockEditor } from "./BlockEditor";
+import { ExportDialog } from "./ExportDialog";
 import { Dock } from "./Dock";
 import { Inspector } from "./Inspector";
 import { Icon, Modal, Toasts } from "./ui";
@@ -158,7 +161,9 @@ export default function App() {
   const initialized = useStore((s) => s.initialized);
   const connected = useStore((s) => s.connected);
   const project = useStore((s) => s.project);
-  const [modal, setModal] = useState<null | "save" | "open" | "import">(null);
+  const view = useStore((s) => s.view);
+  const blockEditorId = useStore((s) => s.blockEditorId);
+  const [modal, setModal] = useState<null | "save" | "open" | "import" | "export">(null);
 
   useEffect(() => {
     void useStore.getState().boot();
@@ -185,6 +190,16 @@ export default function App() {
         void useStore.getState().run();
         return;
       }
+      if (mod && e.key.toLowerCase() === "c" && !typing) {
+        e.preventDefault();
+        useStore.getState().copySelection();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "v" && !typing) {
+        e.preventDefault();
+        useStore.getState().pasteSelection();
+        return;
+      }
       if (mod && e.key.toLowerCase() === "z" && !typing) {
         e.preventDefault();
         if (e.shiftKey) useStore.getState().redo();
@@ -202,7 +217,8 @@ export default function App() {
         useStore.getState().deleteSelection();
       } else if (e.key.toLowerCase() === "r") {
         e.preventDefault();
-        useStore.getState().rotateSelection();
+        if (useStore.getState().view === "schematic") useStore.getState().rotateSchematic(useStore.getState().selection.components);
+        else useStore.getState().rotateSelection();
       } else if (e.key === "Escape") {
         useStore.getState().clearSelection();
       }
@@ -231,6 +247,7 @@ export default function App() {
         onOpen={() => setModal("open")}
         onNew={() => void useStore.getState().newProject()}
         onImport={() => setModal("import")}
+        onExport={() => setModal("export")}
       />
       {!connected && (
         <div
@@ -249,7 +266,7 @@ export default function App() {
       <div className="main">
         <LibraryPanel />
         <div className="center">
-          <Canvas />
+          {view === "schematic" ? <SchematicCanvas /> : <Canvas />}
           <Dock />
         </div>
         <Inspector />
@@ -258,6 +275,8 @@ export default function App() {
       {modal === "save" && <SaveDialog onClose={() => setModal(null)} />}
       {modal === "open" && <OpenDialog onClose={() => setModal(null)} />}
       {modal === "import" && <ImportDialog onClose={() => setModal(null)} />}
+      {modal === "export" && <ExportDialog onClose={() => setModal(null)} />}
+      {blockEditorId && <BlockEditor blockId={blockEditorId} onClose={() => useStore.getState().closeBlockEditor()} />}
     </div>
   );
 }

@@ -1,0 +1,164 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "Schematic RC low-pass",
+    "description": "A 1 kOhm / 100 nF low-pass filter. Open the Schematic view to see the same netlist as a professional schematic with live node voltages; the Scope shows the filtered waveform.",
+    "created": "2026-12-02T00:00:00Z",
+    "modified": "2026-12-02T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 120,
+      "y": 20,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 120,
+      "y": 360,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "SIG",
+      "part": "signal-generator-sine",
+      "x": 160,
+      "y": 120,
+      "rotation": 0,
+      "label": "V1",
+      "props": {
+        "frequency": 20,
+        "amplitude": 1.5,
+        "offset": 1.65
+      }
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 330,
+      "y": 120,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 1000
+      }
+    },
+    {
+      "id": "C1",
+      "part": "capacitor-ceramic-100nf",
+      "x": 470,
+      "y": 180,
+      "rotation": 0,
+      "label": "C1",
+      "props": {
+        "farads": 1e-07
+      }
+    },
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 620,
+      "y": 40,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "SIG",
+        "terminal": "pos"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#f2b544",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "C1",
+        "terminal": "a"
+      },
+      "color": "#f2b544",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "C1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "SIG",
+        "terminal": "neg"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "color": "#4c8dff",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\nint main(void) { wiringPiSetup(); pinMode(2, INPUT); for (;;) delay(1000); }\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

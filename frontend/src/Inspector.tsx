@@ -28,6 +28,10 @@ function ComponentInspector({
   const snap = useStore((s) => s.snapshot);
   const setInstance = useStore((s) => s.setInstance);
   const rotate = useStore((s) => s.rotateSelection);
+  const rotateSch = useStore((s) => s.rotateSchematic);
+  const setSchPlacement = useStore((s) => s.setSchematicPlacement);
+  const view = useStore((s) => s.view);
+  const schPlacement = useStore((s) => s.project?.schematic?.components?.[inst.id]);
   const del = useStore((s) => s.deleteSelection);
   const interact = (action: string, value?: number) => {
     void api.interact(inst.id, action, value).catch(() => undefined);
@@ -39,7 +43,7 @@ function ComponentInspector({
   const state = snap?.components?.[inst.id];
   const pins = man.terminals.filter((t) => t.kind === "pin");
 
-  const setProp = (key: string, value: number | string) =>
+  const setProp = (key: string, value: number | string | boolean) =>
     setInstance(inst.id, { props: { ...inst.props, [key]: value } });
 
   return (
@@ -65,10 +69,17 @@ function ComponentInspector({
         )}
 
         <div className="row" style={{ marginTop: 10 }}>
-          <button className="btn sm" onClick={rotate} title="Rotate 90°">
+          <button
+            className="btn sm"
+            onClick={() => (view === "schematic" ? rotateSch([inst.id]) : rotate())}
+            title="Rotate 90°"
+          >
             <Icon name="rotate" size={12} /> Rotate
           </button>
-          <button className="btn sm" onClick={() => setInstance(inst.id, { rotation: 0 })}>
+          <button
+            className="btn sm"
+            onClick={() => (view === "schematic" ? setSchPlacement(inst.id, { rotation: 0 }) : setInstance(inst.id, { rotation: 0 }))}
+          >
             0°
           </button>
           <button className="btn sm danger" onClick={del} title="Delete component and its wires">
@@ -92,15 +103,23 @@ function ComponentInspector({
               className="input"
               style={{ width: 64 }}
               type="number"
-              value={Math.round(inst.x)}
-              onChange={(e) => setInstance(inst.id, { x: Number(e.target.value) })}
+              value={Math.round(view === "schematic" ? schPlacement?.x ?? inst.x : inst.x)}
+              onChange={(e) =>
+                view === "schematic"
+                  ? setSchPlacement(inst.id, { x: Number(e.target.value) })
+                  : setInstance(inst.id, { x: Number(e.target.value) })
+              }
             />
             <input
               className="input"
               style={{ width: 64 }}
               type="number"
-              value={Math.round(inst.y)}
-              onChange={(e) => setInstance(inst.id, { y: Number(e.target.value) })}
+              value={Math.round(view === "schematic" ? schPlacement?.y ?? inst.y : inst.y)}
+              onChange={(e) =>
+                view === "schematic"
+                  ? setSchPlacement(inst.id, { y: Number(e.target.value) })
+                  : setInstance(inst.id, { y: Number(e.target.value) })
+              }
             />
           </div>
         </div>
@@ -184,13 +203,22 @@ function ComponentInspector({
             <div className="dim" style={{ marginBottom: 6 }}>
               {man.description}
             </div>
-            <button
-              className="btn"
-              onClick={() => useStore.getState().detachBlock(inst.id)}
-              title="Open the internals in place; edit, then encapsulate again"
-            >
-              Detach internals
-            </button>
+            <div className="row wrap">
+              <button
+                className="btn primary"
+                onClick={() => useStore.getState().openBlockEditor(inst.part.slice(6))}
+                title="Open the block definition in the dedicated editor"
+              >
+                Open block editor
+              </button>
+              <button
+                className="btn"
+                onClick={() => useStore.getState().detachBlock(inst.id)}
+                title="Copy the internals into the parent circuit for one-off editing"
+              >
+                Detach copy
+              </button>
+            </div>
           </div>
         )}
 
@@ -244,6 +272,125 @@ function ComponentInspector({
               onChange={(e) => interact("temperature", Number(e.target.value))}
               style={{ width: "100%", accentColor: "var(--accent)" }}
             />
+          </div>
+        )}
+
+        {model === "ds18b20" && (
+          <div className="field">
+            <label>
+              Ambient temperature —{" "}
+              <span className="mono">{(state?.one_wire?.ambient_c ?? 25).toFixed(2)} °C</span>
+            </label>
+            <input
+              type="range"
+              min={-55}
+              max={125}
+              step={0.0625}
+              value={state?.one_wire?.ambient_c ?? 25}
+              onChange={(e) => interact("temperature", Number(e.target.value))}
+              style={{ width: "100%", accentColor: "var(--accent)" }}
+            />
+            <div className="row" style={{ marginTop: 6 }}>
+              <select
+                className="input"
+                value={state?.one_wire?.resolution ?? Number(inst.props.resolution ?? 12)}
+                onChange={(e) => {
+                  const r = Number(e.target.value);
+                  setProp("resolution", r);
+                  interact("resolution", r);
+                }}
+              >
+                {[9, 10, 11, 12].map((r) => (
+                  <option key={r} value={r}>{r}-bit ({(93750 << (r - 9)) / 1000} ms)</option>
+                ))}
+              </select>
+              <label className="check" style={{ whiteSpace: "nowrap" }}>
+                <input
+                  type="checkbox"
+                  checked={Boolean(inst.props.crc_error)}
+                  onChange={(e) => {
+                    setProp("crc_error", e.target.checked);
+                    interact("crc_error", e.target.checked ? 1 : 0);
+                  }}
+                />
+                Invalid CRC
+              </label>
+            </div>
+            {state?.one_wire && (
+              <div className="kv" style={{ marginTop: 8 }}>
+                <span className="k">ROM</span>
+                <span className="v mono">{state.one_wire.rom}</span>
+                <span className="k">last reading</span>
+                <span className="v mono">{state.one_wire.temperature_c.toFixed(4)} °C</span>
+                <span className="k">scratchpad</span>
+                <span className="v mono">{state.one_wire.scratchpad.map((b) => b.toString(16).padStart(2, "0")).join(" ")}</span>
+                <span className="k">CRC</span>
+                <span className="v" style={{ color: state.one_wire.crc_ok ? "var(--green)" : "var(--red)" }}>
+                  {state.one_wire.crc_ok ? "valid" : "invalid"}
+                </span>
+                <span className="k">conversion</span>
+                <span className="v">{state.one_wire.conversion_ms} ms {state.one_wire.converting ? "· converting" : ""}</span>
+                <span className="k">protocol</span>
+                <span className="v">{state.one_wire.command} · {state.one_wire.phase}</span>
+                <span className="k">bus devices</span>
+                <span className="v">{state.one_wire.devices}</span>
+              </div>
+            )}
+            <div className="dim" style={{ fontSize: 10.5, marginTop: 6, lineHeight: 1.5 }}>
+              The program must bit-bang DQ. Changing the ambient value only enters the scratchpad on the next
+              CONVERT T, exactly like the real DS18B20. A 4.7 kΩ pull-up on DQ is required.
+            </div>
+          </div>
+        )}
+
+        {model === "ssd1306" && (
+          <div className="field">
+            <label>Panel</label>
+            <select
+              className="input"
+              value={Number(inst.props.height ?? man.sim?.params?.height ?? 64)}
+              onChange={(e) => setProp("height", Number(e.target.value))}
+            >
+              <option value={64}>128 × 64</option>
+              <option value={32}>128 × 32</option>
+            </select>
+          </div>
+        )}
+
+        {model === "ssd1306" && state?.protocol && (
+          <div className="kv" style={{ marginTop: 10 }}>
+            <span className="k">resolution</span>
+            <span className="v">{state.protocol.width}×{state.protocol.height}</span>
+            <span className="k">framebuffer</span>
+            <span className="v">{state.protocol.value ?? 0} pixels</span>
+            <span className="k">orientation</span>
+            <span className="v">{state.protocol.inverted ? "inverted" : "normal"}</span>
+            <span className="k">state</span>
+            <span className="v">{state.protocol.detail}</span>
+          </div>
+        )}
+
+        {model === "tm1638" && state?.protocol && (
+          <div className="field">
+            <label>Virtual keys</label>
+            <div className="row wrap">
+              {Array.from({ length: 8 }).map((_, i) => {
+                const mask = state.protocol?.values?.[0] ?? 0;
+                const down = (mask & (1 << i)) !== 0;
+                return (
+                  <button
+                    key={i}
+                    className={`btn sm${down ? " primary" : ""}`}
+                    onPointerDown={() => interact("keys", down ? mask & ~(1 << i) : mask | (1 << i))}
+                  >
+                    K{i + 1}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="dim" style={{ fontSize: 10.5, marginTop: 6 }}>
+              Keys are read by the real 0x42 scan command. DIO needs a pull-up (the module usually has one).
+            </div>
           </div>
         )}
 
@@ -695,6 +842,15 @@ function WireInspector() {
         <span className="v">{info ? fmtV(info.voltage) : "—"}</span>
         <span className="k">nodes</span>
         <span className="v">{info?.members ?? "—"}</span>
+      </div>
+      <div className="field">
+        <label>Net label</label>
+        <input
+          className="input"
+          placeholder="e.g. VREF, CLK, NODE_A"
+          value={project.schematic?.net_labels?.[`${wire.a.component}/${wire.a.terminal}`] ?? ""}
+          onChange={(e) => useStore.getState().setNetLabel(`${wire.a.component}/${wire.a.terminal}`, e.target.value)}
+        />
       </div>
       <div className="field">
         <label>Colour</label>
