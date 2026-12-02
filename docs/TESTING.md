@@ -36,16 +36,16 @@ suite requires the `pibench-analog` worker and libngspice.
 ## Result — 2 December 2026
 
 ```
-cargo test --workspace --all-targets     87 passed, 0 failed
-frontend tsc -b && vite build            PASS
-browser acceptance                       34 checks, 0 failures
+cargo test --workspace --all-targets    112 passed, 0 failed
+frontend tsc -b && vite build           PASS
+browser acceptance                      48 checks, 0 failures
 ```
 
 ## Rust suites
 
 | Suite | Tests | What it proves |
 |---|---:|---|
-| `pibench-core` lib | 11 | pin maps, catalogue integrity, gate truth tables, ALU, BCD, shift register, counter division, D FF |
+| `pibench-core` lib | 13 | pin maps, catalogue integrity, 1-Wire CRC/temperature encoding, gate truth tables, ALU, BCD, shift register, counter division, D FF |
 | `model` | 1 | physical/BCM/WiringPi maps including P5-only rejection |
 | `engine` | 4 | PWM range/duty, unsupported PWM pins, setup requirement, softPWM stop |
 | `solver` | 10 | LED current, PWM, pulls, L293D, overcurrent, conflict, breadboard buses, shorts, Pi variants |
@@ -59,7 +59,10 @@ browser acceptance                       34 checks, 0 failures
 | `advanced` | 3 | hardware PWM brightness, ISR callback, restart without stale GPIO |
 | `adversarial` | 7 | sandbox isolation, multithreaded GPIO, 2500 writes, live edit, 150-resistor netlist, throughput |
 | `pibench-import` | 4 | FZP transforms/buses, FZPZ, SVG, metadata |
-| `pibench-server` | 4 | HTTP run, save/open, export, auth, bad docs, examples |
+| `pibench-server` | 8 | HTTP run, save/open, export, auth, bad docs, clangd workspace, examples |
+| `onewire` | 8 | real C DS18B20 ROM/scratchpad/CRC/resolution/search/multi-sensor |
+| `schematic` | 4 | layout round-trip, netlist identity, block pin directions, recursion guard |
+| `examples_run` | 5 | DS18B20, multi-sensor, SSD1306, TM1638 and nested divider examples |
 
 ## Browser acceptance (48 checks)
 
