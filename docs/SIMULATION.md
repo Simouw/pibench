@@ -132,10 +132,13 @@ The engine reports, without correcting the user's circuit:
 
 ### 1-Wire timing
 
-A 1-Wire low pulse is measured from the **program's** local clock, not from
-the engine's receipt time.  The virtual WiringPi client sends `gap_us` with
-each GPIO operation; it is the time since the previous RPC returned, measured
-before this call.  The engine therefore reconstructs:
+A 1-Wire low pulse is measured from the **program's** own timing, not from the
+engine's receipt time.  The virtual WiringPi client sends `gap_us` with each
+GPIO operation.  It is the sum of the WiringPi delays the program requested
+since the previous RPC, falling back to local elapsed time when no delay was
+used.  That excludes socket latency and is immune to host preemption, which
+matters for the 3-10 us read and write-1 slots.  The engine therefore
+reconstructs:
 
 | Signal | Modelled duration |
 |---|---|

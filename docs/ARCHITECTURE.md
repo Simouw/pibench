@@ -288,9 +288,9 @@ edge stream; none of them synthesise readings.
 `crates/pibench-core/src/onewire.rs` owns one open-drain bus per DQ net.  The
 nestlist contains the DS18B20 terminals, but the bus model is driven by the
 same GPIO transitions the student program produces.  The virtual WiringPi
-client measures the local gap between consecutive RPCs (excluding socket
-latency) and sends it as `gap_us`; the bus reconstructs reset, write and read
-slots from those gaps.  Slaves only pull low; the external pull-up resistor
+client sends the WiringPi delay requested since the previous RPC (or local
+elapsed time when no delay was used) as `gap_us`; the bus reconstructs reset,
+write and read slots from those gaps without IPC or scheduling jitter.  Slaves only pull low; the external pull-up resistor
 supplies the idle high level, so a missing pull-up and a missing device are
 genuine electrical outcomes rather than special cases.
 

@@ -97,9 +97,11 @@ GPIO, filesystem, credential, device or network access.
 
 ## Timing metadata and protocol-level use
 
-The virtual client adds a `gap_us` field to every GPIO RPC.  It is measured
-locally between the completion of the previous RPC and the start of the current
-one, so it excludes the Unix-socket round trip.  The engine uses it only for
+The virtual client adds a `gap_us` field to every GPIO RPC.  It is the sum of
+`delay()`/`delayMicroseconds()` time requested since the previous RPC, falling
+back to local elapsed time when the program used no WiringPi delay.  It
+therefore excludes the Unix-socket round trip and remains correct when the host
+preempts the process during a 3 us read slot.  The engine uses it only for
 timing-sensitive bus models; ordinary GPIO semantics are unchanged.
 
 This is what makes 1-Wire practical through ordinary WiringPi code:
