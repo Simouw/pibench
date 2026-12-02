@@ -1,117 +1,105 @@
 # Known limitations
 
-PiBench V0 is honest about what it does not do.  Nothing in this list is silently
-ignored: unsupported APIs and visual-only parts produce diagnostics.
+PiBench is explicit about what is not modelled.  Unsupported behaviour produces
+a diagnostic; it is never silently replaced with a successful result.
 
 ## Simulation
 
-* **Logic-level only.** No analog SPICE, no capacitors, inductors, diodes other
-  than LEDs, transistors, op-amps or transmission lines.
-* **No transient analysis.** The solver is quasi-static; voltages settle
-  instantly within a step.  There is no RC charging, ringing or propagation
-  delay.
-* **PWM is modelled as a duty cycle.** LED brightness and motor speed use the
-  peak drive multiplied by duty; reported voltages are averages.  Simultaneous
-  PWM sources with different phases are not modelled separately.
-* **Motor model has no inertia or back-EMF.** Speed follows voltage
-  immediately; there is no acceleration curve, stall current or mechanical
-  load.
-* **L293D is behavioural.** Fixed 1.4 V drop and 0.5 Ω output resistance, no
-  thermal shutdown, no flyback diodes, no current limit.
-* **LED model is piecewise linear.** Forward voltage and series resistance are
-  fixed per part; no temperature or binning effects.
-* **Battery is ideal-ish.** 6 V with 0.3 Ω; no discharge curve.
-* **Wires are ideal.** No resistance, inductance or maximum current.
-* **No multi-board circuits.** One Raspberry Pi per project.
-* **Only the 40-pin header.** BCM 28–31 (P5) are unavailable and are reported
-  as such.
-* **One program at a time.** A second connection is not served.
-* **Electrical checks are heuristics.** Overcurrent is inferred from source
-  resistance; the model does not simulate destruction.
-
-## Peripherals
-
-* I2C, SPI, serial, 1-Wire, tone output and GPIO clock output are not
-  simulated.  Their headers exist where useful and every call produces a
-  runtime diagnostic; some less common APIs are not declared and fail to link
-  explicitly.
-* `analogRead`/`analogWrite` are not implemented (no ADC/DAC model).
-* No camera, display, audio or USB.
+* **Digital logic is quasi-static.**  Gates have zero propagation delay;
+  sequential devices are edge triggered.  There is no gate-level timing,
+  setup/hold analysis or wire delay.
+* **Analog uses segmented transients.**  The ngspice worker runs 1–20 ms
+  segments and carries capacitor voltage / inductor current between them.  It
+  is not a continuous transient solver; internal semiconductor charge state is
+  re-established each segment.
+* **PWM is a duty-cycle model.**  The electrical solver reports average
+  voltages; it does not synthesise a 20 kHz waveform per edge.  A polling
+  `digitalRead` of a PWM pin sees the average.
+* **Servo decoding assumes the configured PWM frequency.**  SoftPWM is 100 Hz;
+  hardware PWM frequency comes from range/clock.  A servo needs a 50 Hz frame.
+* **Stepper model** tracks the documented half-step phase sequence; it does not
+  model torque, pull-in/pull-out or mechanical resonance.
+* **Relay model** uses a voltage-controlled switch with pickup/dropout
+  hysteresis; contact bounce and coil inductance are not modelled.
+* **Motor model** is voltage-based with a deadband.  There is no inertia,
+  back-EMF, winding inductance, friction, load or thermal model.
+* **Battery** is a voltage source with series resistance; no discharge curve.
+* **Wires and breadboard contacts are ideal.**
+* **One Raspberry Pi per project**; the 40-pin header is simulated; BCM 28–31
+  (P5-only) are unavailable.
+* **No schematic view.**  The breadboard canvas is the editor; the same netlist
+  could drive a schematic renderer in a future release.
 
 ## Components
 
-* The V0 library has ten parts.  Fritzing parts can be imported, but imported
-  parts are **visual-only** until a simulation model is written.
-* The resistor artwork shows fixed colour bands; the simulated value is the
-  `ohms` property.
-* Breadboard connections require explicit wires to holes; component legs are
-  not auto-inserted when dropped on the board.
-* The Pi 4B's seven test points are hidden.
-* Component rotation is limited to 0/90/180/270 degrees.
+* DHT11/DHT22, DS18B20 1-Wire, HX711/load cells, WS2812B, LED matrices, TM1637,
+  parallel HD44780, matrix-keypad scanning and multi-gate 74HC packages are not
+  implemented and are not advertised as functional.
+* The SSD1306 stores a real framebuffer but the current UI reports its pixel
+  count/state rather than rendering the bitmap.
+* The PCF8574 read path returns the output latch; it does not model a pin being
+  externally forced low.
+* The MCP23017 interrupt registers are not implemented (GPIO/IODIR/OLAT/GPPU
+  are).
+* The LM358/LM393 behavioural models clip to the supply rails with ideal
+  diodes; they do not model slew rate, input bias current or output stage
+  saturation voltage precisely.
+* The 555 timer model is not shipped: its catalogue entry exists, but no
+  manifest is advertised until the behavioural kernel is validated.
+* Imported Fritzing parts remain visual-only until a simulation model is added.
 
-## Editor and UI
+## Protocols
 
-* Wires are routed as smooth curves; manual routing points are stored but not
-  editable in V0.
-* Multi-selection is shift-click; there is no rubber-band selection.
-* No copy/paste or alignment tools.
-* Undo history is in-memory and capped at 80 steps; it is not persisted.
-* The GPIO event history is populated while the panel is open (the engine keeps
-  a 65 536-edge ring; the UI shows a 2 s window and accumulates a longer list
-  client-side).
-* The analyser draws PWM from the configured frequency/duty instead of storing
-  every edge.
+* I2C/SPI transactions are delivered as bus events when the wiringPi API is
+  called.  Bus pins are checked for wiring, but bit-level bus arbitration,
+  clock stretching, multi-master and electrical bus capacitance are not
+  modelled.
+* UART is a virtual peer (terminal), not a physical UART line model.  Framing
+  errors and baud-rate mismatch between two external devices are not simulated.
+* There is no 1-Wire implementation.
+
+## Instruments
+
+* The DMM supports DC voltage, AC RMS from the recent analog trace, branch
+  current, resistance, continuity, an approximate diode test and power.
+  It does not model probe burden voltage, input impedance or autoranging.
+* Resistance/continuity use a dedicated unpowered measurement solve; a real
+  ohmmeter in a powered circuit can be damaged, while PiBench zeroes sources
+  for the measurement.
+* Energy integration and battery autonomy are not provided as measured values.
+* The oscilloscope has cursors, min/max/peak-to-peak/RMS/frequency/duty, CSV,
+  single acquisition and edge trigger.  It is not a sampling oscilloscope and
+  cannot show a PWM carrier above the engine's step rate.
+* Logic analyser decoding covers SPI mode 0, I2C and UART 8N1 from the recorded
+  edge stream; other decoders are not integrated.
+* There is no circuit image export or waveform archive beyond CSV.
+
+## Reusable blocks
+
+* Blocks are electrically real: instances are expanded into the same netlist,
+  including nested blocks.
+* Editing is done by detaching a block instance, editing the resulting
+  components, and encapsulating them again.  A dedicated block-editor canvas is
+  future work.
+* Interactions with components *inside* a block while it is instantiated are not
+  exposed; detach to interact with internal pots/buttons.
 
 ## Runtime and platform
 
-* Arch Linux is the target and the tested platform.  Other Linux distributions
-  with the same libraries should work.
+* Arch Linux is the tested platform.  Other Linux systems with the same
+  libraries should work.
 * The sandbox requires bubblewrap and unprivileged user namespaces.  Without
-  them PiBench falls back to rlimits only and reports `sandbox: false`; this is
-  not suitable for untrusted code.
-* The compiler and the program are limited to 2 GiB address space, 256 file
-  descriptors and 64 MiB output files.  A program that needs more is killed.
-* Programs are not accelerated: a `delay(1000)` takes one second of wall time.
-* A single `digitalRead` of a PWM signal returns the time-averaged level and is
-  reported as indeterminate around 50 % — as with a real polling read.
-* No root, no host GPIO, no network.  `/proc` and `/dev` inside the sandbox are
-  namespace-local; `/sys` is not mounted.
+  them PiBench falls back to rlimits and reports `sandbox: false`; this is not
+  suitable for untrusted code.
+* Compiler and program limits: 2 GiB address space, 256 file descriptors,
+  64 MiB output files, 120 s compile timeout.
+* Programs run in real time.
+* No Python (gpiozero/RPi.GPIO/pigpio/libgpiod), clangd or GDB integration.
+* No physical GPIO, SSH, SFTP, remote deployment, Arduino/ESP32/STM32 or
+  robotics environment.  The deferred 2D/3D environment is not implemented.
 
-## Project and packaging
+## Packaging
 
-* A `.pibench` file association / double-click open is not registered; projects
-  are opened from the in-app dialog.
-* The Tauri bundle produced by `cargo tauri build` needs the resource layout
-  documented in INSTALL.md; the recommended deployment is `scripts/install.sh`.
-* Imported parts are session-local: the in-memory library is not rescanned from
-  `$DATA/components` on restart.  The CLI importer is the supported way to add
-  persistent, simulatable parts.
-
-## Licensing
-
-* Application code is GPL-3.0-or-later; Fritzing artwork is CC BY-SA 3.0.
-  Redistribution must keep the attribution and share-alike terms for the
-  artwork.  See [THIRD_PARTY.md](../THIRD_PARTY.md).
-
-
-## V1 additions
-
-* Hybrid analog uses **segmented** transient runs with node-state carry-over,
-  not a continuous transient solver.  Internal device state is re-established
-  each segment.
-* Analog accuracy is validated only for RC (0.15 %), a 1N4001, a 3.6 V Zener,
-  a 10 kΩ potentiometer and 10 Hz signal sources; no quantitative claim is made
-  for the NPN beyond model plausibility.
-* No AC/DC sweep, noise, distortion, temperature or convergence-recovery UI.
-* Signal sources are sampled at the engine step (~2 ms), not native SPICE
-  sources; high-frequency signals are limited.
-* Changing a capacitor/diode/transistor value or the circuit topology reloads
-  the analog netlist; capacitor voltages are retained by component id, other
-  internal states are not.
-* The analog backend requires libngspice (`/usr/lib/libngspice.so`,
-  `PIBENCH_NGSPICE_LIB`, or `vendor/ngspice` fetched by
-  `scripts/setup-analog.sh`).  Without it, analog parts are reported unavailable
-  and digital components continue in fallback mode.
-* The V1 brief's protocol, advanced motor, full catalogue, Python/GDB,
-  multi-exercise and schematic-view items are **not implemented**; see
-  [V1-STATUS.md](V1-STATUS.md).
+* The Tauri bundle needs the resource layout in INSTALL.md; the supported
+  deployment is `scripts/install.sh` / release bundles.
+* Imported parts are session-local until written into the component library.

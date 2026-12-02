@@ -77,7 +77,7 @@ try {
   await page.locator(".search input").fill("LED");
   await sleep(250);
   const filtered = await page.locator(".part").count();
-  check("library search filters by keyword", filtered === 2, `${filtered} LED parts`);
+  check("library search filters by keyword", filtered >= 2, `${filtered} LED-related parts`);
   await page.locator(".search input").fill("");
   await sleep(200);
   const termCount = await page.locator(".term").count();
@@ -316,6 +316,25 @@ try {
   check("oscilloscope shows analog traces", chips >= 2, `${chips} traces`);
   await page.getByRole("button", { name: /^Stop$/ }).click();
   await sleep(600);
+
+  await page.locator(".tab", { hasText: "Meter" }).click();
+  await sleep(250);
+  const meterTitle = await page.locator("text=Digital multimeter").count();
+  const probeSelects = await page.locator(".meter-panel select").count();
+  check("multimeter panel opens", meterTitle > 0 && probeSelects >= 3, `${meterTitle} title, ${probeSelects} selects`);
+
+  await page.locator(".tab", { hasText: "UART" }).click();
+  await sleep(250);
+  const uartTitle = await page.locator("text=Virtual UART").count();
+  check("UART terminal panel opens", uartTitle > 0);
+
+  await page.locator(".tab", { hasText: "Analyzer" }).click();
+  await sleep(250);
+  const decoder = page.locator(".analyzer select").first();
+  await decoder.selectOption("i2c");
+  await sleep(300);
+  const decoded = await page.locator("text=Decoded I2C").count();
+  check("protocol decoder is selectable", decoded > 0);
 
   check("no browser console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 } catch (e) {

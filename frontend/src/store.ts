@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { api, ApiError } from "./api";
 import type {
+  BlockDef,
+  BlockPort,
   BuildDiagnostic,
   ComponentManifest,
   DockTab,
@@ -122,6 +124,8 @@ interface Store {
   removeFile: (name: string) => void;
   setActiveFile: (name: string) => void;
   addManifest: (m: ComponentManifest) => void;
+  encapsulateSelection: (name: string) => void;
+  detachBlock: (instanceId: string) => void;
 }
 
 let syncTimer: number | undefined;
@@ -154,6 +158,41 @@ async function pushProject(p: Project) {
 function scheduleSync(p: Project) {
   if (syncTimer) window.clearTimeout(syncTimer);
   syncTimer = window.setTimeout(() => void pushProject(p), 140);
+}
+
+export function blockManifest(def: BlockDef): ComponentManifest {
+  const n = Math.max(1, def.terminals.length);
+  return {
+    id: `block:${def.id}`,
+    name: def.name || def.id,
+    category: "Blocks",
+    keywords: ["block", "reusable", "hierarchical"],
+    description: def.description || "Reusable circuit block",
+    image: "",
+    width: def.width,
+    height: def.height,
+    body: [def.width / 2, def.height / 2],
+    terminals: def.terminals.map((p, i) => ({
+      id: p.id,
+      label: p.label || p.id,
+      name: p.label || p.id,
+      x: 4,
+      y: 18 + (i * (def.height - 36)) / Math.max(1, n - 1),
+      kind: "pin" as const,
+    })),
+    buses: [],
+    sim: { model: "block", params: { block: def.id } },
+    properties: { block: def.id },
+  };
+}
+
+function withBlockManifests(
+  project: Project,
+  manifests: Record<string, ComponentManifest>
+): Record<string, ComponentManifest> {
+  const out = { ...manifests };
+  for (const b of project.blocks ?? []) out[`block:${b.id}`] = blockManifest(b);
+  return out;
 }
 
 export const useStore = create<Store>((set, get) => ({
@@ -198,6 +237,7 @@ export const useStore = create<Store>((set, get) => ({
       ]);
       const manifests: Record<string, ComponentManifest> = {};
       for (const m of lib.manifests) manifests[m.id] = m;
+      Object.assign(manifests, withBlockManifests(project, manifests));
       set({
         libraryIndex: lib.index,
         manifests,
@@ -303,7 +343,8 @@ export const useStore = create<Store>((set, get) => ({
       const history = get().history.concat(clone(prev)).slice(-80);
       set({ history, future: [] });
     }
-    set({ project: p });
+    const manifests = withBlockManifests(p, get().manifests);
+    set({ project: p, manifests });
     if (opts?.sync !== false) scheduleSync(p);
   },
 
@@ -570,6 +611,7 @@ export const useStore = create<Store>((set, get) => ({
       const p = await api.openProject(id);
       set({
         project: p,
+        manifests: withBlockManifests(p, get().manifests),
         history: [],
         future: [],
         selection: { components: [], wires: [] },
@@ -599,6 +641,7 @@ export const useStore = create<Store>((set, get) => ({
       const created = await api.defaultProject();
       set({
         project: created,
+        manifests: withBlockManifests(created, get().manifests),
         history: [],
         future: [],
         selection: { components: [], wires: [] },
@@ -684,6 +727,129 @@ export const useStore = create<Store>((set, get) => ({
     get().mutate((p) => {
       p.source.active = name;
     });
+  },
+
+  encapsulateSelection: (name) => {
+    const { project, selection } = get();
+    if (!project) return;
+    const inside = new Set(selection.components);
+    if (!inside.size) {
+      get().setToast({ kind: "error", message: "Select at least one component to encapsulate" });
+      return;
+    }
+    const id = uid("block");
+    const parts = project.components.filter((c) => inside.has(c.id));
+    const internalWires = project.wires.filter(
+      (w) => inside.has(w.a.component) && inside.has(w.b.component)
+    );
+    const ports: BlockPort[] = [];
+    const portFor = new Map<string, string>(); // "comp/term" -> port id
+    const rewritten = project.wires.map((w) => {
+      const aIn = inside.has(w.a.component);
+      const bIn = inside.has(w.b.component);
+      if (aIn && bIn) return w;
+      if (!aIn && !bIn) return w;
+      const inner = aIn ? w.a : w.b;
+      const key = `${inner.component}/${inner.terminal}`;
+      let pid = portFor.get(key);
+      if (!pid) {
+        pid = `p${ports.length}`;
+        portFor.set(key, pid);
+        ports.push({
+          id: pid,
+          label: `P${ports.length}`,
+          internal_component: inner.component,
+          internal_terminal: inner.terminal,
+        });
+      }
+      return aIn
+        ? { ...w, a: { component: id, terminal: pid } }
+        : { ...w, b: { component: id, terminal: pid } };
+    });
+    const xs = parts.map((c) => c.x);
+    const ys = parts.map((c) => c.y);
+    const bx = Math.min(...xs);
+    const by = Math.min(...ys);
+    const def: BlockDef = {
+      id,
+      name: name || "Circuit block",
+      description: `Reusable block of ${parts.length} components`,
+      width: 120,
+      height: Math.max(70, 30 + ports.length * 18),
+      terminals: ports,
+      components: parts.map((c) => ({ ...c, props: { ...c.props } })),
+      wires: internalWires.map((w) => ({ ...w })),
+    };
+    const instance = {
+      id: uid("blk"),
+      part: `block:${id}`,
+      x: bx,
+      y: by,
+      rotation: 0,
+      label: def.name,
+      props: {},
+    };
+    get().mutate(
+      (p) => {
+        p.blocks = [...(p.blocks ?? []), def];
+        p.components = p.components.filter((c) => !inside.has(c.id)).concat(instance);
+        p.wires = rewritten;
+      },
+      { history: true }
+    );
+    const manifests = { ...get().manifests, [instance.part]: blockManifest(def) };
+    set({
+      manifests,
+      selection: { components: [instance.id], wires: [] },
+      rightTab: "inspector",
+    });
+    get().setToast({ kind: "success", message: `Created block “${def.name}”` });
+  },
+
+  detachBlock: (instanceId) => {
+    const project = get().project;
+    if (!project) return;
+    const inst = project.components.find((c) => c.id === instanceId);
+    if (!inst || !inst.part.startsWith("block:")) return;
+    const blockId = inst.part.slice(6);
+    const def = (project.blocks ?? []).find((b) => b.id === blockId);
+    if (!def) return;
+    const idMap = new Map<string, string>();
+    const comps = def.components.map((c) => {
+      const nid = uid(c.part.replace(/[^a-z0-9]/gi, "").slice(0, 6) || "c");
+      idMap.set(c.id, nid);
+      return { ...c, id: nid, props: { ...c.props } };
+    });
+    const wires = def.wires.map((w) => ({
+      ...w,
+      id: uid("w"),
+      a: { ...w.a, component: idMap.get(w.a.component) ?? w.a.component },
+      b: { ...w.b, component: idMap.get(w.b.component) ?? w.b.component },
+    }));
+    const portMap = new Map(def.terminals.map((p) => [p.id, p]));
+    const external = project.wires.map((w) => {
+      const fix = (ep: typeof w.a) => {
+        if (ep.component !== instanceId) return ep;
+        const port = portMap.get(ep.terminal);
+        if (!port) return ep;
+        return {
+          component: idMap.get(port.internal_component) ?? port.internal_component,
+          terminal: port.internal_terminal,
+        };
+      };
+      return { ...w, a: fix(w.a), b: fix(w.b) };
+    });
+    get().mutate(
+      (p) => {
+        p.components = p.components
+          .filter((c) => c.id !== instanceId)
+          .concat(comps.map((c) => ({ ...c, x: c.x + inst.x, y: c.y + inst.y })));
+        p.wires = external.concat(wires);
+      },
+      { history: true }
+    );
+    set({ selection: { components: comps.map((c) => c.id), wires: [] } });
+    get().setToast({ kind: "info", message: `Detached “${def.name}” — edit and encapsulate again` });
   },
 
   addManifest: (m) => {

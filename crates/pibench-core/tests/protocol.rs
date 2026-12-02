@@ -489,3 +489,138 @@ fn mpu6050_reports_identity_and_interactive_orientation() {
     println!("MPU6050 ax={ax}");
     assert!((ax as f64 - 8192.0).abs() < 400.0, "ax {ax}");
 }
+
+#[test]
+fn bit_banged_tm1638_shows_digits_from_real_c() {
+    let mut p = Project::default();
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("vcc", "vcc-3v3"),
+        inst("gnd", "ground"),
+        inst("tm", "tm1638"),
+    ];
+    p.wires = vec![
+        w(("tm", "vdd"), ("vcc", "vcc")),
+        w(("tm", "gnd"), ("gnd", "gnd")),
+        w(("tm", "stb"), ("pi", "phys15")),
+        w(("tm", "clk"), ("pi", "phys11")),
+        w(("tm", "dio"), ("pi", "phys13")),
+    ];
+    p.source.files.clear();
+    p.source.files.insert(
+        "main.c".into(),
+        r#"#include <wiringPi.h>
+static void send(unsigned char b) {
+  for (int i = 0; i < 8; i++) {
+    digitalWrite(2, (b >> i) & 1);
+    digitalWrite(0, HIGH);
+    digitalWrite(0, LOW);
+  }
+}
+int main(void) {
+  wiringPiSetup();
+  pinMode(0, OUTPUT);  /* CLK  */
+  pinMode(3, OUTPUT);  /* STB  */
+  pinMode(2, OUTPUT);  /* DIO  */
+  digitalWrite(3, LOW);
+  send(0x40);          /* auto-increment write */
+  send(0xC0);          /* grid address 0 */
+  send(0x06);          /* digit 1: segments b+c */
+  for (int i = 0; i < 15; i++) send(0x00);
+  digitalWrite(3, HIGH);
+  delay(3000);
+  return 0;
+}
+"#
+        .into(),
+    );
+    p.source.active = "main.c".into();
+    let (engine, bus) = start_engine(&p);
+    let runtime = Runtime::new(engine.clone(), bus.clone());
+    runtime.start(p).expect("start");
+    let deadline = Instant::now() + Duration::from_secs(20);
+    let mut text = None;
+    while Instant::now() < deadline {
+        if let Some(r) = engine
+            .current()
+            .components
+            .get("tm")
+            .and_then(|c| c.protocol.clone())
+        {
+            if r.text
+                .as_deref()
+                .map(|t| t.trim_start().starts_with('1'))
+                .unwrap_or(false)
+            {
+                text = r.text.clone();
+                break;
+            }
+        }
+        if matches!(runtime.status().phase, RunPhase::Failed) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(15));
+    }
+    let st = runtime.status();
+    runtime.stop();
+    assert!(st.build_ok, "build failed: {:?}", st.build);
+    assert!(text.is_some(), "TM1638 did not decode digit 1: {text:?}");
+}
+
+#[test]
+fn mcp23017_output_latch_drives_a_pin() {
+    let mut p = Project::default();
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("gnd", "ground"),
+        inst("exp", "mcp23017"),
+        ohms("r1", "resistor", 220.0),
+        inst("led", "led-5mm-red"),
+    ];
+    p.wires = vec![
+        w(("exp", "io0"), ("r1", "a")),
+        w(("r1", "b"), ("led", "anode")),
+        w(("led", "cathode"), ("gnd", "gnd")),
+        w(("exp", "sda"), ("pi", "phys3")),
+        w(("exp", "scl"), ("pi", "phys5")),
+        w(("exp", "vdd"), ("pi", "phys1")),
+        w(("exp", "gnd"), ("gnd", "gnd")),
+    ];
+    let (engine, _bus) = start_engine(&p);
+    std::thread::sleep(Duration::from_millis(50));
+    let fd = 0x20;
+    engine
+        .ipc(Op::I2cWriteReg8 {
+            fd,
+            reg: 0x00,
+            value: 0x00,
+        })
+        .expect("iodir a");
+    engine
+        .ipc(Op::I2cWriteReg8 {
+            fd,
+            reg: 0x01,
+            value: 0x00,
+        })
+        .expect("iodir b");
+    engine
+        .ipc(Op::I2cWriteReg8 {
+            fd,
+            reg: 0x12,
+            value: 0x01,
+        })
+        .expect("gpio a");
+    std::thread::sleep(Duration::from_millis(50));
+    let snap = engine.current();
+    let b = snap
+        .components
+        .get("led")
+        .and_then(|c| c.led.as_ref())
+        .map(|l| l.brightness)
+        .unwrap_or(0.0);
+    assert!(b > 0.1, "MCP23017 IO0 did not light the LED: {b}");
+    let read = engine
+        .ipc(Op::I2cReadReg8 { fd, reg: 0x12 })
+        .expect("read gpio");
+    assert_eq!(read & 1, 1);
+}

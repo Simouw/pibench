@@ -59,6 +59,7 @@ fn hardware_pwm_scales_led_brightness() {
     let mut half = 0.0f64;
     let mut zero = 1.0f64;
     let mut freq = 0.0f64;
+    let mut last_phase = String::new();
     let deadline = Instant::now() + Duration::from_secs(25);
     while Instant::now() < deadline {
         while let Ok(ev) = rx.try_recv() {
@@ -69,6 +70,11 @@ fn hardware_pwm_scales_led_brightness() {
                     }
                 }
             }
+        }
+        if phase != last_phase {
+            last_phase = phase.clone();
+            // let the 25 ms snapshot throttle publish the settled duty
+            std::thread::sleep(Duration::from_millis(50));
         }
         let snap = engine.current();
         let b = snap

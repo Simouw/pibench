@@ -210,3 +210,73 @@ Engine thread ── JSON stdio ── pibench-analog (separate process)
   UI frame rate); snapshots remain throttled to 25 ms.
 * A 1 ms write-coalescing window prevents a tight GPIO loop from paying one
   full solve+publish per write (2500 writes: 12.7 s -> 4 ms in the probe).
+
+
+## Component architecture (PiBench expansion)
+
+```
+manifest.json ──▶ catalog registry ──▶ kernel
+   │                 │                  ├─ analog stamp (ngspice)
+   │                 │                  ├─ digital evaluation
+   │                 │                  ├─ protocol transaction
+   │                 │                  └─ interactive state
+   └─ terminals, pin_types, limits, capability, parameters, schematic
+```
+
+* `crates/pibench-proto/src/manifest.rs` owns the declarative format.
+* `crates/pibench-core/src/catalog.rs` is the single list of registered models
+  and validates every bundled manifest at load.
+* `circuit.rs` holds typed electrical configurations; `digital.rs` and
+  `protocol.rs` hold their own kernels.  The dispatcher is deliberately one
+  match per domain, so the electrical behaviour remains auditable.
+* `scripts/gen-components.py` generates the PiBench artwork and manifests;
+  Fritzing imports remain separate and visual-only until modelled.
+
+## Hierarchical blocks
+
+`block.rs` expands a block instance before `Netlist::build`:
+
+* internal component ids are prefixed with the instance path;
+* internal wires are rewritten;
+* each port becomes a wire between the block shell terminal and the internal
+  terminal;
+* nesting recurses with a cycle/depth guard;
+* the shell keeps a dynamic manifest so wires can terminate on it.
+
+The expanded project is a normal flat circuit, so analog, digital and protocol
+kernels need no knowledge of blocks.  The UI keeps the unexpanded project for
+editing; the engine stores the expanded form for simulation.
+
+## Protocol devices
+
+`protocol.rs` implements I2C/SPI/UART device kernels.  A transaction updates
+device state, then `sync_outputs` writes digital/analog/PWM drives for the next
+electrical solve.  ADC channels read the solved net voltages.  Bit-banged
+protocols are decoded from GPIO write events:
+
+* 74HC595: DS is sampled on SHCP rising, latched on STCP rising.
+* TM1638: STB frames a command/data stream, bits sampled on CLK rising.
+
+This keeps the API path (`wiringPiSPIDataRW`) and the bit-banged path
+electrically consistent.
+
+## Timing and coalescing
+
+`Engine::DigitalWrite` marks the state dirty and records an analyser edge.  If
+any ISR or edge-triggered digital component exists (`edge_sensitive()`), it
+settles immediately; otherwise the 1 ms quiet window coalesces redundant writes.
+This preserves short pulses without paying a full solve per write in circuits
+that cannot observe them.
+
+## Instruments
+
+`/api/measure` routes to `Engine::measurement`:
+
+* voltage/power use the solved nets;
+* current uses the component's branch model;
+* resistance/continuity build a separate passive network with sources zeroed
+  and inject 1 mA, exactly like an ohmmeter;
+* diode test uses the modelled forward drop.
+
+The DMM, scope and analyzer are UI clients of these APIs and of the recorded
+edge stream; none of them synthesise readings.

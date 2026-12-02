@@ -480,6 +480,8 @@ pub fn router(state: AppState) -> Router {
         .route("/run", post(run_route))
         .route("/stop", post(stop_route))
         .route("/interact", post(interact_route))
+        .route("/measure", post(measure_route))
+        .route("/uart", post(uart_route))
         .route("/export/source", get(export_source))
         .route("/export/report", get(export_report))
         .route("/import", post(import_part))
@@ -615,6 +617,8 @@ fn validate(project: &Project, library: &Library) -> Vec<Diagnostic> {
         ));
         return diags;
     }
+    let mut manifests = library.manifests.clone();
+    pibench_core::block::install_manifests(project, &mut manifests);
     let mut ids = std::collections::HashSet::new();
     for c in &project.components {
         if !ids.insert(c.id.clone()) {
@@ -623,7 +627,7 @@ fn validate(project: &Project, library: &Library) -> Vec<Diagnostic> {
                 format!("duplicate component id '{}'", c.id),
             ));
         }
-        if !library.manifests.contains_key(&c.part) {
+        if !manifests.contains_key(&c.part) {
             diags.push(
                 Diagnostic::error(
                     "unknown-part",
@@ -658,7 +662,7 @@ fn validate(project: &Project, library: &Library) -> Vec<Diagnostic> {
                 ));
                 continue;
             };
-            let Some(man) = library.manifests.get(&c.part) else {
+            let Some(man) = manifests.get(&c.part) else {
                 continue;
             };
             if !man.terminals.iter().any(|t| t.id == ep.terminal) {
@@ -724,8 +728,11 @@ async fn validate_project_route(
         .iter()
         .all(|d| d.severity != pibench_core::Severity::Error)
     {
-        let nl = Netlist::build(&project, &s.library.manifests);
-        let circuit = Circuit::build(&project, &s.library.manifests, nl);
+        let mut manifests = s.library.manifests.clone();
+        pibench_core::block::install_manifests(&project, &mut manifests);
+        let expanded = pibench_core::block::expand(&project);
+        let nl = Netlist::build(&expanded, &manifests);
+        let circuit = Circuit::build(&expanded, &manifests, nl);
         diags.extend(circuit.diagnostics);
     }
     Json(serde_json::json!({ "diagnostics": diags }))
@@ -870,6 +877,37 @@ struct InteractReq {
     action: String,
     #[serde(default)]
     value: Option<f64>,
+}
+
+#[derive(Deserialize)]
+struct MeasureReq {
+    mode: String,
+    a: pibench_core::engine::Probe,
+    b: pibench_core::engine::Probe,
+}
+
+async fn measure_route(State(s): State<AppState>, Json(req): Json<MeasureReq>) -> Response {
+    match s.engine.measure(&req.mode, req.a, req.b) {
+        Ok(m) => Json(m).into_response(),
+        Err(e) => (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": e })),
+        )
+            .into_response(),
+    }
+}
+
+#[derive(Deserialize)]
+struct UartReq {
+    data: String,
+}
+
+async fn uart_route(
+    State(s): State<AppState>,
+    Json(req): Json<UartReq>,
+) -> Json<serde_json::Value> {
+    s.engine.uart_input(req.data.as_bytes());
+    Json(serde_json::json!({ "ok": true }))
 }
 
 async fn interact_route(

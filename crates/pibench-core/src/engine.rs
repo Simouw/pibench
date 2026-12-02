@@ -295,6 +295,21 @@ pub struct IsrReg {
     pub last_fire_us: u64,
 }
 
+#[derive(Debug, Clone, Serialize, serde::Deserialize)]
+pub struct Probe {
+    pub component: String,
+    pub terminal: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Measurement {
+    pub mode: String,
+    pub value: f64,
+    pub unit: String,
+    pub detail: String,
+    pub valid: bool,
+}
+
 /// Result of an IPC operation: an integer value plus an optional byte payload.
 #[derive(Debug, Clone, Default)]
 pub struct OpResult {
@@ -320,6 +335,13 @@ pub enum Cmd {
     ClearDiagnostics,
     /// Inject bytes into the virtual UART receive buffer.
     UartInput(Vec<u8>),
+    /// Multimeter measurement between two component terminals.
+    Measure {
+        mode: String,
+        a: Probe,
+        b: Probe,
+        reply: Sender<Result<Measurement, String>>,
+    },
 }
 
 #[derive(Clone)]
@@ -363,6 +385,20 @@ impl EngineHandle {
 
     pub fn post(&self, cmd: Cmd) {
         let _ = self.tx.send(cmd);
+    }
+
+    pub fn measure(&self, mode: &str, a: Probe, b: Probe) -> Result<Measurement, String> {
+        let (tx, rx) = crossbeam_channel::bounded(1);
+        self.tx
+            .send(Cmd::Measure {
+                mode: mode.to_string(),
+                a,
+                b,
+                reply: tx,
+            })
+            .map_err(|_| "simulation engine stopped".to_string())?;
+        rx.recv_timeout(Duration::from_secs(3))
+            .map_err(|_| "engine did not answer the measurement".to_string())?
     }
 
     pub fn uart_input(&self, bytes: &[u8]) {
@@ -441,6 +477,8 @@ pub struct Engine {
     analog_trace_nets: Vec<u32>,
     digital: DigitalState,
     protocol: crate::protocol::ProtocolState,
+    expanded: Project,
+    manifests: FxHashMap<String, Arc<pibench_proto::ComponentManifest>>,
     /// Bytes waiting to be read by the program (injected from the UART panel).
     serial_in: VecDeque<u8>,
     /// Bytes the program has written to the virtual UART.
@@ -504,6 +542,8 @@ impl Engine {
             analog_trace_nets: Vec::new(),
             digital: DigitalState::default(),
             protocol: crate::protocol::ProtocolState::default(),
+            expanded: Project::default(),
+            manifests: FxHashMap::default(),
             serial_in: VecDeque::new(),
             serial_out: Vec::new(),
             serial_open: false,
@@ -619,6 +659,10 @@ impl Engine {
                 self.dirty = true;
                 true
             }
+            Cmd::Measure { mode, a, b, reply } => {
+                let _ = reply.send(self.measurement(&mode, &a, &b));
+                true
+            }
             Cmd::UartInput(bytes) => {
                 self.serial_in.extend(bytes);
                 self.pending_snapshot = true;
@@ -643,19 +687,20 @@ impl Engine {
     }
 
     fn rebuild(&mut self) {
-        let nl = Netlist::build(&self.project, &self.library.manifests);
+        let mut manifests = self.library.manifests.clone();
+        crate::block::install_manifests(&self.project, &mut manifests);
+        self.expanded = crate::block::expand(&self.project);
+        self.manifests = manifests;
+        let nl = Netlist::build(&self.expanded, &self.manifests);
         // map wire endpoints to nets for the inspector
         let mut net_of = FxHashMap::default();
-        for w in &self.project.wires {
-            for ep in [&w.a, &w.b] {
-                if let Some(ci) = self
-                    .project
-                    .components
-                    .iter()
-                    .position(|c| c.id == ep.component)
-                {
-                    if let Some(net) = nl.net_of(ci, &ep.terminal) {
-                        net_of.insert(format!("{}/{}", ep.component, ep.terminal), net);
+        // Every terminal has a net, connected or not: the inspector and the
+        // multimeter probes use this map, not just wire endpoints.
+        for (ci, inst) in self.expanded.components.iter().enumerate() {
+            if let Some(man) = self.manifests.get(&inst.part) {
+                for t in &man.terminals {
+                    if let Some(net) = nl.net_of(ci, &t.id) {
+                        net_of.insert(format!("{}/{}", inst.id, t.id), net);
                     }
                 }
             }
@@ -672,7 +717,7 @@ impl Engine {
             }
         }
         self.net_of = net_of;
-        self.circuit = Circuit::build(&self.project, &self.library.manifests, nl);
+        self.circuit = Circuit::build(&self.expanded, &self.manifests, nl);
         for cfg in &self.circuit.protocols {
             self.protocol.ensure(cfg);
         }
@@ -1192,6 +1237,20 @@ impl Engine {
             // Digital outputs feed the next ngspice segment.
             self.dirty = true;
         }
+    }
+
+    fn edge_sensitive(&self) -> bool {
+        !self.isrs.is_empty()
+            || self.circuit.digital.iter().any(|d| {
+                matches!(
+                    d.kind,
+                    crate::digital::DigitalKind::FF(_)
+                        | crate::digital::DigitalKind::Counter { .. }
+                        | crate::digital::DigitalKind::ShiftRegister { .. }
+                        | crate::digital::DigitalKind::SrLatch { .. }
+                        | crate::digital::DigitalKind::DLatch
+                )
+            })
     }
 
     fn trigger_sonar(&mut self, bcm: i32) {
@@ -1726,6 +1785,13 @@ impl Engine {
                 if value != 0 {
                     self.trigger_sonar(bcm);
                 }
+                // Coalescing is a performance optimisation, never a semantic
+                // change.  When an interrupt or an edge-triggered logic device
+                // could observe this transition, settle immediately so the
+                // pulse is not collapsed into the next quiet period.
+                if self.edge_sensitive() {
+                    self.settle();
+                }
                 if let Some(pn) = self.circuit.netlist.pin_net.get(&bcm).copied() {
                     let pins = &self.pins;
                     let pin_net = &self.circuit.netlist.pin_net;
@@ -2069,8 +2135,160 @@ impl Engine {
         }
     }
 
-    fn protocol_volts(&self, net: u32) -> f64 {
-        self.last.net_voltage.get(&net).copied().unwrap_or(0.0)
+    fn probe_net(&self, p: &Probe) -> Option<u32> {
+        self.net_of
+            .get(&format!("{}/{}", p.component, p.terminal))
+            .copied()
+    }
+
+    fn measurement(&mut self, mode: &str, a: &Probe, b: &Probe) -> Result<Measurement, String> {
+        self.ensure_settled();
+        let net_a = self
+            .probe_net(a)
+            .ok_or_else(|| format!("probe A ({}:{}) is not connected", a.component, a.terminal))?;
+        let net_b = self
+            .probe_net(b)
+            .ok_or_else(|| format!("probe B ({}:{}) is not connected", b.component, b.terminal))?;
+        let va = self.last.net_voltage.get(&net_a).copied().unwrap_or(0.0);
+        let vb = self.last.net_voltage.get(&net_b).copied().unwrap_or(0.0);
+        match mode {
+            "voltage" | "dc_voltage" | "v" => Ok(Measurement {
+                mode: "dc_voltage".into(),
+                value: va - vb,
+                unit: "V".into(),
+                detail: format!("net {net_a} minus net {net_b}"),
+                valid: true,
+            }),
+            "ac_voltage" | "vac" => {
+                let pts: Vec<f64> = self
+                    .analog_history
+                    .iter()
+                    .filter(|(_, n, _)| *n == net_a)
+                    .map(|(_, _, v)| *v)
+                    .collect();
+                if pts.len() < 4 {
+                    return Err("AC measurement needs an analog trace; use a signal source or a transient circuit".into());
+                }
+                let mean = pts.iter().sum::<f64>() / pts.len() as f64;
+                let rms =
+                    (pts.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / pts.len() as f64).sqrt();
+                Ok(Measurement {
+                    mode: "ac_voltage".into(),
+                    value: rms,
+                    unit: "V RMS".into(),
+                    detail: "RMS of the recent analog trace (DC component removed)".into(),
+                    valid: true,
+                })
+            }
+            "current" | "a" => {
+                if a.component != b.component {
+                    return Err("current is measured through one component: pick both probes on the same part".into());
+                }
+                let id = &a.component;
+                let (value, detail) = if let Some(r) =
+                    self.circuit.resistors.iter().find(|r| &r.component == id)
+                {
+                    ((va - vb) / r.ohms, "resistor")
+                } else if self.circuit.leds.iter().any(|l| &l.component == id) {
+                    let cur = self
+                        .last
+                        .leds
+                        .get(id)
+                        .map(|s| s.current_ma / 1000.0)
+                        .unwrap_or(0.0);
+                    (cur, "LED")
+                } else if let Some(m) = self.circuit.motors.iter().find(|m| &m.component == id) {
+                    ((va - vb) / m.rm.max(0.1), "motor")
+                } else if let Some(v) = self.circuit.varres.iter().find(|v| &v.component == id) {
+                    (
+                        (va - vb) / crate::circuit::sensor_resistance(v, &self.live),
+                        "sensor resistor",
+                    )
+                } else if let Some(r) = self.circuit.relays.iter().find(|r| &r.component == id) {
+                    ((va - vb) / r.coil_r, "relay coil")
+                } else if self.circuit.inductors.iter().any(|l| &l.component == id) {
+                    (self.analog_inds.get(id).copied().unwrap_or(0.0), "inductor")
+                } else if self.circuit.diodes.iter().any(|d| &d.component == id) {
+                    (self.last.diodes.get(id).copied().unwrap_or(0.0), "diode")
+                } else {
+                    return Err(format!("no current model for component '{id}'"));
+                };
+                Ok(Measurement {
+                    mode: "dc_current".into(),
+                    value,
+                    unit: "A".into(),
+                    detail: format!("branch current through {detail}"),
+                    valid: true,
+                })
+            }
+            "resistance" | "ohm" => {
+                let r = circuit::measure_resistance(&self.circuit, &self.live, net_a, net_b)?;
+                Ok(Measurement {
+                    mode: "resistance".into(),
+                    value: r,
+                    unit: "ohm".into(),
+                    detail: "unpowered equivalent resistance (sources zeroed)".into(),
+                    valid: r.is_finite(),
+                })
+            }
+            "continuity" => {
+                let r = circuit::measure_resistance(&self.circuit, &self.live, net_a, net_b)?;
+                Ok(Measurement {
+                    mode: "continuity".into(),
+                    value: r,
+                    unit: "ohm".into(),
+                    detail: if r < 50.0 {
+                        "closed (< 50 ohm)".into()
+                    } else {
+                        "open".into()
+                    },
+                    valid: r.is_finite(),
+                })
+            }
+            "diode" => {
+                let found = self.circuit.diodes.iter().find(|d| {
+                    (d.anode == net_a && d.cathode == net_b)
+                        || (d.anode == net_b && d.cathode == net_a)
+                });
+                if let Some(d) = found {
+                    let forward = d.anode == net_a;
+                    Ok(Measurement {
+                        mode: "diode".into(),
+                        value: if forward { d.vf } else { 0.0 },
+                        unit: "V".into(),
+                        detail: if forward {
+                            format!("forward drop of {}", d.component)
+                        } else {
+                            "reverse biased".into()
+                        },
+                        valid: true,
+                    })
+                } else {
+                    let r = circuit::measure_resistance(&self.circuit, &self.live, net_a, net_b)?;
+                    Ok(Measurement {
+                        mode: "diode".into(),
+                        value: 0.0,
+                        unit: "V".into(),
+                        detail: format!("no diode between the probes (path {r:.0} ohm)"),
+                        valid: false,
+                    })
+                }
+            }
+            "power" | "w" => {
+                if a.component != b.component {
+                    return Err("power is measured across one component".into());
+                }
+                let cur = self.measurement("current", a, b)?.value;
+                Ok(Measurement {
+                    mode: "power".into(),
+                    value: (va - vb) * cur,
+                    unit: "W".into(),
+                    detail: "instantaneous branch power".into(),
+                    valid: true,
+                })
+            }
+            other => Err(format!("unknown measurement mode '{other}'")),
+        }
     }
 
     fn ensure_settled(&mut self) {

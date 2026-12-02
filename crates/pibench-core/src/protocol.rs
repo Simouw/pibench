@@ -30,6 +30,7 @@ pub enum ProtocolKind {
     Pca9685,
     UartTerminal,
     Mpu6050,
+    Tm1638,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -37,6 +38,13 @@ pub struct BbPins {
     pub ds: u32,
     pub shcp: u32,
     pub stcp: u32,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Bb3Pins {
+    pub stb: u32,
+    pub clk: u32,
+    pub dio: u32,
 }
 
 #[derive(Debug, Clone)]
@@ -55,6 +63,7 @@ pub struct ProtocolCfg {
     pub pwm_outputs: Vec<u32>,
     pub params: serde_json::Value,
     pub bb_pins: Option<BbPins>,
+    pub bb3: Option<Bb3Pins>,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -123,6 +132,14 @@ pub enum DeviceState {
         gyro: [i16; 3],
         pointer: u8,
     },
+    Tm1638 {
+        grid: [u8; 16],
+        leds: u8,
+        started: bool,
+        shift: u8,
+        bits: u8,
+        bytes: Vec<u8>,
+    },
 }
 
 impl DeviceState {
@@ -170,6 +187,14 @@ impl DeviceState {
                 accel: [0, 0, 16384],
                 gyro: [0, 0, 0],
                 pointer: 0,
+            },
+            ProtocolKind::Tm1638 => DeviceState::Tm1638 {
+                grid: [0; 16],
+                leds: 0,
+                started: false,
+                shift: 0,
+                bits: 0,
+                bytes: Vec::new(),
             },
         }
     }
@@ -231,15 +256,6 @@ impl ProtocolState {
     }
 }
 
-fn param_u8(man: &ComponentManifest, key: &str, default: u8) -> u8 {
-    man.sim
-        .as_ref()
-        .and_then(|s| s.params.get(key))
-        .and_then(|v| v.as_u64())
-        .map(|v| v as u8)
-        .unwrap_or(default)
-}
-
 fn prop_u8(inst: &crate::model::Instance, key: &str) -> Option<u8> {
     inst.props
         .get(key)
@@ -267,6 +283,7 @@ pub fn build_cfg(
         "pca9685" => ProtocolKind::Pca9685,
         "uart_terminal" => ProtocolKind::UartTerminal,
         "mpu6050" => ProtocolKind::Mpu6050,
+        "tm1638" => ProtocolKind::Tm1638,
         _ => return None,
     };
     let address = prop_u8(inst, "address").or_else(|| {
@@ -285,10 +302,11 @@ pub fn build_cfg(
     });
     let mut outputs = Vec::new();
     let mut bb_pins = None;
+    let mut bb3 = None;
     let mut analog_inputs: Vec<Option<u32>> = Vec::new();
     let mut analog_outputs = Vec::new();
     let mut pwm_outputs = Vec::new();
-    let mut diag = |msg: String| Diagnostic::error("protocol-terminal", msg).at(component, "");
+    let diag = |msg: String| Diagnostic::error("protocol-terminal", msg).at(component, "");
     match kind {
         ProtocolKind::Pcf8574 => {
             for i in 0..8 {
@@ -343,6 +361,11 @@ pub fn build_cfg(
         }
         ProtocolKind::Ssd1306 | ProtocolKind::Lcd1602 | ProtocolKind::UartTerminal => {}
         ProtocolKind::Mpu6050 => {}
+        ProtocolKind::Tm1638 => {
+            if let (Some(stb), Some(clk), Some(dio)) = (net("stb"), net("clk"), net("dio")) {
+                bb3 = Some(Bb3Pins { stb, clk, dio });
+            }
+        }
     }
     // Bus wiring checks are warnings, not errors: a user may intentionally
     // leave a device unconnected while editing, and the diagnostic explains it.
@@ -394,6 +417,7 @@ pub fn build_cfg(
             .map(|s| s.params.clone())
             .unwrap_or_default(),
         bb_pins,
+        bb3,
     };
     Some(match d {
         None => Ok(cfg),
@@ -490,6 +514,38 @@ fn sync_outputs(cfg: &ProtocolCfg, state: &mut ProtocolState) {
     }
 }
 
+const TM_SEG: [[bool; 7]; 10] = [
+    [true, true, true, true, true, true, false],
+    [false, true, true, false, false, false, false],
+    [true, true, false, true, true, false, true],
+    [true, true, true, true, false, false, true],
+    [false, true, true, false, false, true, true],
+    [true, false, true, true, false, true, true],
+    [true, false, true, true, true, true, true],
+    [true, true, true, false, false, false, false],
+    [true, true, true, true, true, true, true],
+    [true, true, true, true, false, true, true],
+];
+
+fn tm_digit(bits: u8) -> char {
+    for (d, pat) in TM_SEG.iter().enumerate() {
+        let mut mask = 0u8;
+        for (i, on) in pat.iter().enumerate() {
+            if *on {
+                mask |= 1 << i;
+            }
+        }
+        if (bits & 0x7F) == mask {
+            return char::from_digit(d as u32, 10).unwrap_or('?');
+        }
+    }
+    if bits == 0 {
+        ' '
+    } else {
+        '?'
+    }
+}
+
 fn make_report(cfg: &ProtocolCfg, state: &ProtocolState) -> ProtocolReport {
     let kind = format!("{:?}", cfg.kind);
     let mut rep = ProtocolReport {
@@ -564,6 +620,12 @@ fn make_report(cfg: &ProtocolCfg, state: &ProtocolState) -> ProtocolReport {
         Some(DeviceState::UartTerminal) => {
             rep.detail = Some("virtual UART terminal".to_string());
         }
+        Some(DeviceState::Tm1638 { grid, leds, .. }) => {
+            let digits: String = (0..8).map(|i| tm_digit(grid[i * 2])).collect();
+            rep.text = Some(digits);
+            rep.value = Some(*leds as i64);
+            rep.detail = Some(format!("grid {:02X?}", &grid[..8]));
+        }
         Some(DeviceState::Mpu6050 { accel, gyro, .. }) => {
             rep.values = Some(vec![
                 accel[0] as i64,
@@ -636,10 +698,6 @@ pub fn i2c_transaction(
                     _ => (*config & 0xFF) as u8,
                 });
             }
-            if read_len >= 2 {
-                // wiringPi readReg16 semantics
-                out = vec![(*conversion >> 8) as u8, (*conversion & 0xFF) as u8];
-            }
         }
         DeviceState::Pcf8574 { out: latch } => {
             if let Some(b) = write.last() {
@@ -659,43 +717,23 @@ pub fn i2c_transaction(
             if !write.is_empty() {
                 *pointer = write[0];
                 let value = if write.len() >= 2 {
-                    Some(write[1])
+                    Some(write[1] as u16)
                 } else {
                     None
                 };
-                let pair = |reg: u8| reg & 0x1E;
-                match pair(*pointer) {
-                    0x00 => {
-                        if let Some(v) = value {
-                            *iodir = (*iodir & 0xFF00) | v as u16;
-                        }
+                if let Some(v) = value {
+                    match *pointer & 0x1F {
+                        0x00 => *iodir = (*iodir & 0xFF00) | v,
+                        0x01 => *iodir = (*iodir & 0x00FF) | (v << 8),
+                        0x0C => *gppu = (*gppu & 0xFF00) | v,
+                        0x0D => *gppu = (*gppu & 0x00FF) | (v << 8),
+                        // writing GPIOx updates the output latch on this part
+                        0x12 => *olat = (*olat & 0xFF00) | v,
+                        0x13 => *olat = (*olat & 0x00FF) | (v << 8),
+                        0x14 => *olat = (*olat & 0xFF00) | v,
+                        0x15 => *olat = (*olat & 0x00FF) | (v << 8),
+                        _ => {}
                     }
-                    0x02 => {
-                        if let Some(v) = value {
-                            *iodir = (*iodir & 0x00FF) | ((v as u16) << 8);
-                        }
-                    }
-                    0x04 => {
-                        if let Some(v) = value {
-                            *gppu = (*gppu & 0xFF00) | v as u16;
-                        }
-                    }
-                    0x06 => {
-                        if let Some(v) = value {
-                            *gppu = (*gppu & 0x00FF) | ((v as u16) << 8);
-                        }
-                    }
-                    0x0A => {
-                        if let Some(v) = value {
-                            *olat = (*olat & 0xFF00) | v as u16;
-                        }
-                    }
-                    0x0C => {
-                        if let Some(v) = value {
-                            *olat = (*olat & 0x00FF) | ((v as u16) << 8);
-                        }
-                    }
-                    _ => {}
                 }
             }
             // input pins read the connected nets; output pins read the latch
@@ -721,44 +759,16 @@ pub fn i2c_transaction(
             *gpio = in_bits | (*olat & !*iodir);
             for i in 0..read_len {
                 let reg = (*pointer as u16 + i as u16) & 0x1F;
-                let lo = reg & 1 == 0;
-                let base = reg & 0x1E;
-                let byte = match base {
-                    0x00 => {
-                        if lo {
-                            (*iodir & 0xFF) as u8
-                        } else {
-                            (*iodir >> 8) as u8
-                        }
-                    }
-                    0x02 => {
-                        if lo {
-                            (*iodir & 0xFF) as u8
-                        } else {
-                            (*iodir >> 8) as u8
-                        }
-                    }
-                    0x12 | 0x10 => {
-                        if lo {
-                            (*gpio & 0xFF) as u8
-                        } else {
-                            (*gpio >> 8) as u8
-                        }
-                    }
-                    0x14 | 0x16 => {
-                        if lo {
-                            (*olat & 0xFF) as u8
-                        } else {
-                            (*olat >> 8) as u8
-                        }
-                    }
-                    0x0C | 0x0E => {
-                        if lo {
-                            (*gppu & 0xFF) as u8
-                        } else {
-                            (*gppu >> 8) as u8
-                        }
-                    }
+                let byte = match reg {
+                    0x00 => (*iodir & 0xFF) as u8,
+                    0x01 => (*iodir >> 8) as u8,
+                    0x0C => (*gppu & 0xFF) as u8,
+                    0x0D => (*gppu >> 8) as u8,
+                    0x12 => (*gpio & 0xFF) as u8,
+                    0x13 => (*gpio >> 8) as u8,
+                    0x14 => (*olat & 0xFF) as u8,
+                    0x15 => (*olat >> 8) as u8,
+                    0x0E | 0x0F | 0x10 | 0x11 => 0,
                     _ => 0,
                 };
                 out.push(byte);
@@ -982,7 +992,7 @@ pub fn spi_transaction(
     }
     for cfg in matching {
         state.ensure(cfg);
-        let mut report: Option<ProtocolReport> = None;
+        let report: Option<ProtocolReport>;
         let mut latch = false;
         {
             let dev = state.devices.get_mut(&cfg.component).unwrap();
@@ -1070,6 +1080,66 @@ pub fn bitbang_pin(
 ) -> bool {
     let mut changed = false;
     for cfg in cfgs {
+        if cfg.kind == ProtocolKind::Tm1638 {
+            if let Some(bb) = cfg.bb3 {
+                state.ensure(cfg);
+                let mut latch = false;
+                {
+                    if let Some(DeviceState::Tm1638 {
+                        grid,
+                        leds,
+                        started,
+                        shift,
+                        bits,
+                        bytes,
+                    }) = state.devices.get_mut(&cfg.component)
+                    {
+                        if pin_net == bb.stb {
+                            if !level {
+                                *started = true;
+                                *shift = 0;
+                                *bits = 0;
+                                bytes.clear();
+                            } else if *started {
+                                *started = false;
+                                // first byte is the command
+                                if bytes.len() >= 2 {
+                                    let cmd = bytes[0];
+                                    if cmd & 0x40 != 0 {
+                                        let mut addr = (bytes[1] & 0x0F) as usize;
+                                        for b in &bytes[2..] {
+                                            if addr < 16 {
+                                                grid[addr] = *b;
+                                            }
+                                            addr += 1;
+                                        }
+                                    } else if cmd & 0x80 != 0 {
+                                        // display/LED control; nothing to latch
+                                    }
+                                }
+                                latch = true;
+                            }
+                        } else if pin_net == bb.clk && level && *started {
+                            *shift |= (net_level(bb.dio) as u8) << *bits;
+                            *bits += 1;
+                            if *bits == 8 {
+                                bytes.push(*shift);
+                                *shift = 0;
+                                *bits = 0;
+                            }
+                        }
+                        let _ = leds;
+                    }
+                }
+                if latch {
+                    state
+                        .reported
+                        .insert(cfg.component.clone(), make_report(cfg, state));
+                    changed = true;
+                }
+                continue;
+            }
+        }
         let Some(bb) = cfg.bb_pins else { continue };
         if cfg.kind != ProtocolKind::Shift595 {
             continue;

@@ -20,6 +20,29 @@ function lastValue(points: [number, number][]): number {
   return points.length ? points[points.length - 1][1] : 0;
 }
 
+function stats(points: [number, number][]) {
+  if (points.length < 2) return { min: 0, max: 0, pp: 0, rms: 0, freq: 0, duty: 0 };
+  const vals = points.map((p) => p[1]);
+  const min = Math.min(...vals);
+  const max = Math.max(...vals);
+  const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const rms = Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length);
+  const mid = (min + max) / 2;
+  let crossings: number[] = [];
+  for (let i = 1; i < points.length; i++) {
+    if (points[i - 1][1] <= mid && points[i][1] > mid) crossings.push(points[i][0]);
+  }
+  let freq = 0;
+  if (crossings.length >= 2) {
+    const periods = [];
+    for (let i = 1; i < crossings.length; i++) periods.push(crossings[i] - crossings[i - 1]);
+    const avg = periods.reduce((a, b) => a + b, 0) / periods.length;
+    if (avg > 0) freq = 1 / avg;
+  }
+  const above = vals.filter((v) => v > mid).length;
+  return { min, max, pp: max - min, rms, freq, duty: vals.length ? above / vals.length : 0 };
+}
+
 function nearest(points: [number, number][], t: number): number | null {
   if (!points.length) return null;
   let lo = 0;
@@ -43,6 +66,8 @@ export function ScopePanel() {
   const [cursor, setCursor] = useState<{ t: number; x: number } | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 900, h: 220 });
+  const [trig, setTrig] = useState<"off" | "rise" | "fall">("off");
+  const [single, setSingle] = useState<Snapshot | null>(null);
 
   useEffect(() => {
     const el = plotRef.current;
@@ -55,7 +80,8 @@ export function ScopePanel() {
     return () => ro.disconnect();
   }, []);
 
-  const traces = snap?.analog_traces ?? [];
+  const view = single ?? snap;
+  const traces = view?.analog_traces ?? [];
   const active = useMemo(() => {
     if (!traces.length) return [];
     if (!selected) return traces.map((t) => t.net);
@@ -91,7 +117,20 @@ export function ScopePanel() {
   }
 
   const selectedTraces = traces.filter((t) => active.includes(t.net));
-  const latest = Math.max(0, ...selectedTraces.flatMap((t) => t.points.map((p) => p[0])));
+  let latest = Math.max(0, ...selectedTraces.flatMap((t) => t.points.map((p) => p[0])));
+  if (trig !== "off" && selectedTraces.length) {
+    const pts = selectedTraces[0].points;
+    const vals = pts.map((p) => p[1]);
+    const mid = (Math.min(...vals) + Math.max(...vals)) / 2;
+    for (let i = pts.length - 1; i > 0; i--) {
+      const rise = pts[i - 1][1] <= mid && pts[i][1] > mid;
+      const fall = pts[i - 1][1] >= mid && pts[i][1] < mid;
+      if ((trig === "rise" && rise) || (trig === "fall" && fall)) {
+        latest = pts[i][0];
+        break;
+      }
+    }
+  }
   const t1 = Math.max(latest, 0.001);
   const t0 = Math.max(0, t1 - windowS);
   const visible = selectedTraces.map((t) => ({
@@ -163,6 +202,20 @@ export function ScopePanel() {
             {w}s
           </button>
         ))}
+        <button
+          className={`btn sm${trig !== "off" ? " primary" : ""}`}
+          onClick={() => setTrig(trig === "off" ? "rise" : trig === "rise" ? "fall" : "off")}
+          title="Trigger the time base on a rising or falling edge"
+        >
+          Trig {trig === "off" ? "off" : trig === "rise" ? "↑" : "↓"}
+        </button>
+        <button
+          className={`btn sm${single ? " primary" : ""}`}
+          onClick={() => setSingle(single ? null : snap)}
+          title="Freeze the current acquisition"
+        >
+          {single ? "Live" : "Single"}
+        </button>
         <button className="btn sm" onClick={exportCsv} title="Export the selected traces as CSV">
           <Icon name="download" size={12} /> CSV
         </button>
@@ -269,16 +322,15 @@ export function ScopePanel() {
       </div>
       <div className="scope-foot">
         {selectedTraces.map((t) => {
-          const vals = t.points.filter((p) => p[0] >= t0).map((p) => p[1]);
-          const mn = vals.length ? Math.min(...vals) : 0;
-          const mx = vals.length ? Math.max(...vals) : 0;
+          const st = stats(t.points.filter((p) => p[0] >= t0));
           return (
             <div key={t.net} className="meter">
               <span className="meter-label">{netLabel(snap, t.net)}</span>
               <span className="meter-value">{lastValue(t.points).toFixed(3)} V</span>
               <span className="meter-sub">
-                min {mn.toFixed(2)} · max {mx.toFixed(2)} · avg{" "}
-                {vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : "—"}
+                min {st.min.toFixed(2)} · max {st.max.toFixed(2)} · pp {st.pp.toFixed(2)} · rms{" "}
+                {st.rms.toFixed(2)} · {st.freq > 0 ? `${st.freq.toFixed(1)} Hz` : "no period"} · duty{" "}
+                {(st.duty * 100).toFixed(0)}%
               </span>
             </div>
           );

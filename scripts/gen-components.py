@@ -879,6 +879,15 @@ def main():
 
     # ----------------------------------------------------------- displays
     entries.append(module_part(
+        "tm1638", "TM1638 8-digit display module", "Display", ["tm1638", "display", "seven segment", "buttons"],
+        "TM1638 display/key module. The STB/CLK/DIO bit stream is decoded into eight 7-segment digits; the segment pattern is reported.",
+        {"model": "tm1638", "params": {}},
+        [("vdd", "VDD"), ("gnd", "GND"), ("stb", "STB"), ("clk", "CLK"), ("dio", "DIO")],
+        properties={"family": "Display", "digits": "8"},
+        pin_types={"vdd": "power", "gnd": "ground", "stb": "input", "clk": "input", "dio": "bidirectional"},
+        width=150, height=115, style="display",
+    ))
+    entries.append(module_part(
         "ssd1306", "SSD1306 128x64 I2C OLED", "Display", ["oled", "ssd1306", "i2c", "display", "128x64"],
         "128x64 monochrome OLED. Command and data streams are decoded into a real framebuffer; the pixel count is reported to the UI.",
         {"model": "ssd1306", "params": {"address": 60}},

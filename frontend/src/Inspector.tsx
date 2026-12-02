@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { api } from "./api";
 import { useStore } from "./store";
 import type { ComponentManifest, Instance, Project } from "./types";
 import { fmtV, Icon } from "./ui";
@@ -28,6 +29,9 @@ function ComponentInspector({
   const setInstance = useStore((s) => s.setInstance);
   const rotate = useStore((s) => s.rotateSelection);
   const del = useStore((s) => s.deleteSelection);
+  const interact = (action: string, value?: number) => {
+    void api.interact(inst.id, action, value).catch(() => undefined);
+  };
   const press = useStore((s) => s.press);
   const setPot = useStore((s) => s.setPot);
   const toggleSwitch = useStore((s) => s.toggleSwitch);
@@ -172,6 +176,234 @@ function ComponentInspector({
               </button>
             </div>
           </div>
+        )}
+
+        {man.category === "Blocks" && (
+          <div className="field">
+            <label>Reusable block</label>
+            <div className="dim" style={{ marginBottom: 6 }}>
+              {man.description}
+            </div>
+            <button
+              className="btn"
+              onClick={() => useStore.getState().detachBlock(inst.id)}
+              title="Open the internals in place; edit, then encapsulate again"
+            >
+              Detach internals
+            </button>
+          </div>
+        )}
+
+        {model === "logic_input" && (
+          <div className="field">
+            <label>Runtime level</label>
+            <button
+              className={`btn${state?.digital?.outputs?.[0] ? " primary" : ""}`}
+              onClick={() => interact("logic", state?.digital?.outputs?.[0] ? 0 : 1)}
+            >
+              {state?.digital?.outputs?.[0] ? "HIGH — click for LOW" : "LOW — click for HIGH"}
+            </button>
+          </div>
+        )}
+
+        {model === "photoresistor" && (
+          <div className="field">
+            <label>
+              Illumination —{" "}
+              <span className="mono">
+                {Math.round((state?.sensor?.value ?? 0.5) * 100)}% ·{" "}
+                {state?.sensor ? `${Math.round(state.sensor.resistance_ohm)} Ω` : "—"}
+              </span>
+            </label>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round((state?.sensor?.value ?? 0.5) * 100)}
+              onChange={(e) => interact("illumination", Number(e.target.value) / 100)}
+              style={{ width: "100%", accentColor: "var(--accent)" }}
+            />
+          </div>
+        )}
+
+        {model === "thermistor" && (
+          <div className="field">
+            <label>
+              Temperature —{" "}
+              <span className="mono">
+                {Math.round(state?.sensor?.value ?? 25)} °C ·{" "}
+                {state?.sensor ? `${Math.round(state.sensor.resistance_ohm)} Ω` : "—"}
+              </span>
+            </label>
+            <input
+              type="range"
+              min={-20}
+              max={120}
+              step={1}
+              value={Math.round(state?.sensor?.value ?? 25)}
+              onChange={(e) => interact("temperature", Number(e.target.value))}
+              style={{ width: "100%", accentColor: "var(--accent)" }}
+            />
+          </div>
+        )}
+
+        {model === "hc_sr04" && (
+          <div className="field">
+            <label>
+              Distance —{" "}
+              <span className="mono">
+                {(state?.sensor?.value ?? 50).toFixed(1)} cm
+              </span>
+            </label>
+            <input
+              type="range"
+              min={2}
+              max={400}
+              step={1}
+              value={Math.round(state?.sensor?.value ?? 50)}
+              onChange={(e) => interact("distance", Number(e.target.value))}
+              style={{ width: "100%", accentColor: "var(--accent)" }}
+            />
+          </div>
+        )}
+
+        {model === "analog_sensor" && (
+          <div className="field">
+            <label>
+              Sensor value — <span className="mono">{Math.round((state?.sensor?.value ?? 0.5) * 100)}%</span>
+            </label>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round((state?.sensor?.value ?? 0.5) * 100)}
+              onChange={(e) => interact("sensor", Number(e.target.value) / 100)}
+              style={{ width: "100%", accentColor: "var(--accent)" }}
+            />
+          </div>
+        )}
+
+        {model === "rotary_encoder" && (
+          <div className="field">
+            <label>
+              Position <span className="mono">{state?.rotary?.position ?? 0}</span> · A{" "}
+              {state?.rotary?.a ? "1" : "0"} B {state?.rotary?.b ? "1" : "0"}
+            </label>
+            <div className="row">
+              <button className="btn sm" onClick={() => interact("rotate", -1)}>
+                ◀ Counter-clockwise
+              </button>
+              <button className="btn sm" onClick={() => interact("rotate", 1)}>
+                Clockwise ▶
+              </button>
+            </div>
+          </div>
+        )}
+
+        {model === "mpu6050" && (
+          <>
+            <div className="field">
+              <label>Pitch — <span className="mono">{Math.round(state?.sensor?.value ?? 0)}°</span></label>
+              <input type="range" min={-90} max={90} value={0} onChange={(e) => interact("tilt", Number(e.target.value))} />
+            </div>
+            <div className="field">
+              <label>Roll — <span className="mono">{Math.round(state?.sensor?.value ?? 0)}°</span></label>
+              <input type="range" min={-90} max={90} value={0} onChange={(e) => interact("roll", Number(e.target.value))} />
+            </div>
+          </>
+        )}
+
+        {(model === "servo" || model === "buzzer" || model === "stepper" || model === "inductor") && (
+          <div className="kv" style={{ marginTop: 10 }}>
+            {state?.servo && (
+              <>
+                <span className="k">angle</span>
+                <span className="v">{state.servo.angle.toFixed(1)}°</span>
+                <span className="k">pulse</span>
+                <span className="v">{state.servo.pulse_ms.toFixed(2)} ms</span>
+              </>
+            )}
+            {state?.buzzer && (
+              <>
+                <span className="k">sound</span>
+                <span className="v">{state.buzzer.on ? "on" : "off"}</span>
+                <span className="k">frequency</span>
+                <span className="v">{state.buzzer.frequency.toFixed(0)} Hz</span>
+              </>
+            )}
+            {state?.stepper && (
+              <>
+                <span className="k">position</span>
+                <span className="v">{state.stepper.position}</span>
+                <span className="k">angle</span>
+                <span className="v">{state.stepper.angle.toFixed(1)}°</span>
+              </>
+            )}
+            {state?.inductor && (
+              <>
+                <span className="k">current</span>
+                <span className="v">{state.inductor.current_ma.toFixed(2)} mA</span>
+              </>
+            )}
+          </div>
+        )}
+
+        {state?.digital && !state.digital.outputs?.length && model !== "logic_input" && (
+          <div className="kv" style={{ marginTop: 10 }}>
+            {state.digital.value !== undefined && (
+              <>
+                <span className="k">value</span>
+                <span className="v">{state.digital.value}</span>
+              </>
+            )}
+            {state.digital.clock_hz !== undefined && (
+              <>
+                <span className="k">frequency</span>
+                <span className="v">{state.digital.clock_hz.toFixed(1)} Hz</span>
+              </>
+            )}
+          </div>
+        )}
+
+        {state?.protocol && (
+          <div className="kv" style={{ marginTop: 10 }}>
+            <span className="k">device</span>
+            <span className="v">{state.protocol.kind}</span>
+            {state.protocol.address !== undefined && (
+              <>
+                <span className="k">address</span>
+                <span className="v">0x{state.protocol.address.toString(16)}</span>
+              </>
+            )}
+            {state.protocol.value !== undefined && (
+              <>
+                <span className="k">value</span>
+                <span className="v">{state.protocol.value}</span>
+              </>
+            )}
+            {state.protocol.detail && (
+              <>
+                <span className="k">state</span>
+                <span className="v">{state.protocol.detail}</span>
+              </>
+            )}
+          </div>
+        )}
+
+        {state?.protocol?.text && (
+          <pre
+            style={{
+              marginTop: 8,
+              padding: 8,
+              background: "#111519",
+              border: "1px solid #2a313a",
+              fontFamily: "var(--mono)",
+              fontSize: 11,
+              whiteSpace: "pre-wrap",
+            }}
+          >
+            {state.protocol.text}
+          </pre>
         )}
 
         {model === "capacitor" && (

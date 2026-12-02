@@ -68,14 +68,39 @@ const PartView = React.memo(function PartView({
       className={`part-group${selected ? " selected" : ""}`}
       transform={`translate(${inst.x} ${inst.y}) rotate(${inst.rotation} ${cx} ${cy})`}
     >
-      <image
-        href={`/components/${man.image}`}
-        x={0}
-        y={0}
-        width={man.width}
-        height={man.height}
-        style={{ pointerEvents: "all" }}
-      />
+      {man.image ? (
+        <image
+          href={`/components/${man.image}`}
+          x={0}
+          y={0}
+          width={man.width}
+          height={man.height}
+          style={{ pointerEvents: "all" }}
+        />
+      ) : (
+        <g className="block-body">
+          <rect
+            x={0}
+            y={0}
+            width={man.width}
+            height={man.height}
+            rx={5}
+            fill="#20262c"
+            stroke="#7d8894"
+            strokeWidth={1.4}
+          />
+          <text
+            x={man.width / 2}
+            y={man.height / 2 + 4}
+            textAnchor="middle"
+            fill="#d6dde4"
+            fontSize={11}
+            fontFamily="var(--mono)"
+          >
+            {man.name}
+          </text>
+        </g>
+      )}
       <rect className="sel-box" x={-2} y={-2} width={man.width + 4} height={man.height + 4} rx={3} />
       {man.terminals.map((t) => {
         const r = t.kind === "hole" ? 2.05 : 3.1;

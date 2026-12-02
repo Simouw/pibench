@@ -279,3 +279,63 @@ fn stepper_advances_on_the_half_step_sequence() {
     println!("stepper position {} angle {:.2}", s.position, s.angle);
     assert_eq!(s.position, 3, "stepper did not count the sequence");
 }
+
+#[test]
+fn multimeter_measures_voltage_current_and_resistance() {
+    // powered divider: 3.3 V across two 10 k resistors
+    let p = board_project(
+        vec![
+            inst("v3", "vcc-3v3"),
+            inst("gnd", "ground"),
+            ohms("r1", "resistor", 10_000.0),
+            ohms("r2", "resistor", 10_000.0),
+        ],
+        vec![
+            w(("v3", "vcc"), ("r1", "a")),
+            w(("r1", "b"), ("r2", "a")),
+            w(("r2", "b"), ("gnd", "gnd")),
+        ],
+    );
+    let (engine, _bus) = start_engine(&p);
+    std::thread::sleep(Duration::from_millis(40));
+    let a = pibench_core::engine::Probe {
+        component: "r2".into(),
+        terminal: "a".into(),
+    };
+    let b = pibench_core::engine::Probe {
+        component: "r2".into(),
+        terminal: "b".into(),
+    };
+    let v = engine
+        .measure("voltage", a.clone(), b.clone())
+        .expect("voltage");
+    let i = engine
+        .measure("current", a.clone(), b.clone())
+        .expect("current");
+    println!("DMM {v:?} {i:?}");
+    assert!((v.value - 1.65).abs() < 0.03, "voltage {}", v.value);
+    assert!((i.value - 1.65e-4).abs() < 1e-5, "current {}", i.value);
+
+    // isolated resistor for an unpowered resistance measurement
+    let mut q = Project::default();
+    q.components = vec![inst("gnd", "ground"), ohms("rx", "resistor", 4700.0)];
+    q.wires = vec![w(("rx", "b"), ("gnd", "gnd"))];
+    q.source.files.clear();
+    let (engine2, _bus2) = start_engine(&q);
+    std::thread::sleep(Duration::from_millis(40));
+    let r = engine2
+        .measure(
+            "resistance",
+            pibench_core::engine::Probe {
+                component: "rx".into(),
+                terminal: "a".into(),
+            },
+            pibench_core::engine::Probe {
+                component: "rx".into(),
+                terminal: "b".into(),
+            },
+        )
+        .expect("resistance");
+    println!("DMM resistance {r:?}");
+    assert!((r.value - 4700.0).abs() < 60.0, "resistance {}", r.value);
+}

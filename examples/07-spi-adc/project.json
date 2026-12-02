@@ -1,0 +1,210 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "SPI ADC and potentiometer",
+    "description": "MCP3008 channel 0 samples a 10 k potentiometer through the real SPI transaction. Adjust the wiper in the inspector and rerun.",
+    "created": "2026-12-02T00:00:00Z",
+    "modified": "2026-12-02T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "ADC",
+      "part": "mcp3008",
+      "x": 300,
+      "y": 60,
+      "rotation": 0,
+      "label": "ADC",
+      "props": {}
+    },
+    {
+      "id": "POT",
+      "part": "potentiometer-10k",
+      "x": 520,
+      "y": 80,
+      "rotation": 0,
+      "label": "POT",
+      "props": {
+        "ohms": 10000
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys1"
+      },
+      "b": {
+        "component": "POT",
+        "terminal": "a"
+      },
+      "color": "#d9b23a",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "POT",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "POT",
+        "terminal": "w"
+      },
+      "b": {
+        "component": "ADC",
+        "terminal": "ch0"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys24"
+      },
+      "b": {
+        "component": "ADC",
+        "terminal": "cs"
+      },
+      "color": "#f0b64a",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys23"
+      },
+      "b": {
+        "component": "ADC",
+        "terminal": "clk"
+      },
+      "color": "#f0b64a",
+      "points": []
+    },
+    {
+      "id": "w6",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys19"
+      },
+      "b": {
+        "component": "ADC",
+        "terminal": "mosi"
+      },
+      "color": "#f0b64a",
+      "points": []
+    },
+    {
+      "id": "w7",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys21"
+      },
+      "b": {
+        "component": "ADC",
+        "terminal": "miso"
+      },
+      "color": "#f0b64a",
+      "points": []
+    },
+    {
+      "id": "w8",
+      "a": {
+        "component": "ADC",
+        "terminal": "vdd"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys1"
+      },
+      "color": "#d9b23a",
+      "points": []
+    },
+    {
+      "id": "w9",
+      "a": {
+        "component": "ADC",
+        "terminal": "vref"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys1"
+      },
+      "color": "#d9b23a",
+      "points": []
+    },
+    {
+      "id": "w10",
+      "a": {
+        "component": "ADC",
+        "terminal": "agnd"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w11",
+      "a": {
+        "component": "ADC",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <wiringPiSPI.h>\n#include <stdio.h>\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  if (wiringPiSPISetup(0, 1000000) < 0) { printf(\"SPI setup failed\\n\"); return 2; }\n  for (int i = 0; i < 20; i++) {\n    unsigned char buf[3] = {1, 0x80, 0};   /* start bit, channel 0, single ended */\n    wiringPiSPIDataRW(0, buf, 3);\n    int code = ((buf[1] & 3) << 8) | buf[2];\n    printf(\"ADC %4d  %.3f V\\n\", code, code * 3.3 / 1023.0);\n    fflush(stdout);\n    delay(250);\n  }\n  return 0;\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.3,
+    "pan": [
+      20,
+      20
+    ],
+    "editor_height": 300,
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

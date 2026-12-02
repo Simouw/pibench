@@ -57,6 +57,24 @@ export interface UiState {
   sidebar_collapsed: boolean;
 }
 
+export interface BlockPort {
+  id: string;
+  label: string;
+  internal_component: string;
+  internal_terminal: string;
+}
+
+export interface BlockDef {
+  id: string;
+  name: string;
+  description: string;
+  width: number;
+  height: number;
+  terminals: BlockPort[];
+  components: Instance[];
+  wires: Wire[];
+}
+
 export interface Project {
   format: string;
   version: number;
@@ -67,6 +85,7 @@ export interface Project {
   source: SourceFiles;
   sim: SimConfig;
   ui: UiState;
+  blocks: BlockDef[];
 }
 
 export interface Terminal {
@@ -194,6 +213,59 @@ export interface DriverOutputs {
   vm_v: number;
 }
 
+export interface DigitalReport {
+  value?: number;
+  bits?: number[];
+  segments?: boolean[];
+  text?: string;
+  clock_hz?: number;
+  outputs: (boolean | null)[];
+}
+
+export interface ProtocolReport {
+  kind: string;
+  text?: string;
+  value?: number;
+  values?: number[];
+  address?: number;
+  detail?: string;
+}
+
+export interface SensorState {
+  kind: string;
+  value: number;
+  unit: string;
+  resistance_ohm: number;
+}
+
+export interface ServoState {
+  angle: number;
+  pulse_ms: number;
+  powered: boolean;
+}
+
+export interface BuzzerState {
+  on: boolean;
+  frequency: number;
+  voltage: number;
+}
+
+export interface RotaryState {
+  a: boolean;
+  b: boolean;
+  position: number;
+}
+
+export interface StepperState {
+  energized: boolean[];
+  position: number;
+  angle: number;
+}
+
+export interface InductorState {
+  current_ma: number;
+}
+
 export interface ComponentState {
   led?: LedState;
   motor?: MotorState;
@@ -203,6 +275,14 @@ export interface ComponentState {
   capacitor?: CapState;
   diode?: DiodeState;
   pot?: PotState;
+  digital?: DigitalReport;
+  protocol?: ProtocolReport;
+  sensor?: SensorState;
+  servo?: ServoState;
+  buzzer?: BuzzerState;
+  rotary?: RotaryState;
+  stepper?: StepperState;
+  inductor?: InductorState;
 }
 
 export interface NetInfo {
@@ -291,5 +371,21 @@ export interface ProjectMeta {
   bytes: number;
 }
 
-export type DockTab = "code" | "console" | "gpio" | "scope" | "analyzer" | "problems";
+export interface Measurement {
+  mode: string;
+  value: number;
+  unit: string;
+  detail: string;
+  valid: boolean;
+}
+
+export type DockTab =
+  | "code"
+  | "console"
+  | "gpio"
+  | "scope"
+  | "analyzer"
+  | "meter"
+  | "uart"
+  | "problems";
 export type RightTab = "inspector" | "project";

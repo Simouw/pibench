@@ -2,6 +2,7 @@
 //! solver, virtual GPIO engine, and compile/run supervisor.
 
 pub mod analog;
+pub mod block;
 pub mod catalog;
 pub mod circuit;
 pub mod digital;

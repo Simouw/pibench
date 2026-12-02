@@ -8,6 +8,8 @@ import { GpioPanel } from "./panels/GpioPanel";
 import { AnalyzerPanel } from "./panels/AnalyzerPanel";
 import { ScopePanel } from "./panels/ScopePanel";
 import { ProblemsPanel } from "./panels/ProblemsPanel";
+import { MeterPanel } from "./panels/MeterPanel";
+import { UartPanel } from "./panels/UartPanel";
 
 const TABS: { id: DockTab; label: string; icon: IconName }[] = [
   { id: "code", label: "Code", icon: "code" },
@@ -15,6 +17,8 @@ const TABS: { id: DockTab; label: string; icon: IconName }[] = [
   { id: "gpio", label: "GPIO", icon: "cpu" },
   { id: "scope", label: "Scope", icon: "gauge" },
   { id: "analyzer", label: "Analyzer", icon: "wave" },
+  { id: "meter", label: "Meter", icon: "gauge" },
+  { id: "uart", label: "UART", icon: "terminal" },
   { id: "problems", label: "Problems", icon: "warning" },
 ];
 
@@ -91,6 +95,8 @@ export function Dock() {
         {tab === "gpio" && <GpioPanel />}
         {tab === "scope" && <ScopePanel />}
         {tab === "analyzer" && <AnalyzerPanel />}
+        {tab === "meter" && <MeterPanel />}
+        {tab === "uart" && <UartPanel />}
         {tab === "problems" && <ProblemsPanel />}
       </div>
     </section>

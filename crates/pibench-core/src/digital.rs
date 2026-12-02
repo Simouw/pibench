@@ -236,7 +236,7 @@ pub fn build_cfg(
     let mut inputs: Vec<u32> = Vec::new();
     let mut outputs: Vec<u32> = Vec::new();
     let required = |id: &str| -> Option<u32> { net(id) };
-    let mut need = |id: &str, list: &mut Vec<u32>| -> Result<(), Diagnostic> {
+    let need = |id: &str, list: &mut Vec<u32>| -> Result<(), Diagnostic> {
         match required(id) {
             Some(n) => {
                 list.push(n);
@@ -1236,6 +1236,115 @@ mod tests {
     }
 
     #[test]
+    fn alu_adds_subtracts_and_does_logic() {
+        let mut cfg = DigitalCfg {
+            component: "alu".into(),
+            kind: DigitalKind::Alu4,
+            inputs: (1..=10).collect(),
+            outputs: (20..=25).collect(),
+            frequency: 0.0,
+            initial: 0,
+        };
+        let mut st = DigitalState::default();
+        let mut lv = FxHashMap::default();
+        // A=3 (bits 0,1), B=5 (bits 0,2), OP=0 (add)
+        for (net, val) in [
+            (1, true),
+            (2, true),
+            (3, false),
+            (4, false), // A
+            (5, true),
+            (6, false),
+            (7, true),
+            (8, false), // B
+            (9, false),
+            (10, false), // OP=0
+        ] {
+            lv.insert(net, Some(val));
+        }
+        evaluate(
+            &[cfg.clone()],
+            &mut st,
+            &lv,
+            0.0,
+            &LiveState::default(),
+            false,
+        );
+        assert_eq!(st.reports["alu"].value, Some(8), "3+5");
+        // OP=1 subtract: 3-5 = -2 -> 0xE with borrow (carry)
+        lv.insert(9, Some(true));
+        evaluate(
+            &[cfg.clone()],
+            &mut st,
+            &lv,
+            0.0,
+            &LiveState::default(),
+            false,
+        );
+        assert_eq!(st.reports["alu"].value, Some(14));
+        // OP=2 AND: 3 & 5 = 1
+        lv.insert(9, Some(false));
+        lv.insert(10, Some(true));
+        evaluate(
+            &[cfg.clone()],
+            &mut st,
+            &lv,
+            0.0,
+            &LiveState::default(),
+            false,
+        );
+        assert_eq!(st.reports["alu"].value, Some(1));
+        cfg.inputs = (1..=10).collect();
+    }
+
+    #[test]
+    fn bcd_decoder_drives_the_expected_segments() {
+        let cfg = DigitalCfg {
+            component: "bcd".into(),
+            kind: DigitalKind::Bcd7Seg,
+            inputs: (1..=4).collect(),
+            outputs: (10..=16).collect(),
+            frequency: 0.0,
+            initial: 0,
+        };
+        let mut st = DigitalState::default();
+        let mut lv = FxHashMap::default();
+        for (net, val) in [(1, true), (2, true), (3, true), (4, false)] {
+            lv.insert(net, Some(val));
+        }
+        evaluate(&[cfg], &mut st, &lv, 0.0, &LiveState::default(), false);
+        let out = &st.outputs["bcd"];
+        let want = SEG_DIGITS[7];
+        for i in 0..7 {
+            assert_eq!(out[i], Some(want[i]), "segment {i}");
+        }
+    }
+
+    #[test]
+    fn shift_register_shifts_toward_the_last_output() {
+        let cfg = DigitalCfg {
+            component: "sr".into(),
+            kind: DigitalKind::ShiftRegister { bits: 4 },
+            inputs: vec![1, 2, u32::MAX, u32::MAX],
+            outputs: (10..=13).collect(),
+            frequency: 0.0,
+            initial: 0,
+        };
+        let mut st = DigitalState::default();
+        let mut lv = FxHashMap::default();
+        lv.insert(1, Some(true));
+        lv.insert(2, Some(false));
+        let cfgs = [cfg];
+        for _ in 0..4 {
+            lv.insert(2, Some(true));
+            evaluate(&cfgs, &mut st, &lv, 0.0, &LiveState::default(), true);
+            lv.insert(2, Some(false));
+            evaluate(&cfgs, &mut st, &lv, 0.0, &LiveState::default(), true);
+        }
+        assert_eq!(st.reports["sr"].value, Some(0b1111));
+    }
+
+    #[test]
     fn counter_counts_and_wraps() {
         let cfg = DigitalCfg {
             component: "c".into(),
@@ -1251,11 +1360,16 @@ mod tests {
         let mut st = DigitalState::default();
         let cfgs = [cfg];
         let mut lv = levels(&[(10, Some(false))]);
-        for _ in 0..8 {
+        for edge in 1..=8 {
             lv.insert(10, Some(true));
             evaluate(&cfgs, &mut st, &lv, 0.0, &LiveState::default(), true);
             lv.insert(10, Some(false));
             evaluate(&cfgs, &mut st, &lv, 0.0, &LiveState::default(), true);
+            let q = &st.outputs["c"];
+            // Q0 divides by 2, Q1 by 4, Q2 by 8.
+            assert_eq!(q[0], Some(edge % 2 == 1), "Q0 at edge {edge}");
+            assert_eq!(q[1], Some((edge % 4) >= 2), "Q1 at edge {edge}");
+            assert_eq!(q[2], Some((edge % 8) >= 4), "Q2 at edge {edge}");
         }
         assert_eq!(st.reports["c"].value, Some(0));
     }

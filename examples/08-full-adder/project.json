@@ -1,0 +1,213 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "Digital full adder",
+    "description": "A reusable full-adder block drives sum and carry LEDs from three GPIO inputs. Toggle the inputs with the inspector logic sources is not needed: the program drives them.",
+    "created": "2026-12-02T00:00:00Z",
+    "modified": "2026-12-02T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "FA",
+      "part": "full-adder",
+      "x": 330,
+      "y": 70,
+      "rotation": 0,
+      "label": "FA",
+      "props": {}
+    },
+    {
+      "id": "RS",
+      "part": "resistor",
+      "x": 480,
+      "y": 60,
+      "rotation": 0,
+      "label": "RS",
+      "props": {
+        "ohms": 220
+      }
+    },
+    {
+      "id": "LED_S",
+      "part": "led-5mm-red",
+      "x": 540,
+      "y": 50,
+      "rotation": 0,
+      "label": "LED_S",
+      "props": {}
+    },
+    {
+      "id": "RC",
+      "part": "resistor",
+      "x": 480,
+      "y": 140,
+      "rotation": 0,
+      "label": "RC",
+      "props": {
+        "ohms": 220
+      }
+    },
+    {
+      "id": "LED_C",
+      "part": "led-5mm-green",
+      "x": 540,
+      "y": 130,
+      "rotation": 0,
+      "label": "LED_C",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "b": {
+        "component": "FA",
+        "terminal": "a"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "b": {
+        "component": "FA",
+        "terminal": "b"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys15"
+      },
+      "b": {
+        "component": "FA",
+        "terminal": "cin"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "FA",
+        "terminal": "sum"
+      },
+      "b": {
+        "component": "RS",
+        "terminal": "a"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "RS",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "LED_S",
+        "terminal": "anode"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w6",
+      "a": {
+        "component": "LED_S",
+        "terminal": "cathode"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w7",
+      "a": {
+        "component": "FA",
+        "terminal": "cout"
+      },
+      "b": {
+        "component": "RC",
+        "terminal": "a"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w8",
+      "a": {
+        "component": "RC",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "LED_C",
+        "terminal": "anode"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w9",
+      "a": {
+        "component": "LED_C",
+        "terminal": "cathode"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <stdio.h>\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  pinMode(0, OUTPUT); pinMode(2, OUTPUT); pinMode(3, OUTPUT);\n  for (int i = 0; i < 8; i++) {\n    digitalWrite(0, (i >> 0) & 1);\n    digitalWrite(2, (i >> 1) & 1);\n    digitalWrite(3, (i >> 2) & 1);\n    printf(\"A=%d B=%d Cin=%d -> sum/carry LEDs\\n\", i & 1, (i >> 1) & 1, (i >> 2) & 1);\n    fflush(stdout);\n    delay(700);\n  }\n  return 0;\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.3,
+    "pan": [
+      20,
+      20
+    ],
+    "editor_height": 300,
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

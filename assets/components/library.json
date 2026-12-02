@@ -1558,6 +1558,20 @@
       "image": "mpu6050/part.svg",
       "simulatable": true,
       "path": "mpu6050/component.json"
+    },
+    {
+      "id": "tm1638",
+      "name": "TM1638 8-digit display module",
+      "category": "Display",
+      "keywords": [
+        "tm1638",
+        "display",
+        "seven segment",
+        "buttons"
+      ],
+      "image": "tm1638/part.svg",
+      "simulatable": true,
+      "path": "tm1638/component.json"
     }
   ]
 }

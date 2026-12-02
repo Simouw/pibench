@@ -82,6 +82,13 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ build_only: true }),
     }),
+  measure: (mode: string, a: { component: string; terminal: string }, b: { component: string; terminal: string }) =>
+    req<import("./types").Measurement>("/api/measure", {
+      method: "POST",
+      body: JSON.stringify({ mode, a, b }),
+    }),
+  uart: (data: string) =>
+    req<{ ok: boolean }>("/api/uart", { method: "POST", body: JSON.stringify({ data }) }),
   interact: (component: string, action: string, value?: number) =>
     req<{ ok: boolean }>("/api/interact", {
       method: "POST",

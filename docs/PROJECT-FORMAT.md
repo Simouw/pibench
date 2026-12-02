@@ -124,3 +124,39 @@ single `PUT` of the complete document makes every edit atomic, keeps undo/redo
 purely client-side, and means the engine always solves exactly what the user
 sees.  Validation runs on every replacement; the engine rebuilds the netlist
 from scratch.
+
+### `blocks[]`
+
+Reusable circuit blocks are stored in the project, not in a global library:
+
+```json
+{
+  "id": "blk123",
+  "name": "Full adder",
+  "description": "1-bit adder built from gates",
+  "width": 120,
+  "height": 90,
+  "terminals": [
+    { "id": "p0", "label": "A", "internal_component": "g1", "internal_terminal": "in1" }
+  ],
+  "components": [ { "id": "g1", "part": "gate-xor-2", "...": "..." } ],
+  "wires": [ { "id": "w1", "a": {}, "b": {}, "color": "#3fb950", "points": [] } ]
+}
+```
+
+A block instance is a component with `part: "block:<id>"`.  The engine installs
+a shell manifest whose terminals are the block ports, then expands the instance
+before building the netlist:
+
+* internal ids become `<instance>/<internal-id>`;
+* internal wires are rewritten;
+* each port becomes a wire from the shell terminal to the internal terminal;
+* nested blocks recurse with a cycle/depth guard.
+
+The project keeps only the block definition; simulation always uses the expanded
+form, so a block is never a visual-only group.
+
+### Compatibility
+
+Version 1 projects without `blocks` load unchanged.  Unknown fields are ignored,
+but an unknown `part` is reported as a diagnostic rather than silently dropped.

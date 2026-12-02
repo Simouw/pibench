@@ -1,9 +1,9 @@
-# PiBench — a virtual Raspberry Pi electronics laboratory
+# PiBench — Build. Code. Simulate.
 
-PiBench is a local, open-source desktop application for practising Raspberry Pi
-GPIO programming with **WiringPi in C/C++**.  You wire a circuit on screen, write
-a normal WiringPi program, press **Run**, and the program is **compiled with the
-system GCC and executed as a real child process**.  Its GPIO calls travel
+PiBench is a local, open-source virtual electronics workbench for analog,
+digital and Raspberry Pi circuits.  You build a circuit on screen, write normal
+**WiringPi C/C++**, press **Run**, and the program is **compiled with the system
+GCC and executed as a real child process** inside a sandbox.  Its GPIO calls travel
 through a virtual `libwiringPi` over a local socket into a simulation engine that
 solves the circuit and drives the components.  Nothing is inferred from the
 source code and nothing is a canned animation.
@@ -21,33 +21,40 @@ Prebuilt bundles are attached to the latest release:
 Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 [docs/INSTALL.md](docs/INSTALL.md#0-prebuilt-bundles).
 
-## V1 status
+## What is in this release
 
-V1 adds a **hybrid analog mode**: circuits with capacitors, diodes, transistors,
-potentiometers or signal sources are solved by an isolated **ngspice 47**
-worker, while GPIO modes, pulls, interrupts, time and component state remain in
-the Rust engine.  It also adds 11 analog/source parts, Raspberry Pi 3B/Zero
-boards, an oscilloscope with cursors and CSV export, and a lab-report ZIP
-(notes, GPIO table, component list, unchanged sources).
+* **107 placeable components / 70 simulated models**: passives, diodes,
+  transistors, op-amps, regulators, relays, motors, servos, steppers, sensors,
+  logic gates, flip-flops, counters, registers, encoders/decoders, adders, an
+  ALU, seven-segment and LCD/OLED/TM1638 displays, ADC/DAC/expanders, and the
+  Raspberry Pi itself.
+* **Analog simulation** through an isolated ngspice worker (RC/RL, rectifiers,
+  Zener, transistor bias, op-amps, comparators, regulators, 555-class circuits
+  when built from primitives).
+* **Digital simulation** on the same netlist: gates, sequential logic, clocks,
+  counters, shift registers, and hierarchical reusable blocks.
+* **Virtual Raspberry Pi** with GPIO, pulls, hardware/software PWM, interrupts,
+  I2C, SPI, UART, `shiftOut`/`shiftIn`, bit-banged 74HC595 and TM1638.
+* **Instruments**: DMM (V/A/Ω/continuity/diode/power), oscilloscope with
+  trigger/single/cursors/measurements/CSV, logic analyser with SPI/I2C/UART
+  decoding.
+* **Real reusable blocks**: instances expand into the netlist, including nested
+  blocks.
 
-```bash
-./scripts/setup-analog.sh   # fetch libngspice once (no root), or sudo pacman -S ngspice
-./run.sh
+Verified in this tree:
+
+```
+87 Rust tests                 0 failures
+34 browser acceptance checks  0 failures
+./scripts/test-all.sh         ALL CHECKS PASSED
 ```
 
-![Hybrid analog oscilloscope](docs/screenshots/analog-scope.png)
-
-**Verified:** 46 Rust tests and 34 browser acceptance checks, including RC
-charge/discharge against the analytic solution (0.15 % error), diode
-rectification, potentiometer and signal-source validation, sandbox isolation,
-multithreaded GPIO, 2500 rapid writes and live circuit edits.
-
-**Not yet delivered:** I2C/SPI/UART, advanced motor physics, the wider requested
-component catalogue, full DMM/protocol decoding, Python backends (gpiozero,
-RPi.GPIO, pigpio, libgpiod), clangd/GDB, multi-exercise practical workflows and
-a schematic view.  The complete, explicit gap report is
-[docs/V1-STATUS.md](docs/V1-STATUS.md).  V1 is an intermediate release, not a
-finished implementation of every V1 requirement.
+See [docs/FINAL-REPORT.md](docs/FINAL-REPORT.md) for implemented vs partial vs
+unsupported functionality, [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the
+university laboratory matrix, and [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for
+the explicit gaps (DHT/DS18B20/1-Wire, HX711, WS2812B, LED matrix, TM1637, 555,
+schematic view, energy meter, Python/GDB).  This is a **validated expanded
+intermediate release**, not a claim that every possible requirement is done.
 
 ## What is genuinely happening
 
@@ -59,17 +66,20 @@ finished implementation of every V1 requirement.
                                     local socket (JSON lines, UDS/TCP)
                                                           │
                                                           ▼
-    React UI ◀── WebSocket ── Rust engine: netlist → nodal analysis → LED/motor
+    React UI ◀── WebSocket ── Rust engine: netlist → analog/digital/protocol
+                                 → GPIO, interrupts, instruments, blocks
 ```
 
 * The C program is compiled by `/usr/bin/cc` / `c++` against a drop-in virtual
   WiringPi library.  It is never interpreted.
-* `digitalWrite`, `digitalRead`, `pwmWrite`, `softPwm*`, `wiringPiISR`, pulls
-  and timing are implemented with real process semantics.
-* The engine builds an electrical netlist from wires, breadboard buses and
-  component terminals, then solves it (simplified nodal analysis).  LED
-  brightness comes from current, motor direction and speed from the voltage
-  across the motor after the H-bridge.
+* `digitalWrite`, `digitalRead`, `pwmWrite`, `softPwm*`, `wiringPiISR`, pulls,
+  timing, `wiringPiI2C*`, `wiringPiSPI*`, `serial*` and `shiftOut` are
+  implemented with real process semantics.
+* The engine builds one electrical netlist from wires, breadboard buses and
+  component terminals, then solves it with nodal analysis or ngspice.  Digital
+  gates read solved voltages and drive real nets; protocol devices drive and
+  sample the same nets.  LED brightness comes from current, motor direction and
+  speed from the voltage across the motor after the H-bridge.
 * The UI only renders the engine's state.  Rendering frequency never drives
   simulation timing: the engine is event driven and stamps every transition.
 * The child runs in its own user/pid/mount/network namespace via bubblewrap,
@@ -116,29 +126,35 @@ Detailed instructions, environment variables and packaging notes are in
 
 ## Using the laboratory
 
-* **Library** — search and drag parts (Raspberry Pi 4B, breadboard, LEDs,
-  resistors, buttons, toggle switch, DC motor, L293D, battery holder).
+* **Library** — search and drag 107 parts across analog, digital, sensors,
+  displays, power, actuators and reusable blocks.
 * **Canvas** — drag to move, scroll to zoom, middle-drag or space-drag to pan,
   `R` rotates, `Del` deletes.  Drag from one pin to another to wire; drop on a
   breadboard hole to use its row/rail buses.  Wires are real netlist edges.
 * **Inspector** — properties, live terminal voltages, LED current/brightness,
-  motor speed/direction, L293D outputs, resistor value, rotation and labels.
+  motor/servo/stepper state, sensor sliders, rotary encoder, IMU tilt, logic
+  input, protocol device state, block detach, rotation and labels.
 * **Code** — Monaco editor with C/C++ highlighting, multiple files, compiler
   markers, and `Ctrl+Enter` to run.
 * **GPIO / Analyzer** — all 40 header pins with physical, BCM and wiringPi
   numbers, mode, level, voltage, pull, PWM and ISR registration, plus a
-  timestamped logic analyser and event history.
+  timestamped logic analyser with SPI/I2C/UART decoding.
+* **Meter / Scope / UART** — DMM, oscilloscope with trigger and measurements,
+  and a virtual serial terminal.
 * **Problems** — electrical validation (shorts, conflicts, overcurrent,
-  floating inputs) and structured compiler diagnostics.
+  floating inputs, protocol wiring) and structured compiler diagnostics.
 * **Save / export** — versioned JSON projects and a one-click ZIP of the
   **unchanged** C sources plus a Makefile for a physical Raspberry Pi.
 
 Push buttons react to a click while the program runs; toggle switches flip on
-click; the inspector also offers hold-to-press.
+click; pots, light/temperature/distance sensors, encoders and IMU tilt are all
+live controls.  Select components and press **Block** to encapsulate them into
+a reusable, nestable circuit block; select a block and **Detach internals** to
+edit it in place.
 
 ## Examples
 
-Five ready-to-run practicals, each with a standalone `main.c` and a project:
+Seven ready-to-run practicals, each with a standalone `main.c` and a project:
 
 | Example | Demonstrates |
 |---|---|
@@ -147,6 +163,9 @@ Five ready-to-run practicals, each with a standalone `main.c` and a project:
 | [03-pwm-led](examples/03-pwm-led) | hardware PWM (`pwmWrite`, range, clock), brightness |
 | [04-dual-motor](examples/04-dual-motor) | L293D dual H-bridge, two motors, reversal, PWM speed |
 | [05-breadboard-led](examples/05-breadboard-led) | real breadboard row buses |
+| [06-rc-charge](examples/06-rc-charge) | hybrid ngspice RC transient |
+| [07-spi-adc](examples/07-spi-adc) | MCP3008 SPI acquisition and potentiometer |
+| [08-full-adder](examples/08-full-adder) | digital full adder driving LEDs |
 
 ![Dual motor practical](docs/screenshots/dual-motor.png)
 
@@ -164,8 +183,9 @@ gcc -O2 -Wall -o blink main.c -lwiringPi
 `pinMode`, `digitalWrite`, `digitalRead`, `pullUpDnControl`, `delay`,
 `delayMicroseconds`, `millis`, `micros`, `pwmWrite`, `pwmSetMode`,
 `pwmSetRange`, `pwmSetClock`, `softPwmCreate`, `softPwmWrite`, `softPwmStop`,
-`wiringPiISR`, `wiringPiISRStop`, plus board-info helpers and explicit
-diagnostics for unsupported subsystems.  See
+`wiringPiISR`, `wiringPiISR2`, `wiringPiISRStop`, `wiringPiI2C*`,
+`wiringPiSPI*`, `serial*`, `shiftOut`, `shiftIn`, `softTone*`, plus board-info
+helpers and explicit diagnostics for unsupported subsystems.  See
 [docs/WIRINGPI.md](docs/WIRINGPI.md).
 
 **Components** — Raspberry Pi 4B (40-pin header), full breadboard (840 tie

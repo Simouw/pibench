@@ -1021,9 +1021,9 @@ impl Circuit {
                         format!("AC source '{}' is missing pos/neg", inst.id),
                     )),
                 },
-                "board" | "breadboard" => {}
+                "board" | "breadboard" | "block" => {}
                 // Power symbols are handled by the netlist (rails/ground).
-                "ground" | "vcc" | "dc_supply" | "ac_source" => {}
+                "ground" | "vcc" | "dc_supply" => {}
                 other => {
                     if let Some(res) = crate::protocol::build_cfg(&inst.id, inst, &man, &|id| {
                         netlist.net_of(ci, id)
@@ -2233,7 +2233,6 @@ fn solve_electrical(
     // positions the shaft.
     for servo in &c.servos {
         let mut pulse_ms = 0.0;
-        let mut powered = false;
         if let Some((bcm, _)) = c.netlist.pin_net.iter().find(|(_, n)| **n == servo.pwm) {
             if let Some(p) = pins.get(bcm) {
                 let freq = if p.mode == 4 {
@@ -2253,7 +2252,7 @@ fn solve_electrical(
             }
         }
         let vcc_v = net_v(&m, &peak_nl, servo.vcc) - net_v(&m, &peak_nl, servo.gnd);
-        powered = vcc_v > 4.0;
+        let powered = vcc_v > 4.0;
         let span = (servo.max_ms - servo.min_ms).max(1e-6);
         let angle = ((pulse_ms - servo.min_ms) / span).clamp(0.0, 1.0) * servo.range_deg;
         out.servos.insert(
@@ -2328,6 +2327,130 @@ fn group_pins_by_net(nl: &Netlist) -> FxHashMap<u32, Vec<i32>> {
         map.entry(*net).or_default().push(*bcm);
     }
     map
+}
+
+/// Build the passive network used by the ohmmeter: independent sources are
+/// zeroed (voltage sources shorted, current sources opened) and semiconductors
+/// are treated as open, exactly as a real ohmmeter expects an unpowered circuit.
+fn measurement_elements(c: &Circuit, live: &LiveState) -> Vec<RawEl> {
+    let ground = c.netlist.ground_net.unwrap_or(u32::MAX);
+    let mut els = Vec::new();
+    for r in &c.resistors {
+        els.push(RawEl {
+            a: r.a,
+            b: r.b,
+            kind: ElKind::R(r.ohms),
+        });
+    }
+    for v in &c.varres {
+        els.push(RawEl {
+            a: v.a,
+            b: v.b,
+            kind: ElKind::R(sensor_resistance(v, live)),
+        });
+    }
+    for s in &c.switches {
+        let (closed, throw) = match s.kind {
+            SwitchKind::Button => (
+                *live.buttons.get(&s.component).unwrap_or(&false),
+                s.throws[0],
+            ),
+            SwitchKind::Toggle => {
+                let pos = (*live.switches.get(&s.component).unwrap_or(&0)).min(1) as usize;
+                (s.throws.get(pos).is_some(), s.throws[pos])
+            }
+        };
+        if closed {
+            els.push(RawEl {
+                a: s.common,
+                b: throw,
+                kind: ElKind::R(SWITCH_R),
+            });
+        }
+    }
+    for p in &c.pots {
+        let pos = live
+            .pots
+            .get(&p.component)
+            .copied()
+            .unwrap_or(p.position)
+            .clamp(0.0, 1.0);
+        els.push(RawEl {
+            a: p.a,
+            b: p.w,
+            kind: ElKind::R((p.ohms * pos).max(0.1)),
+        });
+        els.push(RawEl {
+            a: p.w,
+            b: p.b,
+            kind: ElKind::R((p.ohms * (1.0 - pos)).max(0.1)),
+        });
+    }
+    for m in &c.motors {
+        els.push(RawEl {
+            a: m.pos,
+            b: m.neg,
+            kind: ElKind::R(m.rm.max(0.1)),
+        });
+    }
+    for l in &c.inductors {
+        els.push(RawEl {
+            a: l.a,
+            b: l.b,
+            kind: ElKind::R(0.01),
+        });
+    }
+    for r in &c.relays {
+        els.push(RawEl {
+            a: r.coil_a,
+            b: r.coil_b,
+            kind: ElKind::R(r.coil_r),
+        });
+        els.push(RawEl {
+            a: r.com,
+            b: r.nc,
+            kind: ElKind::R(0.08),
+        });
+        els.push(RawEl {
+            a: r.com,
+            b: r.no,
+            kind: ElKind::R(1e12),
+        });
+    }
+    // Zeroed supplies behave as near-shorts for resistance measurement.
+    for b in &c.batteries {
+        els.push(RawEl {
+            a: b.pos,
+            b: b.neg,
+            kind: ElKind::R(0.01),
+        });
+    }
+    for (net, _) in &c.netlist.rails {
+        els.push(RawEl {
+            a: *net,
+            b: ground,
+            kind: ElKind::R(0.01),
+        });
+    }
+    els
+}
+
+/// Two-terminal equivalent resistance, as an ohmmeter would measure it.
+pub fn measure_resistance(c: &Circuit, live: &LiveState, a: u32, b: u32) -> Result<f64, String> {
+    if a == b {
+        return Ok(0.0);
+    }
+    let mut els = measurement_elements(c, live);
+    // inject 1 mA from b to a, so V(a) is positive for a passive network
+    els.push(RawEl {
+        a,
+        b,
+        kind: ElKind::I(-1e-3),
+    });
+    let ground = Some(b);
+    let (map, v) = solve_network(&els, ground, Variant::PeakLinear);
+    let va = net_v(&map, &v, a);
+    Ok((va / 1e-3).abs())
 }
 
 /// Convert solved net voltages into three-valued logic.  A net is only

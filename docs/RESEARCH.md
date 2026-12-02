@@ -230,3 +230,28 @@ The chosen analog engine remains **ngspice** because it is a mature established
 solver with a documented shared-library API and BSD-compatible licensing; the
 proof of concept and the validated RC/diode/pot/source tests are in
 `TESTING.md`.
+
+## PiBench expansion decisions (2 December 2026)
+
+| Project | What was reusable | Decision |
+|---|---|---|
+| Fritzing / fritzing-parts | Breadboard/part artwork and connector metadata | Reused through the importer for the original ten parts; generated PiBench artwork for the new catalogue. |
+| Adafruit Fritzing Library | Additional part artwork | Inspected; not needed for the current catalogue. |
+| CircuitJS1 | Behavioural ideas for switches, diodes, transistors | Reference only; its GPL Java code and rendering were not copied. |
+| Logisim Evolution | Sequential-logic semantics, truth-table validation approach | Reference for tests and models; not linked. |
+| Wokwi Elements / Chip API | Module pin layouts and interaction patterns | Reference for sensor/display pin names; no code or assets copied. |
+| KiCad symbols | Standard symbol geometry and pin naming | Reference for the schematic description; no KiCad files imported yet. |
+| ngspice | Transient solver | Reused through `libngspice` in the isolated worker. |
+| Qucs-S | Confirmation of ngspice as the practical solver | No integration. |
+| WiringPi | Public API and headers | Headers retained; the socket-backed implementation is original. |
+| libsigrokdecode / PulseView | Protocol decoder semantics (SPI/I2C/UART) | Reimplemented the three decoders in TypeScript from the protocol definitions; no Python decoder runtime embedded. |
+
+### Licence compatibility
+
+* All copied source is GPL-3.0-compatible: WiringPi headers (LGPL), jsmn (MIT),
+  ngspice (BSD-compatible), Rust crates (MIT/Apache/MPL).
+* Fritzing artwork remains CC BY-SA 3.0 and is attributed per part.
+* Generated PiBench artwork is original GPL-3.0-or-later output of
+  `scripts/gen-components.py`.
+* No GPL-incompatible code or asset was copied from CircuitJS1, Logisim,
+  Wokwi or KiCad.

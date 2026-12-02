@@ -42,6 +42,7 @@ export function TopBar({
   const future = useStore((s) => s.future);
   const sidebarOpen = useStore((s) => s.sidebarOpen);
   const running = status.phase === "running" || status.phase === "compiling" || status.phase === "starting";
+  const selection = useStore((s) => s.selection);
   const pv = phaseView(status);
 
   return (
@@ -76,6 +77,18 @@ export function TopBar({
       <button className="btn ghost icon" title="Redo (Ctrl+Y)" disabled={!future.length} onClick={() => useStore.getState().redo()}>
         <Icon name="redo" />
       </button>
+      {selection.components.length > 0 && (
+        <button
+          className="btn ghost"
+          title="Encapsulate the selected components into a reusable block"
+          onClick={() => {
+            const name = window.prompt("Block name", "Circuit block");
+            if (name) useStore.getState().encapsulateSelection(name);
+          }}
+        >
+          <Icon name="layers" size={14} /> Block
+        </button>
+      )}
       <div className="topbar-spacer" />
       <span className="status-pill" title={status.message}>
         {pv.busy ? <Spinner /> : <span className={`dot ${pv.cls}`} />}

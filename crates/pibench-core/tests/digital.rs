@@ -62,8 +62,11 @@ fn pins(states: &[(i32, bool)]) -> FxHashMap<i32, PinState> {
 
 fn build(p: &Project) -> Circuit {
     let l = lib();
-    let nl = Netlist::build(p, &l.manifests);
-    Circuit::build(p, &l.manifests, nl)
+    let mut manifests = l.manifests.clone();
+    pibench_core::block::install_manifests(p, &mut manifests);
+    let expanded = pibench_core::block::expand(p);
+    let nl = Netlist::build(&expanded, &manifests);
+    Circuit::build(&expanded, &manifests, nl)
 }
 
 fn led_brightness(s: &pibench_core::circuit::Solved, id: &str) -> f64 {
@@ -296,4 +299,140 @@ fn mux_selects_the_right_channel() {
         Some(1),
         "S1=1,S0=0 must select in2"
     );
+}
+
+#[test]
+fn reusable_block_instance_drives_the_parent_circuit() {
+    use pibench_core::model::{BlockDef, BlockPort};
+    let mut p = Project::default();
+    p.blocks.push(BlockDef {
+        id: "and2".into(),
+        name: "AND block".into(),
+        description: String::new(),
+        width: 120.0,
+        height: 90.0,
+        terminals: vec![
+            BlockPort {
+                id: "in1".into(),
+                label: "A".into(),
+                internal_component: "g".into(),
+                internal_terminal: "in1".into(),
+            },
+            BlockPort {
+                id: "in2".into(),
+                label: "B".into(),
+                internal_component: "g".into(),
+                internal_terminal: "in2".into(),
+            },
+            BlockPort {
+                id: "out".into(),
+                label: "Y".into(),
+                internal_component: "g".into(),
+                internal_terminal: "out".into(),
+            },
+        ],
+        components: vec![inst("g", "gate-and-2")],
+        wires: vec![],
+    });
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("blk", "block:and2"),
+        with_ohms(inst("r1", "resistor"), 220.0),
+        inst("led", "led-5mm-red"),
+    ];
+    p.wires = vec![
+        w(("pi", "phys11"), ("blk", "in1")),
+        w(("pi", "phys13"), ("blk", "in2")),
+        w(("blk", "out"), ("r1", "a")),
+        w(("r1", "b"), ("led", "anode")),
+        w(("led", "cathode"), ("pi", "phys6")),
+    ];
+    let c = build(&p);
+    assert_eq!(c.digital.len(), 1, "the block must expand into its gate");
+    let mut dig = DigitalState::default();
+    let prot = pibench_core::protocol::ProtocolState::default();
+    let mut solve = |a: bool, b: bool| {
+        let ps = pins(&[(17, a), (27, b)]);
+        let mut s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, &prot, 0.0);
+        s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, &prot, 0.0);
+        s
+    };
+    assert!(led_brightness(&solve(false, true), "led") < 0.01);
+    assert!(led_brightness(&solve(true, true), "led") > 0.1);
+}
+
+#[test]
+fn nested_blocks_expand_recursively() {
+    use pibench_core::model::{BlockDef, BlockPort};
+    let mut p = Project::default();
+    p.blocks.push(BlockDef {
+        id: "inv".into(),
+        name: "Inverter".into(),
+        description: String::new(),
+        width: 100.0,
+        height: 60.0,
+        terminals: vec![
+            BlockPort {
+                id: "in".into(),
+                label: "IN".into(),
+                internal_component: "g".into(),
+                internal_terminal: "in1".into(),
+            },
+            BlockPort {
+                id: "out".into(),
+                label: "OUT".into(),
+                internal_component: "g".into(),
+                internal_terminal: "out".into(),
+            },
+        ],
+        components: vec![inst("g", "gate-not-1")],
+        wires: vec![],
+    });
+    p.blocks.push(BlockDef {
+        id: "buffer2".into(),
+        name: "Double inverter".into(),
+        description: String::new(),
+        width: 120.0,
+        height: 70.0,
+        terminals: vec![
+            BlockPort {
+                id: "in".into(),
+                label: "IN".into(),
+                internal_component: "a".into(),
+                internal_terminal: "in".into(),
+            },
+            BlockPort {
+                id: "out".into(),
+                label: "OUT".into(),
+                internal_component: "b".into(),
+                internal_terminal: "out".into(),
+            },
+        ],
+        components: vec![inst("a", "block:inv"), inst("b", "block:inv")],
+        wires: vec![w(("a", "out"), ("b", "in"))],
+    });
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("u", "block:buffer2"),
+        with_ohms(inst("r1", "resistor"), 220.0),
+        inst("led", "led-5mm-red"),
+    ];
+    p.wires = vec![
+        w(("pi", "phys11"), ("u", "in")),
+        w(("u", "out"), ("r1", "a")),
+        w(("r1", "b"), ("led", "anode")),
+        w(("led", "cathode"), ("pi", "phys6")),
+    ];
+    let c = build(&p);
+    assert_eq!(c.digital.len(), 2, "two inverters after expansion");
+    let mut dig = DigitalState::default();
+    let prot = pibench_core::protocol::ProtocolState::default();
+    let mut solve = |v: bool| {
+        let ps = pins(&[(17, v)]);
+        let mut s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, &prot, 0.0);
+        s = solve_with(&c, &ps, &LiveState::default(), 3.3, 3, &mut dig, &prot, 0.0);
+        s
+    };
+    assert!(led_brightness(&solve(false), "led") < 0.01);
+    assert!(led_brightness(&solve(true), "led") > 0.1);
 }

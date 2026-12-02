@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import type { PinSnapshot } from "../types";
+import { decodeI2c, decodeSpi, decodeUart, type DecoderKind } from "../decoders";
 
 function levelY(v: number) {
   return v ? 5 : 21;
@@ -18,6 +19,8 @@ export function AnalyzerPanel() {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(800);
   const [selected, setSelected] = useState<number[]>([17, 27]);
+  const [decoder, setDecoder] = useState<DecoderKind>("off");
+  const [baud, setBaud] = useState(9600);
 
   useEffect(() => {
     const el = ref.current;
@@ -55,6 +58,17 @@ export function AnalyzerPanel() {
     return d;
   };
 
+  let decoded: string[] = [];
+  if (snap && decoder !== "off" && selected.length >= 2) {
+    if (decoder === "spi" && selected.length >= 4) {
+      decoded = decodeSpi(snap.analyzer, selected[0], selected[1], selected[2], selected[3]);
+    } else if (decoder === "i2c") {
+      decoded = decodeI2c(snap.analyzer, selected[0], selected[1]);
+    } else if (decoder === "uart") {
+      decoded = decodeUart(snap.analyzer, selected[0], baud);
+    }
+  }
+
   const toggle = (bcm: number) => {
     setSelected((s) => (s.includes(bcm) ? s.filter((x) => x !== bcm) : s.concat(bcm)));
   };
@@ -67,6 +81,28 @@ export function AnalyzerPanel() {
           window {(span / 1e6).toFixed(2)} s · sampled transition log · PWM shown from its configuration
         </span>
         <div className="spacer" />
+        <select
+          className="select"
+          style={{ height: 24, fontSize: 11 }}
+          value={decoder}
+          onChange={(e) => setDecoder(e.target.value as DecoderKind)}
+          title="Decode the selected channels"
+        >
+          <option value="off">No decode</option>
+          <option value="spi">SPI · CLK,MOSI,MISO,CS</option>
+          <option value="i2c">I2C · SDA,SCL</option>
+          <option value="uart">UART · RX</option>
+        </select>
+        {decoder === "uart" && (
+          <input
+            className="input"
+            style={{ width: 72, height: 24, fontSize: 11 }}
+            type="number"
+            value={baud}
+            onChange={(e) => setBaud(Number(e.target.value) || 9600)}
+            title="Baud rate"
+          />
+        )}
         <div className="row wrap" style={{ gap: 4 }}>
           {chips.slice(0, 14).map((p) => (
             <button
@@ -175,6 +211,20 @@ export function AnalyzerPanel() {
           ))}
         </div>
       </div>
+      {decoder !== "off" && (
+        <div style={{ padding: "6px 12px", borderTop: "1px solid var(--line, #2a313a)", maxHeight: 150, overflow: "auto" }}>
+          <div className="section-title" style={{ marginBottom: 4 }}>
+            Decoded {decoder.toUpperCase()}
+          </div>
+          <pre style={{ margin: 0, fontFamily: "var(--mono)", fontSize: 11, whiteSpace: "pre-wrap" }}>
+            {decoded.length
+              ? decoded.join("\n")
+              : selected.length < (decoder === "spi" ? 4 : 2)
+                ? "Select the required channels above (order matters)."
+                : "No decodable transactions in the current window."}
+          </pre>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,106 +1,106 @@
 # PiBench progress tracker
 
-Updated: 2026-11-30 — **V1 intermediate release**
+Updated: 2026-12-02 — **PiBench expanded intermediate release**
 
-V1 adds the hybrid ngspice analog path, 11 analog/source parts, Pi 3B/Zero
-boards, the oscilloscope, the lab-report export, write coalescing and
-adversarial/security tests.  It is **not** a complete implementation of the
-full V1 brief; the authoritative gap report is `docs/V1-STATUS.md`.
+This file is the resumable engineering tracker.  The authoritative statement of
+what is implemented, partial or missing is
+[FINAL-REPORT.md](FINAL-REPORT.md); limitations are in
+[LIMITATIONS.md](LIMITATIONS.md).
 
-## V1 delivered (verified)
+## Baseline
 
-- [x] Isolated libngspice worker (`pibench-analog`), segmented transient co-simulation.
-- [x] RC accuracy 0.15 % vs analytic; diode, potentiometer and signal-source validation.
-- [x] Analog components: ceramic/electrolytic capacitors, 1N4001, 3.6 V Zener,
-      2N3904 NPN, 10 k trimmer, sine/square/triangle signal sources.
-- [x] Pi 3B and Pi Zero on the verified 40-pin map; board model validation.
-- [x] Oscilloscope panel: traces, cursors, min/max, CSV export.
-- [x] Capacitor/diode/potentiometer state and live potentiometer interaction.
-- [x] Lab report ZIP: notes, GPIO table, component list, unchanged sources, Makefile.
-- [x] Write coalescing: 2500 writes 12.7 s -> 4 ms in the engine probe.
-- [x] 46 Rust tests, 34 browser checks; sandbox isolation/multithreading/rapid-loop tests.
-- [x] Documentation: V1 status, analog simulation, component SDK, limitations.
+- [x] Audit of the V1 repository at `0b1b4fb` and later branding commits.
+- [x] Regression baseline: 46 Rust tests + 34 browser checks, all green.
+- [x] Verified: virtual WiringPi, bubblewrap sandbox, real GCC execution,
+      netlist/solver, persistence, scope, malicious-document tests.
 
-## V1 not delivered (see docs/V1-STATUS.md)
+## Phase 1 — Architecture
 
-- [ ] I2C / SPI / UART buses and devices.
-- [ ] Motor inertia, back-EMF, torque, load model.
-- [ ] Servo, stepper, relay, buzzer, displays, gates, shift registers, ADC/expanders.
-- [ ] Full DMM (resistance/continuity), protocol decoding, scope trigger.
-- [ ] Python backends (gpiozero/RPi.GPIO/pigpio/libgpiod).
-- [ ] clangd/GDB development environment.
-- [ ] Multi-exercise practical workflow and circuit image export.
-- [ ] Schematic view / KiCad symbol import / sigrok decoding.
+- [x] Central model registry (`catalog.rs`) with 70 registered kernels.
+- [x] Manifest extensions: electrical pin roles, limits, capability, parameter
+      metadata, schematic description.
+- [x] Library validation: unknown/unregistered models fail at load.
+- [x] Generic ground and VCC/DC-supply rails; analog and digital circuits run
+      without a Raspberry Pi.
+- [x] Generated component pipeline (`scripts/gen-components.py`).
+- [x] Laboratory documents located and compatibility matrix written.
 
-## Delivered
+## Phase 2 — Analog
 
-### Research and decisions
-- [x] Cloned and inspected fritzing-app, fritzing-parts, Adafruit Fritzing Library,
-      wokwi-elements, wiringPi-mock, WiringPi, circuitjs1, SimulIDE, ngspice,
-      monaco-editor; read the supplementary documentation.
-- [x] Dependency/architecture/licence report: `docs/RESEARCH.md`, `THIRD_PARTY.md`.
-- [x] Rejected wiringPi-mock (no backend), adopted WiringPi headers/API, Fritzing
-      artwork via a real importer, Monaco, Tauri.
+- [x] Resistor, capacitor, inductor, potentiometer, LDR, NTC/PTC.
+- [x] Silicon/Schottky/Zener diodes, LEDs.
+- [x] NPN/PNP, NMOS/PMOS.
+- [x] Op-amp, comparator, 7805/LM317 regulators.
+- [x] Relay contacts, current source, AC source.
+- [x] ngspice validation: RC, RL, rectifier, Zener, pot, op-amp buffer,
+      comparator, regulator.
 
-### Core
-- [x] FZP/FZPZ/SVG importer with transform-aware connector extraction, buses,
-      metadata, attribution; 10-part bundled library; importer tests.
-- [x] Versioned project format with explicit board model; save/load; source
-      export byte-identical.
-- [x] Netlist (union-find) + breadboard/board/driver buses.
-- [x] Quasi-static nodal solver with LEDs, resistors, switches, batteries, GPIO
-      drivers, pulls, L293D, motors; PWM peak/average linearisation.
-- [x] Event-driven GPIO engine: numbering modes, pulls, PWM, softPWM, ISR,
-      diagnostics, timestamps, snapshots, logic analyser, net drivers.
-- [x] Virtual WiringPi C library: full required API, headers, diagnostics,
-      threads, static/shared builds; no host GPIO access.
+## Phase 3 — Digital
 
-### Execution and safety
-- [x] GCC/G++ compile pipeline with structured diagnostics and Monaco markers.
-- [x] Bubblewrap sandbox (user/pid/mount/net namespaces, rlimits, new session),
-      process-group termination, resource limits.
-- [x] UDS IPC with synchronous RPC and asynchronous interrupts; ISR dispatch
-      thread; no deadlock when callbacks call GPIO functions.
+- [x] Gates, buffers, tri-state.
+- [x] Mux/demux, decoder/encoder, adder, ALU, comparator.
+- [x] BCD/7-segment decoder and display.
+- [x] Latches, SR/D/JK/T flip-flops.
+- [x] Synchronous/ripple counters, shift register, clock.
+- [x] Logic outputs drive real nets; floating inputs are undefined.
+- [x] Hierarchical block expansion (nested), creation/detach workflow.
+- [ ] Dedicated schematic editor.
 
-### UI
-- [x] React + TypeScript workspace with library, SVG canvas, drag/drop, wiring,
-      port snapping, rotation, zoom/pan, undo/redo, multi-select, inspector,
-      GPIO table, event history, analyser, console, Problems, run/stop/restart.
-- [x] Monaco editor, multi-file support, C/C++ highlighting, diagnostics.
-- [x] Tauri v2 desktop shell hosting the local server; native window verified.
+## Phase 4 — Raspberry Pi and protocols
 
-### V0 components
-- [x] Raspberry Pi 4B, full breadboard, jumper wires, resistors, 3/5 mm LEDs,
-      push button, SPDT switch, DC motor, L293D, 4×AAA battery.
-- [x] State-driven LED glow, motor rotor, button/switch/driver overlays.
+- [x] GPIO, pulls, PWM, softPWM, interrupts, timing.
+- [x] I2C: ADS1115, PCF8574, MCP23017, MCP4725, PCA9685, SSD1306, LCD1602,
+      MPU-6050.
+- [x] SPI: MCP3008, 74HC595; full-duplex byte replies.
+- [x] UART terminal with injected receive bytes.
+- [x] `shiftOut`/`shiftIn`; bit-banged 595 and TM1638 decoding.
+- [x] Write-coalescing audit: edge-sensitive circuits settle per write.
+- [ ] 1-Wire / DS18B20.
 
-### Verification
-- [x] 32 Rust tests (unit + real-C end-to-end) passing.
-- [x] 31 browser acceptance checks passing.
-- [x] All 16 required acceptance scenarios mapped to automated evidence
-      (`docs/TESTING.md`).
-- [x] Five ready-to-run examples validate, compile and are seeded into the app.
-- [x] Documentation: README, INSTALL, ARCHITECTURE, SIMULATION, WIRINGPI,
-      COMPONENTS, PROJECT-FORMAT, TESTING, LIMITATIONS, RESEARCH, THIRD_PARTY.
+## Phase 5 — Components
 
-## Final verification snapshot
+- [x] Servo, stepper, relay, buzzers, DC motor, driver families.
+- [x] HC-SR04 with real echo timing.
+- [x] Rotary encoder, generic analog sensor, IMU orientation.
+- [x] Displays: 7-seg, LCD1602 I2C, SSD1306, TM1638.
+- [x] ADC/DAC/expanders/PWM driver.
+- [ ] DHT11/22, HX711, WS2812B, LED matrix, TM1637, 555.
+
+## Phase 6 — Instruments and editor
+
+- [x] DMM: DC V, AC RMS, current, resistance, continuity, diode, power.
+- [x] Scope: trigger, single, cursors, min/max/pp/rms/frequency/duty, CSV.
+- [x] Logic analyzer: SPI/I2C/UART decoders.
+- [x] Meter and UART panels.
+- [x] Inspector runtime controls for sensors/encoders/IMU/logic inputs.
+- [ ] Schematic view and image export.
+- [ ] Energy/autonomy meter.
+
+## Phase 7 — Validation
+
+- [x] 87 Rust tests, including real C/C++ end-to-end programs.
+- [x] 34 browser acceptance checks.
+- [x] Sandbox/isolation and rapid-transition regressions.
+- [x] Compatibility matrix with honest partial/missing rows.
+- [x] Documentation, attribution and final report.
+- [ ] Every matrix row automated (astable, 0-1-3-5-7, TM1638 key scan,
+      DS18B20, exact lab worksheets).
+
+## Verification snapshot
 
 ```
-cargo test --workspace --all-targets   32 passed / 0 failed
-frontend tsc + vite build              PASS
-browser acceptance                    31 checks / 0 failures
-sandbox                                bubblewrap available
+cargo test --workspace --all-targets   87 passed / 0 failed
+frontend tsc -b && vite build          PASS
+browser acceptance                     34 checks (34 observed PASS lines)
+./scripts/test-all.sh                  ALL CHECKS PASSED
 ```
 
-## Known residual limitations (documented)
+## Next engineering steps
 
-- Digital/logic-level only; no SPICE, analog, I2C/SPI/serial, capacitors,
-  transistors.
-- PWM averaged for inputs; motor model has no inertia/back-EMF.
-- Imported parts are visual-only until a model is added; not persisted across
-  restart.
-- One board and one program at a time; P5 GPIOs unavailable; 40-pin header only.
-- `cargo tauri build` bundling needs the resource layout in INSTALL.md; the
-  supported deployment is `scripts/install.sh`.
-
-See `docs/LIMITATIONS.md` for the complete list.
+1. Implement DS18B20 1-Wire and DHT11/22 at the pin level with timing tests.
+2. Add HX711, WS2812B, TM1637 and LED-matrix kernels.
+3. Add a schematic canvas backed by the same netlist.
+4. Add energy integration and battery-autonomy estimates.
+5. Automate the remaining laboratory circuits (astable, sequence counter,
+   TM1638 key scan) as acceptance tests.
+6. Add a dedicated block-editor mode instead of detach/re-encapsulate.

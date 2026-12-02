@@ -33,6 +33,9 @@ pub struct Project {
     pub sim: SimConfig,
     #[serde(default)]
     pub ui: UiState,
+    /// Reusable circuit blocks defined by the user.
+    #[serde(default)]
+    pub blocks: Vec<BlockDef>,
 }
 
 fn default_format() -> String {
@@ -54,8 +57,49 @@ impl Default for Project {
             source: SourceFiles::default(),
             sim: SimConfig::default(),
             ui: UiState::default(),
+            blocks: Vec::new(),
         }
     }
+}
+
+/// A reusable circuit block.  The definition owns a normal component/wire
+/// subgraph; instances are expanded into the parent netlist at simulation
+/// time, so nested blocks share the same electrical semantics as the top
+/// level.  Nothing here is a visual group.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BlockDef {
+    pub id: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default = "default_block_width")]
+    pub width: f64,
+    #[serde(default = "default_block_height")]
+    pub height: f64,
+    #[serde(default)]
+    pub terminals: Vec<BlockPort>,
+    #[serde(default)]
+    pub components: Vec<Instance>,
+    #[serde(default)]
+    pub wires: Vec<Wire>,
+}
+
+fn default_block_width() -> f64 {
+    120.0
+}
+fn default_block_height() -> f64 {
+    90.0
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BlockPort {
+    pub id: String,
+    #[serde(default)]
+    pub label: String,
+    /// Internal component and terminal this port exposes.
+    pub internal_component: String,
+    pub internal_terminal: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

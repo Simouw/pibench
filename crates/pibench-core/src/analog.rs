@@ -95,6 +95,7 @@ pub fn build(
     let mut inds = Vec::new();
     let mut inductor_currents = Vec::new();
     let mut interesting: BTreeSet<u32> = BTreeSet::new();
+    let mut defined_models: BTreeSet<String> = BTreeSet::new();
 
     // GPIO drivers and pulls
     for (bcm, net) in &c.netlist.pin_net {
@@ -163,7 +164,9 @@ pub fn build(
         lines.push(format!("VsenD{i} {a} {mid} 0"));
         lines.push(format!("Dd{i} {mid} {k} {}", d.model_name));
         if !d.spice_model.trim().is_empty() {
-            lines.push(d.spice_model.trim().to_string());
+            if defined_models.insert(d.model_name.clone()) {
+                lines.push(d.spice_model.trim().to_string());
+            }
         } else {
             lines.push(format!(
                 ".model {} D ( IS=1e-14 N=1.8 RS={:.3} )",
@@ -204,7 +207,9 @@ pub fn build(
             q.model_name
         ));
         if !q.spice_model.trim().is_empty() {
-            lines.push(q.spice_model.trim().to_string());
+            if defined_models.insert(q.model_name.clone()) {
+                lines.push(q.spice_model.trim().to_string());
+            }
         } else {
             lines.push(format!(
                 ".model {} PNP ( IS=1e-14 BF=180 VAF=60 IKF=0.1 RB=10 RC=1 )",
@@ -229,7 +234,9 @@ pub fn build(
             m.model_name
         ));
         if !m.spice_model.trim().is_empty() {
-            lines.push(m.spice_model.trim().to_string());
+            if defined_models.insert(m.model_name.clone()) {
+                lines.push(m.spice_model.trim().to_string());
+            }
         } else if m.p_channel {
             lines.push(format!(
                 ".model {} PMOS ( LEVEL=1 VTO=-2.0 KP=0.5m LAMBDA=0.02 )",
@@ -271,10 +278,11 @@ pub fn build(
         lines.push("Rin inp inn 2Meg".to_string());
         lines.push(format!("Ea n1 0 inp inn {:.1}", op.gain.max(1.0)));
         lines.push("Ro n1 out 75".to_string());
-        lines.push("Dcl1 out vcc DCLAMP".to_string());
-        lines.push("Dcl2 vee out DCLAMP".to_string());
+        let clamp = format!("DCLAMP{i}");
+        lines.push(format!("Dcl1 out vcc {clamp}"));
+        lines.push(format!("Dcl2 vee out {clamp}"));
         lines.push("Rleako out 0 1G".to_string());
-        lines.push(".model DCLAMP D ( IS=1e-12 N=1 RS=8 )".to_string());
+        lines.push(format!(".model {clamp} D ( IS=1e-12 N=1 RS=8 )"));
         lines.push(".ends".to_string());
         used.insert(op.inp);
         used.insert(op.inn);
@@ -350,7 +358,9 @@ pub fn build(
             q.model_name
         ));
         if !q.spice_model.trim().is_empty() {
-            lines.push(q.spice_model.trim().to_string());
+            if defined_models.insert(q.model_name.clone()) {
+                lines.push(q.spice_model.trim().to_string());
+            }
         }
         for n in [q.collector, q.base, q.emitter] {
             used.insert(n);
@@ -643,7 +653,7 @@ impl AnalogRunner {
             .map_err(|e| format!("cannot start {}: {e}", path.display()))?;
         let stdin = BufWriter::new(child.stdin.take().ok_or("no stdin")?);
         let stdout = BufReader::new(child.stdout.take().ok_or("no stdout")?);
-        let mut stderr = BufReader::new(child.stderr.take().ok_or("no stderr")?);
+        let stderr = BufReader::new(child.stderr.take().ok_or("no stderr")?);
         let (tx, rx) = mpsc::channel();
         let t = std::thread::Builder::new()
             .name("pibench-analog-log".into())

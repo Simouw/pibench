@@ -1,0 +1,91 @@
+{
+  "id": "tm1638",
+  "name": "TM1638 8-digit display module",
+  "category": "Display",
+  "keywords": [
+    "tm1638",
+    "display",
+    "seven segment",
+    "buttons"
+  ],
+  "description": "TM1638 display/key module. The STB/CLK/DIO bit stream is decoded into eight 7-segment digits; the segment pattern is reported.",
+  "image": "tm1638/part.svg",
+  "width": 150,
+  "height": 115,
+  "body": [
+    75.0,
+    43.5
+  ],
+  "terminals": [
+    {
+      "id": "vdd",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 14.0,
+      "y": 107,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 44.5,
+      "y": 107,
+      "kind": "pin"
+    },
+    {
+      "id": "stb",
+      "label": "STB",
+      "name": "STB",
+      "x": 75.0,
+      "y": 107,
+      "kind": "pin"
+    },
+    {
+      "id": "clk",
+      "label": "CLK",
+      "name": "CLK",
+      "x": 105.5,
+      "y": 107,
+      "kind": "pin"
+    },
+    {
+      "id": "dio",
+      "label": "DIO",
+      "name": "DIO",
+      "x": 136.0,
+      "y": 107,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "sim": {
+    "model": "tm1638",
+    "params": {}
+  },
+  "properties": {
+    "family": "Display",
+    "digits": "8"
+  },
+  "source": {
+    "provider": "PiBench",
+    "part_file": "tm1638.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated",
+  "pin_types": {
+    "vdd": "power",
+    "gnd": "ground",
+    "stb": "input",
+    "clk": "input",
+    "dio": "bidirectional"
+  },
+  "schematic": {
+    "shape": "module",
+    "width": 50,
+    "height": 40,
+    "label": "TM1638 8-digit display module"
+  }
+}

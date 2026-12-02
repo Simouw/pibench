@@ -1,192 +1,110 @@
-# Components
+# Component catalogue
 
-Every component is described by a **manifest** (`component.json`) plus an SVG
-asset.  The manifest separates five concerns:
+PiBench has **107 placeable components** built from **70 registered simulation
+models**.  A part is only listed as simulatable when a kernel exists and is
+covered by tests; the manifest format also carries an explicit `capability`
+field so documentation and the UI cannot silently over-claim.
 
-1. visual representation (`image`, `width`, `height`, `body` anchor),
-2. electrical connectors (`terminals`: id, label, name, position, kind),
-3. internal connectivity (`buses`),
-4. behaviour (`sim.model` + parameters),
-5. simulation state and animation (engine snapshots + UI overlays).
-
-A part without `sim` is **visual only**: it can be placed and wired, the
-inspector says so, and the Problems panel reports it.  It never silently
-pretends to be simulated.
-
-## V0 component matrix
-
-| Part id | Model | Terminals | Key parameters | Artwork |
-|---|---|---|---|---|
-| `rpi4b` | `board` | `phys1`…`phys40` | VDD 3.3 V, 5 V rail, GND bus | Fritzing Raspberry Pi 4B |
-| `breadboard-full` | `breadboard` | 840 holes (`A1`…`J63`, rails `X/Y/Z`) | 136 imported buses | Fritzing breadboard |
-| `led-5mm-red` | `led` | `anode`, `cathode` | Vf 1.9 V, Ron 12 Ω, Imax 20 mA | Fritzing LED 5 mm |
-| `led-3mm-red` | `led` | `anode`, `cathode` | Vf 1.85 V, Ron 12 Ω | Fritzing LED 3 mm |
-| `resistor` | `resistor` | `a`, `b` | `ohms` property (default 220) | Fritzing 5-band resistor |
-| `pushbutton` | `button` | `a`, `b` | 0.05 Ω closed | Fritzing round pushbutton |
-| `toggle-switch` | `switch` | `com`, `l1`, `l2` | SPDT | Fritzing toggle switch |
-| `dc-motor` | `motor` | `pos`, `neg` | Rm 6 Ω, 6 V rated, 0.7 V deadband | Fritzing DC motor |
-| `l293d` | `l293d` | `en1 in1 out1 gnd gnd2 out2 in2 vm en2 in3 out3 gnd3 gnd4 out4 in4 vcc` | Vdrop 1.4 V, Ron 0.5 Ω | Fritzing L293D DIP-16 |
-| `battery-4xaaa` | `battery` | `pos`, `neg` | 6 V, 0.3 Ω | Fritzing 4×AAA holder |
-
-Jumper wires are first-class project objects, not components.
-
-### Electrical roles
-
-* **Raspberry Pi** — 40 physical pins, 28 GPIOs, 3V3/5V/GND rails; the header's
-  internal GND/3V3/5V buses are imported from Fritzing.
-* **Breadboard** — row and rail buses; a wire to one hole joins the bus.
-* **LED** — piecewise-linear diode with state-driven glow.
-* **Resistor** — linear; value editable in ohms.
-* **Push button** — momentary; click on the canvas or hold in the inspector.
-* **Toggle switch** — SPDT; click to flip between L1 and L2.
-* **DC motor** — speed and direction derived from the voltage across its
-  terminals and the driver state; the rotor animation is driven by that state.
-* **L293D** — two H-bridges with enable (PWM), direction inputs, brake and
-  high-impedance states.
-* **Battery** — Thevenin source with internal resistance.
-
-## Manifest format
-
-```json
-{
-  "id": "led-5mm-red",
-  "name": "LED 5 mm (red)",
-  "category": "Output",
-  "keywords": ["led", "light"],
-  "description": "Generic red 5 mm through-hole LED.",
-  "image": "led-5mm-red/part.svg",
-  "width": 20.6,
-  "height": 38.9,
-  "body": [10.3, 15.0],
-  "terminals": [
-    {"id":"cathode","label":"K","name":"cathode pin","x":5.2,"y":35.8,"kind":"pin"},
-    {"id":"anode","label":"A","name":"anode pin","x":15.2,"y":35.8,"kind":"pin"}
-  ],
-  "buses": [],
-  "sim": {"model":"led","params":{"vf":1.9,"ron":12.0,"imax":0.02,"color":"#ff3b30"}},
-  "properties": {"color":"red"},
-  "source": {"provider":"Fritzing parts library","part_file":"LED-generic-5mm_6852162_005.fzp","author":"Stefan Hermann","license":"CC BY-SA 3.0"}
-}
-```
-
-Coordinates are SVG user units (96 dpi pixels) in the artwork's own space.
-`kind` is `pin`, `hole` (breadboard) or `hidden`.
-
-## Importing parts
-
-### Bundled library (reproducible)
+Regenerate the generated parts with:
 
 ```bash
-cargo run -p pibench-import -- build \
-  vendor/fritzing-parts assets/overlays assets/components
+python3 scripts/gen-components.py
 ```
 
-`assets/overlays/*.json` map Fritzing connector ids to semantic terminals, add
-simulation parameters, and record attribution.  The command prints a summary and
-writes `library.json`.
+The script is idempotent and preserves hand-imported Fritzing artwork.  Adding
+a part means: manifest + artwork, a registered model in
+`crates/pibench-core/src/catalog.rs`, a kernel, and a test.
 
-### Single part
+## Domains
 
-```bash
-# Fritzing part in a tree
-cargo run -p pibench-import -- fzp \
-  vendor/fritzing-parts/core/LED-generic-3mm.fzp vendor/fritzing-parts out
+| Domain | Models |
+|---|---|
+| Analog | resistors, capacitors, inductors, potentiometers, photoresistors, NTC/PTC thermistors, diodes (silicon, Schottky, Zener), LEDs, NPN/PNP, NMOS/PMOS, op-amps, comparators, regulators, relays, current sources, AC/signal sources |
+| Digital | configurable gates, tri-state buffer, mux/demux, decoder, priority encoder, adders, 4-bit ALU, comparators, BCD-to-7-segment, latches, SR/D/JK/T flip-flops, counters, ripple counters, shift registers, clocks |
+| Mixed-signal | Raspberry Pi GPIO, 555-class and op-amp circuits, relays, servos, steppers, ultrasonic sensors, analog sensors, I2C/SPI peripherals |
+| Interactive | buttons, switches, pots, photoresistors, thermistors, distance, weight/pressure-style analog sensors, rotary encoders, IMU tilt, logic inputs |
 
-# .fzpz package (zip with a .fzp + svgs)
-cargo run -p pibench-import -- fzpz ~/Downloads/part.fzpz out
+## Power and wiring
 
-# bare SVG (connector ids matching connector*/pin*/pad* become terminals)
-cargo run -p pibench-import -- svg my-part.svg out
-```
+| Model | Behaviour |
+|---|---|
+| `board` | Raspberry Pi 4B, 3B or Zero 40-pin header |
+| `breadboard` | 830-point breadboard with row/rail buses |
+| `ground` | global reference (all ground symbols are one node) |
+| `vcc` | fixed rail, editable voltage |
+| `dc_supply` | adjustable DC supply, contributes a rail |
+| `battery` | voltage source with series resistance |
+| `ac_source` / `signal-generator` | sine, square, triangle, sawtooth, pulse |
+| `current_source` | ideal DC current source |
 
-The importer uses `usvg` to resolve nested SVG transforms and absolute bounding
-boxes, reads `<connectors>`, `<buses>` and the breadboard view from the `.fzp`,
-and writes the original artwork unchanged.
+## Passives and semiconductors
 
-The same importer is exposed at `POST /api/import?filename=…` and exposed in
-the UI (“Import part” button).  Imported parts are available for the current
-session and are **visual-only** unless a simulation model is added; this is
-reported in the import dialog and the inspector.
+* Resistors (editable), potentiometers (runtime wiper), ceramic/electrolytic
+  capacitors, inductors (ngspice transient, current carried between segments).
+* 1N4001 / 1N4148 / 1N5819, 3.6 V and 5.1 V Zeners, red/green/blue/yellow
+  LEDs.  LED current comes from the solved branch current.
+* 2N3904 NPN, 2N3906 PNP, 2N7000 NMOS, BS250 PMOS with SPICE models.
+* LM358-style op-amp, LM393 comparator, 7805 and LM317 regulators.
+* Photoresistor and NTC/PTC thermistors expose a runtime slider and change
+  their resistance in the electrical solve.
 
-### Adding a simulated model
+## Digital logic
 
-1. Write an overlay with `sim.model` and semantic terminals.
-2. Add parameters under `sim.params`.
-3. Implement the model in `crates/pibench-core/src/circuit.rs`:
-   * add a config struct and parse it in `Circuit::build`;
-   * add its elements in `build_elements`;
-   * compute its state in `solve`;
-   * add a field to `ComponentState` and render it in `frontend/src/canvas/Canvas.tsx`.
-4. Add a solver unit test and, if it is a V0 requirement, an end-to-end test.
+* AND, OR, NAND, NOR, XOR, XNOR, NOT, buffer and Schmitt trigger with 2–4
+  inputs (NOT/buffer 1).
+* Mux 4:1, demux 1:4, 3-to-8 decoder, 8-to-3 priority encoder.
+* Full adder, 4-bit ALU (add/sub/AND/OR), 4-bit magnitude comparator.
+* BCD-to-7-segment decoder and a seven-segment display driven by real segment
+  nets.
+* SR latch, gated SR latch, D latch, SR/D/JK/T flip-flops with clock, enable,
+  reset and preset; 4-bit synchronous and ripple counters, 4-bit shift register.
+* Clock generator.  Every gate output is a voltage driver on its net and every
+  input is read from the solved net voltage, so gates can drive LEDs, GPIO and
+  analog nodes from the same netlist.
 
-## Artwork provenance
+## Actuators
 
-All V0 artwork comes from the official Fritzing parts library and is used
-unmodified.  Each manifest records the part file and author.  The exact source
-files are vendored in `vendor/fritzing-parts/` so the library can be rebuilt
-offline.  Licence: **CC BY-SA 3.0** (see [THIRD_PARTY.md](../THIRD_PARTY.md)).
+| Part | Model |
+|---|---|
+| DC motor | voltage → direction/speed/current |
+| SG90 servo | decodes the 0.5–2.5 ms pulse from the PWM frequency and duty |
+| 28BYJ-48 stepper | monitors the four coil nets and tracks the half-step sequence |
+| Relay | coil resistance + voltage-controlled NO/NC contacts in ngspice |
+| Active/passive buzzer | voltage threshold, PWM/softTone frequency |
+| L293D / L298N / TB6612 / ULN2003 | behavioural H-bridge/driver families |
+| Solenoid | coil resistance/current |
 
-### Known visual notes
+## Sensors and inputs
 
-* The resistor uses the 5-band 220 Ω artwork; the value is a property and the
-  printed bands are cosmetic.  This is stated in the inspector.
-* LED legs extend outside the Fritzing viewBox; the canvas image is sized to the
-  imported viewBox, so the body and the connection anchors are correct.
-* The breadboard's power rails are split exactly where the Fritzing part splits
-  them (this is electrical, not cosmetic).
-* The Pi 4B part includes seven test points that are hidden in V0; only the
-  40-pin header is exposed.
+* HC-SR04: trigger pulse starts a real echo pulse of 58 µs/cm; distance is
+  interactive.
+* MPU-6050: WHO_AM_I and acceleration/gyroscope registers; tilt and roll are
+  interactive.
+* Rotary encoder: A/B quadrature states and position.
+* Generic analog sensor: drives its output net between configured voltages.
+* Photoresistor, NTC/PTC thermistor.
+* Push button, SPDT toggle, DIP switch (logic input bank), joystick/keypad
+  models are registered; the matrix keypad is visual-only in this release.
 
+## Displays and protocol devices
 
-## V1 additions
+| Part | Protocol | What is decoded |
+|---|---|---|
+| MCP3008 | SPI | 8-channel 10-bit ADC, samples the connected analog nets |
+| ADS1115 | I2C | 16-bit ADC, config/PGA/mux, samples nets |
+| MCP4725 | I2C | 12-bit DAC, drives its OUT net |
+| PCF8574 | I2C | 8-bit port expander, drives P0–P7 |
+| MCP23017 | I2C | 16-bit expander, IODIR/OLAT/GPIO/GPPU registers |
+| PCA9685 | I2C | 16-channel 12-bit PWM, outputs carry duty |
+| 74HC595 | SPI and bit-banged | shift/latch, Q0–Q7 drive nets |
+| SSD1306 | I2C | command/data stream into a 128×64 framebuffer |
+| LCD1602 I2C | I2C via PCF8574 | 4-bit HD44780 commands/data into visible text |
+| TM1638 | bit-banged | STB/CLK/DIO stream into eight 7-segment digits |
+| UART terminal | serial | bytes written by the program, bytes injected from the panel |
 
-| Part id | Model | Terminals | Parameters | Class |
-|---|---|---|---|---|
-| `capacitor-ceramic-100nf` | `capacitor` | a, b | farads (100 nF default) | analog |
-| `capacitor-electrolytic-1uf` | `capacitor` | a (−), b (+) | farads (1 µF), polarized flag | analog |
-| `diode-1n4001` | `diode` | anode, cathode | Fritzing `DI_1N4001` SPICE model | analog |
-| `diode-zener-3v6` | `diode` | anode, cathode | simplified `DZ3V6` model, BV=3.6 V | analog |
-| `transistor-2n3904` | `npn` | collector, base, emitter | standard 2N3904 model | analog |
-| `potentiometer-10k` | `potentiometer` | a, wiper, b | ohms, live position 0..1 | analog |
-| `signal-generator-sine` | `signal-generator` | pos, neg | waveform, amplitude, frequency, offset, duty | analog |
-| `signal-generator-square` | `signal-generator` | pos, neg | as above, square default | analog |
-| `signal-generator-triangle` | `signal-generator` | pos, neg | as above, triangle default | analog |
-| `rpi3b` | `board` | phys1…phys40 | verified 40-pin map | digital |
-| `rpi-zero` | `board` | phys1…phys40 | verified 40-pin map | digital |
+## Not implemented (not advertised as functional)
 
-`sim.model` selects the engine: `board`, `breadboard`, `resistor`, `led`,
-`button`, `switch`, `motor`, `l293d`, `battery` are digital; `capacitor`,
-`diode`, `npn`, `potentiometer`, `signal-generator` select the ngspice hybrid
-path; a manifest without `sim` is visual-only and is reported as such.
-
-### SPICE model reuse
-
-The 1N4001 and Zener manifests carry the model text extracted from the Fritzing
-part's `<spice>` block (the Zener uses a simplified single-diode breakdown
-model).  LED models are generated from the documented Vf/Ron parameters.  This
-keeps the model source with the component and avoids hardcoding device names in
-the engine.
-
-### Component SDK / registration
-
-A new component with an **existing** model needs only:
-
-1. `assets/overlays/<name>.json` — slug, name, category, connectors, `sim.model`
-   and `sim.params`, attribution;
-2. the FZP/FZPZ/SVG artwork (the importer extracts connector anchors);
-3. `cargo run -p pibench-import -- build vendor/fritzing-parts assets/overlays assets/components`.
-
-No Rust change is required.  Validation (`/api/project/validate` and the engine)
-checks terminals and model names.
-
-A **new simulation model** requires:
-
-1. a config struct and parser in `crates/pibench-core/src/circuit.rs`;
-2. a netlist mapping in `crates/pibench-core/src/analog.rs` (or an element in the
-   digital solver) and a read-back in `solve_analog`;
-3. an inspector branch and, if animated, an overlay in `Canvas.tsx`;
-4. a solver/analog test and a datasheet/reference note in the manifest
-   description.
-
-The registry is intentionally declarative for existing models and code-reviewed
-for new physics; a plugin ABI is not provided in V1.
+DHT11/DHT22, DS18B20 1-Wire, HX711/load cell, WS2812B, LED matrix, TM1637,
+parallel HD44780, matrix keypad scanning, solenoid dynamics and 74HC-series
+multi-gate packages.  The model names are registered in the catalogue where
+useful, but no manifest is shipped until a kernel and test exist.
