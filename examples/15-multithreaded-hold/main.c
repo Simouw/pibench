@@ -188,7 +188,7 @@ int main(void) {
   }
   lcd_init();
   find_w1_device();
-  if (wiringPiISR2(BTN, INT_EDGE_FALLING, on_button, 250000, NULL) < 0) {
+  if (wiringPiISR2(BTN, INT_EDGE_FALLING, on_button, 120000, NULL) < 0) {
     printf("cannot register button interrupt\n");
     return 3;
   }

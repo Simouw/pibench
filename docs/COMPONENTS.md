@@ -1,6 +1,6 @@
 # Component catalogue
 
-PiBench has **108 placeable components** built from **70 registered simulation
+PiBench has **109 placeable components** built from **88 registered simulation
 models**.  A part is only listed as simulatable when a kernel exists and is
 covered by tests; the manifest format also carries an explicit `capability`
 field so documentation and the UI cannot silently over-claim.

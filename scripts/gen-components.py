@@ -829,6 +829,15 @@ def main():
         parameters=[param("channel", "SPI channel", 0, 0, 1)],
     ))
     entries.append(module_part(
+        "adc0832", "ADC0832 8-bit serial ADC", "Converters", ["adc", "adc0832", "spi", "3-wire", "8-bit", "analog"],
+        "ADC0832 8-bit successive-approximation ADC on CS/CLK/DIO. CH0 and CH1 are sampled from the connected nets; the 3-wire transaction returns the real 8-bit code.",
+        {"model": "adc0832", "params": {}},
+        [("cs", "CS"), ("clk", "CLK"), ("dio", "DIO"), ("ch0", "CH0"), ("ch1", "CH1"), ("vcc", "VCC"), ("gnd", "GND")],
+        properties={"family": "ADC", "resolution": "8 bit", "channels": "2"},
+        pin_types={"cs": "input", "clk": "input", "dio": "bidirectional", "ch0": "analog", "ch1": "analog", "vcc": "power", "gnd": "ground"},
+        width=130, height=120, style="sensor",
+    ))
+    entries.append(module_part(
         "ads1115", "ADS1115 16-bit I2C ADC", "Converters", ["adc", "i2c", "ads1115", "16-bit", "analog"],
         "4-channel 16-bit delta-sigma ADC. The conversion register is computed from the selected input voltage, PGA and the connected nets.",
         {"model": "ads1115", "params": {"address": 72}},

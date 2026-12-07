@@ -1,6 +1,6 @@
 # PiBench final implementation and validation report
 
-**Release:** 1.0.0 stable release, 7 December 2026
+**Release:** 1.1.0, 7 December 2026
 **Tagline:** Build. Code. Simulate.
 **Environment:** Arch Linux, Rust 1.99, GCC 16, Node 22, Chromium,
 bubblewrap, libngspice 47 (vendored worker), clangd 23.1.4.
@@ -146,8 +146,14 @@ one set of component instances and one simulation state.
   thread-safe request table, a dedicated reader, a separate ISR dispatch thread
   and a write lock.  Concurrent GPIO, I2C, 1-Wire/w1fs, LCD and interrupt work
   is validated by a real HOLD application.
-* 28 built-in projects cover the reference scenarios, grouped in a filterable
+* 29 built-in projects cover the reference scenarios, grouped in a filterable
   Examples browser.  See `docs/EXAMPLES.md` and `docs/RELEASE-TRACKER.md`.
+* TP6 is integrated as five separate default projects (`tp6-pt1`...`tp6-pt5`)
+  covering `numberDisplay`/`shiftOut`, ADC0832 3-wire potentiometer acquisition,
+  the photoresistor variant, the one-digit reactive runner and the four-digit
+  border extension.  The projects follow the supplied C samples (TM1638
+  STB/CLK/DIO = WiringPi 0/1/2; ADC0832 CS/DIO/CLK = 0/1/2), with the photo's
+  GPIO24/23/18 variant documented as equivalent.  See `docs/TP6.md`.
 * Scientific tolerances and the existing analytical checks are documented in
   `docs/VALIDATION.md`; NMOS/PMOS/NPN/CMOS switching is validated through
   ngspice in `tests/transistors.rs`.
@@ -160,7 +166,7 @@ one set of component instances and one simulation state.
 
 ### 2.10 Components, instruments and existing features
 
-* 108 placeable components / 70 registered models.
+* 109 placeable components / 88 registered models.
 * Analog worker (ngspice), digital logic, mixed-signal protocol devices,
   breadboards, motors, servos, relays, displays, ADC/DAC/expanders.
 * DMM, oscilloscope, logic analyser (SPI/I2C/UART), UART terminal, GPIO table,
@@ -170,7 +176,7 @@ one set of component instances and one simulation state.
 ## 3. Validation results
 
 ```
-cargo test --workspace --all-targets   127 passed / 0 failed
+cargo test --workspace --all-targets   131 passed / 0 failed
 frontend tsc -b && vite build          PASS
 browser acceptance                     53 checks, 0 failures
 ./scripts/test-all.sh                  ALL CHECKS PASSED
@@ -187,6 +193,8 @@ Representative behavioural checks:
 | 7805 from 9 V | 4.999 V into 1 kΩ |
 | Op-amp unity buffer | output tracks 1.65 V within 80 mV |
 | MCP3008 divider | code within 12 counts of 511 |
+| ADC0832 pot sweep | code tracks the wiper from 0 to 255 |
+| ADC0832 photoresistor | code follows the LDR divider both ways |
 | ADS1115 divider | within 250 LSB of 13200 |
 | HC-SR04 100 cm | echo edges 5.8 ms ± 1.2 ms |
 | DS18B20 25 °C / -10.125 °C | 25.0000 °C / -10.5 °C at 9-bit, CRC valid |
@@ -247,7 +255,7 @@ Measured on the release environment with debug builds:
 * The virtual w1 tree writes a handful of small files per device after each
   snapshot (25 ms throttle); for a two-sensor HOLD project this is a few
   hundred small atomic writes per second and does not affect the 1 kHz engine.
-* The 28-example smoke suite starts each compiled project for ~1.2 s and takes
+* The 29-example smoke suite starts each compiled project for ~1.2 s and takes
   about 93 s in total on the release machine.
 * The full HOLD acceptance test (20 s run, runtime changes and two HOLD/resume
   cycles) takes about 22 s including compile and shutdown.
@@ -317,11 +325,12 @@ The final commit series on `main` (oldest first):
 | 1.0 | `da7c4c1` | Add virtual Linux w1 filesystem and pthread HOLD acceptance |
 | 1.0 | `f49baef` | Expand the example library and add the categorised Examples browser |
 | 1.0 | `3e30c6e` | Prepare PiBench 1.0.0: validation, security, CI and release documentation |
+| 1.1 | TP6 | ADC0832 model and the five default TP6 projects |
 
 The branch was pushed to `gitlab.com/simolorotor/pibench` (remote `gitlab`).
 
 The baseline commit reported 87 Rust tests and 34 browser checks; the final tree
-reports 127 Rust tests and 53 browser checks.
+reports 131 Rust tests and 53 browser checks.
 
 ## 11. Philosophy
 

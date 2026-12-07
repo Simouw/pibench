@@ -36,7 +36,7 @@ suite requires the `pibench-analog` worker and libngspice.
 ## Result — 2 December 2026
 
 ```
-cargo test --workspace --all-targets    127 passed, 0 failed
+cargo test --workspace --all-targets    131 passed, 0 failed
 frontend tsc -b && vite build           PASS
 browser acceptance                      53 checks, 0 failures
 ```
@@ -64,7 +64,7 @@ browser acceptance                      53 checks, 0 failures
 | `science` | 3 | Ohm/KCL/KVL divider, parallel branches, floating input |
 | `transistors` | 1 | NMOS/PMOS/NPN switching and CMOS inverter through ngspice |
 | `schematic` | 4 | layout round-trip, netlist identity, block pin directions, recursion guard |
-| `examples_run` | 8 | DS18B20, multi-sensor, SSD1306, TM1638 and nested divider examples |
+| `examples_run` | 12 | DS18B20, multi-sensor, SSD1306, TM1638 and nested divider examples |
 
 ## Browser acceptance (53 checks)
 
@@ -162,7 +162,7 @@ in the dedicated editor.
 Current results:
 
 ```
-cargo test --workspace --all-targets   127 passed / 0 failed
+cargo test --workspace --all-targets   131 passed / 0 failed
 frontend tsc -b && vite build          PASS
 browser acceptance                     53 checks / 0 failures
 ./scripts/test-all.sh                  ALL CHECKS PASSED

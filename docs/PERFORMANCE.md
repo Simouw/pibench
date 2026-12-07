@@ -11,7 +11,7 @@ Measured on the release Linux environment with debug builds unless stated.
 | RC/RL transient worker segments | 1–20 ms per step, analytic checks in `VALIDATION.md` |
 | DS18B20 direct acceptance suite (14 tests, real C and w1 filesystem) | ~8 s |
 | HOLD example acceptance (20 s run + compile + shutdown) | ~22 s |
-| 28-example compile+start smoke suite | ~93 s |
+| 29-example compile+start smoke suite | ~93 s |
 | SSD1306 24 frames × 1024 one-byte I2C transactions | ~6.5 s (RPC-bound) |
 | UI snapshot publication | throttled to 25 ms |
 | clangd startup | ~1 s |

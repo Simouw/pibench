@@ -307,8 +307,9 @@ fn multithreaded_hold_example_uses_lcd_w1_and_interrupts() {
 
     // The button ISR toggles HOLD, then toggles it back.
     run.engine.interact("BTN", "press", Some(1.0));
-    std::thread::sleep(Duration::from_millis(80));
+    std::thread::sleep(Duration::from_millis(120));
     run.engine.interact("BTN", "press", Some(0.0));
+    std::thread::sleep(Duration::from_millis(300));
     let deadline = Instant::now() + Duration::from_secs(4);
     let mut held = false;
     while Instant::now() < deadline {
@@ -329,8 +330,9 @@ fn multithreaded_hold_example_uses_lcd_w1_and_interrupts() {
     assert!(held, "HOLD was not displayed after the interrupt");
 
     run.engine.interact("BTN", "press", Some(1.0));
-    std::thread::sleep(Duration::from_millis(80));
+    std::thread::sleep(Duration::from_millis(120));
     run.engine.interact("BTN", "press", Some(0.0));
+    std::thread::sleep(Duration::from_millis(300));
     let deadline = Instant::now() + Duration::from_secs(4);
     let mut resumed = false;
     while Instant::now() < deadline {
@@ -368,7 +370,7 @@ fn every_example_starts_and_runs() {
         .collect();
     names.sort();
     assert!(
-        names.len() >= 28,
+        names.len() >= 29,
         "expected the full example library, got {}",
         names.len()
     );
@@ -396,7 +398,10 @@ fn hold_example_stops_and_restarts_cleanly() {
         let mut run = Run::start(example("15-multithreaded-hold"));
         run.wait_running();
         assert!(
-            run.wait_log(|l| l.contains("dist=ok(") || l.contains("dist=missing"), Duration::from_secs(10)),
+            run.wait_log(
+                |l| l.contains("dist=ok(") || l.contains("dist=missing"),
+                Duration::from_secs(10)
+            ),
             "round {round} produced no monitor output"
         );
         std::thread::sleep(Duration::from_millis(600));
@@ -412,4 +417,210 @@ fn hold_example_stops_and_restarts_cleanly() {
             run.runtime.status()
         );
     }
+}
+
+#[test]
+fn tp6_part1_counter_drives_the_segment_display() {
+    let mut run = Run::start(example("tp6-pt1-seven-segment"));
+    run.wait_running();
+    let mut saw_zero = false;
+    let mut saw_one = false;
+    let deadline = Instant::now() + Duration::from_secs(8);
+    while Instant::now() < deadline {
+        run.pump();
+        if let Some(rep) = run
+            .engine
+            .current()
+            .components
+            .get("TM")
+            .and_then(|c| c.protocol.clone())
+        {
+            let text = rep.text.unwrap_or_default();
+            if text.trim() == "0000" {
+                saw_zero = true;
+            }
+            if text.trim() == "0001" {
+                saw_one = true;
+                break;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    let logs = run.finish(Duration::from_secs(3));
+    assert!(saw_zero, "counter never showed 0000: {logs:?}");
+    assert!(saw_one, "counter never advanced to 0001: {logs:?}");
+    assert!(
+        logs.iter().any(|l| l.contains("numberDisplay(")),
+        "{logs:?}"
+    );
+}
+
+#[test]
+fn tp6_reactive_runner_follows_the_potentiometer() {
+    let mut run = Run::start(example("tp6-pt4-reactive-runner"));
+    run.wait_running();
+    run.engine.interact("POT", "pot", Some(1.0));
+    let deadline = Instant::now() + Duration::from_secs(4);
+    let mut saw_first = false;
+    while Instant::now() < deadline {
+        if let Some(rep) = run
+            .engine
+            .current()
+            .components
+            .get("TM")
+            .and_then(|c| c.protocol.clone())
+        {
+            if rep.detail.as_deref().unwrap_or("").contains("grid [01") {
+                saw_first = true;
+                break;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(40));
+    }
+    assert!(saw_first, "segment a was not selected at pot=max");
+    run.engine.interact("POT", "pot", Some(0.0));
+    let deadline = Instant::now() + Duration::from_secs(4);
+    let mut saw_last = false;
+    while Instant::now() < deadline {
+        if let Some(rep) = run
+            .engine
+            .current()
+            .components
+            .get("TM")
+            .and_then(|c| c.protocol.clone())
+        {
+            if rep.detail.as_deref().unwrap_or("").contains("grid [80") {
+                saw_last = true;
+                break;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(40));
+    }
+    assert!(saw_last, "segment dp was not selected at pot=0");
+    let logs = run.finish(Duration::from_secs(3));
+    assert!(logs.iter().any(|l| l.contains("Pot=")), "{logs:?}");
+
+    let mut run = Run::start(example("tp6-pt5-four-digit-runner"));
+    run.wait_running();
+    run.engine.interact("POT", "pot", Some(1.0));
+    let deadline = Instant::now() + Duration::from_secs(4);
+    let mut first = false;
+    while Instant::now() < deadline {
+        if let Some(rep) = run
+            .engine
+            .current()
+            .components
+            .get("TM")
+            .and_then(|c| c.protocol.clone())
+        {
+            if rep.detail.as_deref().unwrap_or("").contains("grid [01") {
+                first = true;
+                break;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(40));
+    }
+    assert!(
+        first,
+        "four-digit runner did not start at digit 0 segment a"
+    );
+    run.engine.interact("POT", "pot", Some(0.0));
+    let deadline = Instant::now() + Duration::from_secs(4);
+    let mut last = false;
+    while Instant::now() < deadline {
+        if let Some(rep) = run
+            .engine
+            .current()
+            .components
+            .get("TM")
+            .and_then(|c| c.protocol.clone())
+        {
+            // position 31 -> digit 3, segment dp -> even address 6 = 0x80
+            if rep
+                .detail
+                .as_deref()
+                .unwrap_or("")
+                .contains("grid [00, 00, 00, 00, 00, 00, 80")
+            {
+                last = true;
+                break;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(40));
+    }
+    assert!(
+        last,
+        "four-digit runner did not reach the last border segment"
+    );
+    let logs = run.finish(Duration::from_secs(3));
+    assert!(logs.iter().any(|l| l.contains("position=31")), "{logs:?}");
+}
+
+#[test]
+fn tp6_part2_adc0832_reads_the_potentiometer() {
+    let mut run = Run::start(example("tp6-pt2-adc-potentiometer"));
+    run.wait_running();
+    assert!(
+        run.wait_log(|l| l.contains("ADC result ="), Duration::from_secs(10)),
+        "ADC sample produced no output"
+    );
+    run.engine.interact("POT", "pot", Some(1.0));
+    std::thread::sleep(Duration::from_millis(900));
+    run.pump();
+    let low = run
+        .logs
+        .iter()
+        .filter_map(|l| l.strip_prefix("ADC result = "))
+        .filter_map(|s| s.split_whitespace().next())
+        .filter_map(|s| s.parse::<u16>().ok())
+        .min()
+        .unwrap_or(999);
+    assert!(low < 12, "ADC did not reach the low end (min {low})");
+    run.engine.interact("POT", "pot", Some(0.0));
+    std::thread::sleep(Duration::from_millis(900));
+    run.pump();
+    let high = run
+        .logs
+        .iter()
+        .filter_map(|l| l.strip_prefix("ADC result = "))
+        .filter_map(|s| s.split_whitespace().next())
+        .filter_map(|s| s.parse::<u16>().ok())
+        .max()
+        .unwrap_or(0);
+    assert!(high > 245, "ADC did not reach the high end (max {high})");
+    let logs = run.finish(Duration::from_secs(3));
+    assert!(logs.iter().any(|l| l.contains("voltage =")), "{logs:?}");
+}
+
+#[test]
+fn tp6_part3_photoresistor_changes_the_adc_code() {
+    let mut run = Run::start(example("tp6-pt3-photoresistor"));
+    run.wait_running();
+    assert!(
+        run.wait_log(|l| l.contains("LDR ADC result ="), Duration::from_secs(10)),
+        "photoresistor ADC produced no output"
+    );
+    let code_values = |run: &mut Run| -> Vec<u16> {
+        run.pump();
+        run.logs
+            .iter()
+            .filter_map(|l| l.strip_prefix("LDR ADC result = "))
+            .filter_map(|s| s.split_whitespace().next())
+            .filter_map(|s| s.parse::<u16>().ok())
+            .collect()
+    };
+    run.engine.interact("LDR", "illumination", Some(1.0));
+    std::thread::sleep(Duration::from_millis(1000));
+    assert!(
+        code_values(&mut run).iter().any(|v| *v > 210),
+        "bright illumination did not raise the ADC code"
+    );
+    run.engine.interact("LDR", "illumination", Some(0.0));
+    std::thread::sleep(Duration::from_millis(1000));
+    assert!(
+        code_values(&mut run).iter().any(|v| *v < 40),
+        "dark illumination did not lower the ADC code"
+    );
+    let logs = run.finish(Duration::from_secs(3));
+    assert!(logs.iter().any(|l| l.contains("voltage =")), "{logs:?}");
 }

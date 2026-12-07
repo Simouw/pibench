@@ -1,5 +1,7 @@
 # Built-in example library
 
+TP6 is mapped to five dedicated projects; see [TP6.md](TP6.md).
+
 Every project below is a normal PiBench project: open it, press Run, observe,
 then edit freely.  The bundled originals are seeded once into the user project
 store; saving under a new name never overwrites the reference copy.
@@ -62,18 +64,17 @@ thread joins.
 
 | Ref | Scenario | Project | Status | Notes |
 |---|---|---|---|---|
-| TP6-A | TM1638 number display | `26-tm1638-number` | new | `numberDisplay()` |
-| TP6-B | TM1638 counter | `26-tm1638-number` | new | 0..9999, rollover |
-| TP6-C | ADC potentiometer | `07-spi-adc` | already validated | MCP3008 |
-| TP6-D | ADC photoresistor | `27-adc-photoresistor` | new | LDR divider |
-| TP6-E | Reactive runner | `28-reactive-runner` | new | ADC selects a TM1638 segment |
-| TP6-F | Four-digit border | `28-reactive-runner` | new | 32-position documented traversal across four digits |
+| TP6 pt 1 | TM1638 number display and counter | `tp6-pt1-seven-segment` | new | `numberDisplay()`, `shiftOut`, 0..9999 |
+| TP6 pt 2 | ADC potentiometer | `tp6-pt2-adc-potentiometer` | new | ADC0832 3-wire `get_ADC_Result()` |
+| TP6 pt 3 | ADC photoresistor | `tp6-pt3-photoresistor` | adapted | LDR divider on the ADC0832 |
+| TP6 pt 4 | Reactive runner | `tp6-pt4-reactive-runner` | adapted | ADC code selects one of eight segments |
+| TP6 pt 5 | Four-digit border | `tp6-pt5-four-digit-runner` | new | 32-position documented traversal across four digits |
 
-The exact ADC module in the supplied worksheet could not be confirmed from the
-available document scan.  PiBench uses the MCP3008, which is electrically and
-protocol-consistent, and documents the adaptation.  The reactive-runner
-sequence is not claimed to match an unavailable original; the primitives are
-available for a user-defined sequence.
+The supplied TP6 code and module are an ADC0832 (8-bit, 3-wire CS/CLK/DIO).
+The project uses the code sample's pins (CS=0, DIO=1, CLK=2); the photo's
+GPIO24/23/18 wiring is documented as an equivalent.  The reactive-runner
+sequence figure is absent from the supplied PDF, so the traversal is documented
+in the project source rather than claimed to be the unpublished original.
 
 ## Other examples
 
@@ -96,8 +97,7 @@ the virtual Linux w1 tree, which is a standard filesystem path.
 
 ## Known gaps
 
-- Exact Moodle source files were not available; the projects implement the
-  self-contained behaviour in the release specification.  The TP6-E/F border
-  sequence is a documented consistent traversal, not a claim of the original
-  unpublished sequence.
+- The supplied TP6 C samples were used for the segment/ADC code; the TP6 pt 4/5
+  border sequence is a documented consistent traversal, not a claim of the
+  original unpublished sequence.
 - L298N is not shipped; the L293D equivalent is documented.

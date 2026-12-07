@@ -14,7 +14,7 @@ This page supersedes the V1 gap report.  The full, itemised delivery report is
 | Analog devices and ngspice hybrid | complete for the documented subset | analytical comparisons |
 | Digital gates/sequential logic | complete for the documented catalogue | truth tables, ALU, counters, blocks |
 | Mixed analog/digital/GPIO netlist | complete | shared-net tests |
-| Component catalogue | 108 placeable, 70 registered models | catalogue validation test |
+| Component catalogue | 109 placeable, 88 registered models | catalogue validation test |
 | DMM, scope, logic analyzer | complete for documented modes | API tests and UI acceptance |
 | Reusable blocks | simulation-complete; dedicated editor | nested block tests + browser editor check |
 | Persistence | complete for project, blocks and sources | server/API tests |

@@ -33,8 +33,14 @@ fn oss(id: &str, ohms: f64) -> Instance {
 fn w(id: &str, a: (&str, &str), b: (&str, &str)) -> Wire {
     Wire {
         id: id.into(),
-        a: Endpoint { component: a.0.into(), terminal: a.1.into() },
-        b: Endpoint { component: b.0.into(), terminal: b.1.into() },
+        a: Endpoint {
+            component: a.0.into(),
+            terminal: a.1.into(),
+        },
+        b: Endpoint {
+            component: b.0.into(),
+            terminal: b.1.into(),
+        },
         color: "#3fb950".into(),
         points: vec![],
     }
@@ -155,11 +161,22 @@ fn nmos_pmos_npn_and_cmos_inverter_switch() {
         snap.analog_error,
         snap.nets.len()
     );
-    assert!(snap.analog, "transistor circuit not handled by the analog path");
-    assert!(snap.analog_available, "analog worker unavailable: {:?}", snap.analog_error);
+    assert!(
+        snap.analog,
+        "transistor circuit not handled by the analog path"
+    );
+    assert!(
+        snap.analog_available,
+        "analog worker unavailable: {:?}",
+        snap.analog_error
+    );
     let voltage = |comp: &str, term: &str| -> f64 {
         let net = net_of(&p, &nl, comp, term);
-        snap.nets.iter().find(|n| n.id == net).map(|n| n.voltage).unwrap_or(0.0)
+        snap.nets
+            .iter()
+            .find(|n| n.id == net)
+            .map(|n| n.voltage)
+            .unwrap_or(0.0)
     };
     let n_on = voltage("n_on", "drain");
     let n_off = voltage("n_off", "drain");

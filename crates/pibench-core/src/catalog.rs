@@ -713,6 +713,15 @@ pub static MODELS: &[ModelSpec] = &[
     ),
     // ---------------------------------------------------------- converters
     m(
+        "adc0832",
+        Kernel::Converter,
+        Domain::Mixed,
+        &["cs", "clk", "dio", "ch0", "ch1", "vcc", "gnd"],
+        &["vcc"],
+        &["gnd"],
+        "ADC0832 8-bit 3-wire serial ADC",
+    ),
+    m(
         "mcp3008",
         Kernel::Converter,
         Domain::Mixed,

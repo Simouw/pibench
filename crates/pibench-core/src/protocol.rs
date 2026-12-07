@@ -31,6 +31,7 @@ pub enum ProtocolKind {
     UartTerminal,
     Mpu6050,
     Tm1638,
+    Adc0832,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -156,6 +157,18 @@ pub enum DeviceState {
         gyro: [i16; 3],
         pointer: u8,
     },
+    Adc0832 {
+        cs: bool,
+        clk: bool,
+        command: u8,
+        command_bits: u8,
+        dummy: u8,
+        channel: u8,
+        value: u8,
+        read_bits: u8,
+        reading: bool,
+        presented: bool,
+    },
     Tm1638 {
         grid: [u8; 16],
         leds: u8,
@@ -236,6 +249,18 @@ impl DeviceState {
                 accel: [0, 0, 16384],
                 gyro: [0, 0, 0],
                 pointer: 0,
+            },
+            ProtocolKind::Adc0832 => DeviceState::Adc0832 {
+                cs: true,
+                clk: false,
+                command: 0,
+                command_bits: 0,
+                dummy: 0,
+                channel: 0,
+                value: 0,
+                read_bits: 0,
+                reading: false,
+                presented: false,
             },
             ProtocolKind::Tm1638 => DeviceState::Tm1638 {
                 grid: [0; 16],
@@ -337,6 +362,7 @@ pub fn build_cfg(
         "uart_terminal" => ProtocolKind::UartTerminal,
         "mpu6050" => ProtocolKind::Mpu6050,
         "tm1638" => ProtocolKind::Tm1638,
+        "adc0832" => ProtocolKind::Adc0832,
         _ => return None,
     };
     let address = prop_u8(inst, "address").or_else(|| {
@@ -414,6 +440,13 @@ pub fn build_cfg(
         }
         ProtocolKind::Ssd1306 | ProtocolKind::Lcd1602 | ProtocolKind::UartTerminal => {}
         ProtocolKind::Mpu6050 => {}
+        ProtocolKind::Adc0832 => {
+            if let (Some(cs), Some(clk), Some(dio)) = (net("cs"), net("clk"), net("dio")) {
+                bb3 = Some(Bb3Pins { stb: cs, clk, dio });
+            }
+            analog_inputs.push(net("ch0"));
+            analog_inputs.push(net("ch1"));
+        }
         ProtocolKind::Tm1638 => {
             if let (Some(stb), Some(clk), Some(dio)) = (net("stb"), net("clk"), net("dio")) {
                 bb3 = Some(Bb3Pins { stb, clk, dio });
@@ -742,6 +775,27 @@ fn make_report(cfg: &ProtocolCfg, state: &ProtocolState) -> ProtocolReport {
             rep.value = Some(*leds as i64);
             rep.values = Some(vec![*keys as i64]);
             rep.detail = Some(format!("grid {:02X?}, keys {:08b}", &grid[..8], keys));
+        }
+        Some(DeviceState::Adc0832 {
+            value,
+            channel,
+            cs,
+            reading,
+            ..
+        }) => {
+            rep.value = Some(*value as i64);
+            rep.values = Some(vec![*channel as i64]);
+            rep.detail = Some(format!(
+                "8-bit CH{}, {}",
+                channel,
+                if *cs {
+                    "idle"
+                } else if *reading {
+                    "reading"
+                } else {
+                    "selected"
+                }
+            ));
         }
         Some(DeviceState::Mpu6050 { accel, gyro, .. }) => {
             rep.values = Some(vec![
@@ -1255,7 +1309,10 @@ pub fn set_motion(state: &mut ProtocolState, component: &str, ax: f64, ay: f64, 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct BitbangEffect {
     pub changed: bool,
-    pub drive: Option<(u32, bool)>,
+    /// Drive the net low (open drain) or high (push-pull) or release it.
+    pub low: Option<u32>,
+    pub high: Option<u32>,
+    pub release: Option<u32>,
 }
 
 fn tm_key_bytes(keys: u16) -> [u8; 4] {
@@ -1310,15 +1367,27 @@ pub fn bitbang_pin(
                                 *read_mode = false;
                                 *read_bit = 0;
                                 *dio_low = false;
-                                effect.drive = Some((bb.dio, false));
+                                effect.release = Some(bb.dio);
                             } else if *started {
                                 *started = false;
                                 if *read_mode {
                                     *read_mode = false;
                                     *read_bit = 0;
-                                } else if bytes.len() >= 2 {
+                                } else if !bytes.is_empty() {
                                     let cmd = bytes[0];
-                                    if cmd & 0x40 != 0 {
+                                    if cmd & 0xC0 == 0xC0 {
+                                        // Standard data frame: address first,
+                                        // then auto-incrementing display bytes.
+                                        let mut addr = (cmd & 0x0F) as usize;
+                                        for b in &bytes[1..] {
+                                            if addr < 16 {
+                                                grid[addr] = *b;
+                                            }
+                                            addr += 1;
+                                        }
+                                    } else if cmd & 0x40 != 0 && bytes.len() >= 2 {
+                                        // Command + address in one frame (0x40
+                                        // auto-increment / 0x44 fixed).
                                         let mut addr = (bytes[1] & 0x0F) as usize;
                                         for b in &bytes[2..] {
                                             if addr < 16 {
@@ -1331,7 +1400,7 @@ pub fn bitbang_pin(
                                     }
                                 }
                                 *dio_low = false;
-                                effect.drive = Some((bb.dio, false));
+                                effect.release = Some(bb.dio);
                                 effect.changed = true;
                             }
                         } else if pin_net == bb.clk {
@@ -1365,7 +1434,11 @@ pub fn bitbang_pin(
                                 let kb = tm_key_bytes(*keys);
                                 let b = (kb[(*read_bit / 8) as usize] >> (*read_bit % 8)) & 1 != 0;
                                 *dio_low = !b;
-                                effect.drive = Some((bb.dio, *dio_low));
+                                if *dio_low {
+                                    effect.low = Some(bb.dio);
+                                } else {
+                                    effect.release = Some(bb.dio);
+                                }
                                 effect.changed = true;
                             }
                         }
@@ -1429,6 +1502,148 @@ pub fn bitbang_pin(
                 },
             );
             effect.changed = true;
+        }
+    }
+    effect
+}
+
+/// ADC0832 three-wire decoder.  CS/CLK/DIO are ordinary GPIOs: the master
+/// sends start/single/channel bits, then releases DIO and clocks 8 MSB-first
+/// followed by 8 LSB-first data bits.  The returned values are sampled from
+/// the real solved channel nets at the moment the channel is selected.
+pub fn adc0832_pin(
+    cfgs: &[ProtocolCfg],
+    state: &mut ProtocolState,
+    pin_net: u32,
+    level: bool,
+    net_level: &dyn Fn(u32) -> bool,
+    output_fn: &dyn Fn(u32) -> bool,
+    volts: &dyn Fn(u32) -> f64,
+    vdd: f64,
+) -> BitbangEffect {
+    let mut effect = BitbangEffect::default();
+    for cfg in cfgs {
+        if cfg.kind != ProtocolKind::Adc0832 {
+            continue;
+        }
+        let Some(bb) = cfg.bb3 else { continue };
+        let dio_output = output_fn(bb.dio);
+        state.ensure(cfg);
+        let Some(DeviceState::Adc0832 {
+            cs,
+            command,
+            command_bits,
+            channel,
+            value,
+            read_bits,
+            reading,
+            presented,
+            dummy,
+            ..
+        }) = state.devices.get_mut(&cfg.component)
+        else {
+            continue;
+        };
+        let present = |read_bits: u8, value: u8| -> bool {
+            let bit = if read_bits < 8 {
+                (value >> (7 - read_bits)) & 1 != 0
+            } else {
+                // The last MSB bit (bit 0) remains on DO for the first read
+                // of the LSB-first stream; the next clock presents bit 1.
+                (value >> ((read_bits - 7).min(7))) & 1 != 0
+            };
+            bit
+        };
+        if pin_net == bb.stb {
+            /* cs is the idle/selected latch: true = CS high (idle). */
+            *cs = level;
+            if *cs {
+                // CS high: idle, release DIO.
+                *reading = false;
+                *command_bits = 0;
+                *command = 0;
+                *read_bits = 0;
+                *presented = false;
+                *dummy = 0;
+                effect.release = Some(bb.dio);
+            } else {
+                // CS low: start a new conversion frame.
+                *command = 0;
+                *command_bits = 0;
+                *read_bits = 0;
+                *reading = false;
+                *presented = false;
+                *dummy = 0;
+            }
+            effect.changed = true;
+            continue;
+        }
+        if pin_net == bb.clk {
+            if *cs {
+                continue;
+            }
+            if level {
+                if *reading {
+                    if *presented {
+                        *read_bits = (*read_bits + 1).min(16);
+                        *presented = false;
+                    }
+                } else if dio_output && *command_bits < 3 {
+                    let bit = net_level(bb.dio);
+                    *command |= (bit as u8) << *command_bits;
+                    *command_bits += 1;
+                    if *command_bits == 3 {
+                        *channel = ((*command >> 2) & 1) as u8;
+                        let ch = cfg.analog_inputs.get(*channel as usize).copied().flatten();
+                        let v = ch.map(|n| volts(n)).unwrap_or(0.0);
+                        *value = ((v / vdd.max(1e-9)) * 255.0).round().clamp(0.0, 255.0) as u8;
+                        *reading = true;
+                        *read_bits = 0;
+                        *presented = false;
+                        *dummy = 1;
+                    }
+                    effect.changed = true;
+                }
+            } else if *reading {
+                if *dummy > 0 {
+                    *dummy -= 1;
+                    effect.release = Some(bb.dio);
+                    continue;
+                }
+                let bit = present(*read_bits, *value);
+                if bit {
+                    effect.high = Some(bb.dio);
+                } else {
+                    effect.low = Some(bb.dio);
+                }
+                *presented = true;
+                effect.changed = true;
+            }
+            continue;
+        }
+        if pin_net == bb.dio {
+            if *cs {
+                continue;
+            }
+            if dio_output {
+                // Master takes DIO for command bits.  A later `digitalWrite`
+                // while the command is complete must not cancel the read.
+                if *command_bits < 3 {
+                    *reading = false;
+                }
+                effect.release = Some(bb.dio);
+            } else if *reading {
+                // pinMode(DIO, INPUT) is the sample's hand-off point.  Keep
+                // the same bit if the falling clock already presented it.
+                let bit = present(*read_bits, *value);
+                if bit {
+                    effect.high = Some(bb.dio);
+                } else {
+                    effect.low = Some(bb.dio);
+                }
+                *presented = true;
+                effect.changed = true;
+            }
         }
     }
     effect

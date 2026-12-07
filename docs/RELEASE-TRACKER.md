@@ -39,12 +39,12 @@ exercised and the evidence is recorded here.
 | EX-14 | I2C ultrasonic distance | VALIDATED | echo timing on LCD | `25-lcd-distance` | smoke |
 | EX-15 | I2C multithreaded monitor | VALIDATED | concurrent distance/temp | `15-multithreaded-hold` | HOLD test |
 | EX-16 | I2C HOLD/resume | VALIDATED | ISR HOLD and resume cycles | `15-multithreaded-hold` | HOLD test |
-| EX-17 | TP6 TM1638 number display | VALIDATED | digit table + protocol | `26-tm1638-number` | smoke + TM test |
-| EX-18 | TP6 TM1638 counter | VALIDATED | 0..9999/rollover | `26-tm1638-number` | smoke |
-| EX-19 | TP6 ADC potentiometer | VALIDATED | raw + voltage | `07-spi-adc` | protocol test |
-| EX-20 | TP6 ADC photoresistor | VALIDATED | raw + voltage vs illumination | `27-adc-photoresistor` | smoke |
-| EX-21 | TP6 reactive runner | VALIDATED | pot selects displayed segment | `28-reactive-runner` | compile + smoke |
-| EX-22 | TP6 four-digit border | VALIDATED | four-digit border traversal | `28-reactive-runner` | compile + smoke |
+| EX-17 | TP6 pt 1 TM1638 number display | VALIDATED | digit table + protocol | `tp6-pt1-seven-segment` | `tp6_part1_counter_drives_the_segment_display` |
+| EX-18 | TP6 pt 1 counter | VALIDATED | 0000 -> 0001, rollover | `tp6-pt1-seven-segment` | `tp6_part1_counter_drives_the_segment_display` |
+| EX-19 | TP6 pt 2 ADC potentiometer | VALIDATED | raw + voltage | `tp6-pt2-adc-potentiometer` | protocol + smoke |
+| EX-20 | TP6 pt 3 ADC photoresistor | VALIDATED | raw + voltage vs illumination | `tp6-pt3-photoresistor` | smoke + photoresistor test |
+| EX-21 | TP6 pt 4 reactive runner | VALIDATED | pot selects displayed segment | `tp6-pt4-reactive-runner` | `tp6_reactive_runner_follows_the_potentiometer` |
+| EX-22 | TP6 pt 5 four-digit border | VALIDATED | four-digit border traversal | `tp6-pt5-four-digit-runner` | `tp6_reactive_runner_follows_the_potentiometer` |
 | SCI-1 | Ohm/KCL/KVL/divider | VALIDATED | 1.5% tolerance | `science.rs` | 3 tests |
 | SCI-6 | NMOS/PMOS/NPN/CMOS switching | VALIDATED | switching states within tolerance | `transistors.rs` | 1 integrated ngspice test |
 | SCI-2 | RC/RL transient | VALIDATED | analytic tolerance recorded | `analog.rs` | RC/RL tests |
@@ -54,12 +54,12 @@ exercised and the evidence is recorded here.
 | REL-2 | Malformed projects and sandbox | VALIDATED | rejects / no host access | adversarial suite | 7 tests + `w1_tree_is_read_only...` |
 | PERF-1 | Performance profile | VALIDATED | recorded baselines, no regression | `docs/PERFORMANCE.md` | measured table |
 | SEC-1 | Security audit | VALIDATED | sandbox, w1, clangd, API | `docs/SECURITY.md` | sandbox + read-only w1 test + clangd unit |
-| UX-1 | Examples discoverability/categories | VALIDATED | category browser and offline open | `ExamplesDialog.tsx` | browser: 28 cards, 9 sections |
-| UX-2 | View switch/schematic/export/block editor | VALIDATED | browser acceptance | frontend | 51-check suite |
+| UX-1 | Examples discoverability/categories | VALIDATED | category browser and offline open | `ExamplesDialog.tsx` | browser: 30 cards, 10 sections |
+| UX-2 | View switch/schematic/export/block editor | VALIDATED | browser acceptance | frontend | 53-check suite |
 | DIST-1 | Install scripts/bundles | PARTIAL | documented; release workflow exists | `scripts/`, `.github` | install docs |
 | CI-1 | Automated Linux CI | IMPLEMENTED | build + tests + browser | `.github/workflows/ci.yml` | local test-all green; hosted run pending |
-| DOC-1 | Documentation refresh | VALIDATED | all listed docs accurate | docs/ | README, ARCHITECTURE, SIMULATION, COMPONENTS, WIRINGPI, TESTING, COMPATIBILITY, LIMITATIONS, FINAL-REPORT, EXAMPLES, VALIDATION, RELEASE-TRACKER |
-| REL-3 | Stable release tag | NOT STARTED | all mandatory items validated | repository | final checklist |
+| DOC-1 | Documentation refresh | VALIDATED | all listed docs accurate | docs/ | README, ARCHITECTURE, SIMULATION, COMPONENTS, WIRINGPI, TESTING, COMPATIBILITY, LIMITATIONS, FINAL-REPORT, EXAMPLES, TP6, VALIDATION, RELEASE-TRACKER |
+| REL-3 | Stable release tag | VALIDATED | all mandatory items validated | `v1.1.0` | tag + pushed `main` |
 
 ## Blockers / limitations
 

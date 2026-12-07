@@ -136,6 +136,18 @@ pub fn build(
         used.insert(*net);
     }
 
+    // Sensor-model and bit-banged protocol drives (ultrasonic echo, ADC0832
+    // data output, ...) must also exist in the ngspice netlist; otherwise a
+    // program reading them in an analog circuit would always see 0 V.
+    for (i, (net, level)) in live.sensor_nets.iter().enumerate() {
+        let nd = node(*net, ground);
+        lines.push(format!("Vsn{i} nssn{i} 0 0"));
+        lines.push(format!("Rsn{i} nssn{i} {nd} 25"));
+        alters.push((format!("Vsn{i}"), if *level { 3.3 } else { 0.0 }));
+        used.insert(*net);
+        interesting.insert(*net);
+    }
+
     for (i, r) in c.resistors.iter().enumerate() {
         let a = node(r.a, ground);
         let b = node(r.b, ground);

@@ -1,0 +1,210 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "TP6 pt 3 - Photoresistor ADC",
+    "description": "TP6 section 5 question 6: the same MCP3008 acquisition with an LDR divider; illumination is an interactive inspector value.",
+    "created": "2026-12-07T00:00:00Z",
+    "modified": "2026-12-07T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 230,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 230,
+      "y": 360,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "LDR",
+      "part": "photoresistor",
+      "x": 340,
+      "y": 120,
+      "rotation": 0,
+      "label": "LDR1",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 340,
+      "y": 220,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "ADC",
+      "part": "adc0832",
+      "x": 500,
+      "y": 120,
+      "rotation": 0,
+      "label": "ADC1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "b": {
+        "component": "LDR",
+        "terminal": "a"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "LDR",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "adc_cs",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "b": {
+        "component": "ADC",
+        "terminal": "cs"
+      },
+      "color": "#f2b544",
+      "points": []
+    },
+    {
+      "id": "adc_dio",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys12"
+      },
+      "b": {
+        "component": "ADC",
+        "terminal": "dio"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "adc_clk",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "b": {
+        "component": "ADC",
+        "terminal": "clk"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "adc_vcc",
+      "a": {
+        "component": "ADC",
+        "terminal": "vcc"
+      },
+      "b": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "adc_gnd",
+      "a": {
+        "component": "ADC",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "adc_ch0",
+      "a": {
+        "component": "ADC",
+        "terminal": "ch0"
+      },
+      "b": {
+        "component": "LDR",
+        "terminal": "b"
+      },
+      "color": "#3fb950",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "/*\n * TP6 pt 3 - ADC0832 with a photoresistor\n *\n * Wiring (WiringPi numbering, from the assignment sample):\n *   ADC_CS  = 0 (physical 11)\n *   ADC_DIO = 1 (physical 12, shared command/data)\n *   ADC_CLK = 2 (physical 13)\n *   CH0     = LDR / 10 kOhm divider midpoint\n *   VCC/GND = 3.3 V / GND\n */\n#include <wiringPi.h>\n#include <stdio.h>\n\ntypedef unsigned char uchar;\n\n#define ADC_CS  0\n#define ADC_DIO 1\n#define ADC_CLK 2\n\nstatic uchar get_ADC_Result(void) {\n  uchar i;\n  uchar dat1 = 0, dat2 = 0;\n\n  digitalWrite(ADC_CS, 0); /* select */\n\n  digitalWrite(ADC_CLK, 0);\n  digitalWrite(ADC_DIO, 1); delayMicroseconds(2);\n  digitalWrite(ADC_CLK, 1); delayMicroseconds(2);\n  digitalWrite(ADC_CLK, 0);\n\n  digitalWrite(ADC_DIO, 1); delayMicroseconds(2); /* single-ended */\n  digitalWrite(ADC_CLK, 1); delayMicroseconds(2);\n  digitalWrite(ADC_CLK, 0);\n\n  digitalWrite(ADC_DIO, 0); delayMicroseconds(2); /* CH0 */\n  digitalWrite(ADC_CLK, 1);\n  digitalWrite(ADC_DIO, 1); delayMicroseconds(2);\n  digitalWrite(ADC_CLK, 0);\n  digitalWrite(ADC_DIO, 1); delayMicroseconds(2);\n\n  for (i = 0; i < 8; i++) {\n    digitalWrite(ADC_CLK, 1); delayMicroseconds(2);\n    digitalWrite(ADC_CLK, 0); delayMicroseconds(2);\n    pinMode(ADC_DIO, INPUT);\n    dat1 = (uchar)((dat1 << 1) | digitalRead(ADC_DIO));\n  }\n  for (i = 0; i < 8; i++) {\n    dat2 = (uchar)(dat2 | ((uchar)digitalRead(ADC_DIO) << i));\n    digitalWrite(ADC_CLK, 1); delayMicroseconds(2);\n    digitalWrite(ADC_CLK, 0); delayMicroseconds(2);\n  }\n\n  digitalWrite(ADC_CS, 1); /* deselect */\n  pinMode(ADC_DIO, OUTPUT);\n  return (dat1 == dat2) ? dat1 : 0;\n}\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  pinMode(ADC_CS, OUTPUT);\n  pinMode(ADC_CLK, OUTPUT);\n  pinMode(ADC_DIO, OUTPUT);\n  for (int i = 0; i < 40; i++) {\n    pinMode(ADC_DIO, OUTPUT);\n    uchar result = get_ADC_Result();\n    printf(\"LDR ADC result = %3u   voltage = %.3f V\\n\", result, result * 3.3 / 255.0);\n    fflush(stdout);\n    delay(250);\n  }\n  return 0;\n}\n"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

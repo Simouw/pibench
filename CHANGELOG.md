@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.1.0 — 2026-12-07
+
+### Added
+
+* ADC0832 8-bit 3-wire (CS/CLK/DIO) converter model.  It decodes the real
+  start/single/channel command bits and returns 8 MSB-first plus 8 LSB-first
+  bits, matching the supplied TP6 `get_ADC_Result()` sample.
+* TP6 integrated as five default projects: `tp6-pt1-seven-segment`,
+  `tp6-pt2-adc-potentiometer`, `tp6-pt3-photoresistor`,
+  `tp6-pt4-reactive-runner` and `tp6-pt5-four-digit-runner`.
+* Tests that drive the ADC0832 with the real C sample and check the pot, LDR
+  and reactive-runner behaviour end to end.
+* `docs/TP6.md` documents the five steps, the sample wiring and the photo
+  variant.
+
+### Changed
+
+* TM1638 display frames now accept the address-first frame used by
+  `numberDisplay()` (`0xC0` followed by the display bytes) as well as the
+  command-plus-address form.
+* The TP6 projects follow the supplied C samples (WiringPi 0/1/2 for the
+  standalone ADC and segment display); the photo's GPIO24/23/18 wiring is
+  documented as electrically equivalent.
+* Example library is now 29 projects in 10 categories.
+
+### Fixed
+
+* The reactive-runner and photoresistor examples react to real ADC code
+  changes instead of a frontend-injected value.
+
 ## 1.0.0 — 2026-12-07
 
 First stable consolidated release.
@@ -18,7 +48,7 @@ First stable consolidated release.
   import/export and recursion guards.
 * clangd LSP integration with generated compilation database.
 * POSIX pthread validation and the integrated multithreaded HOLD example.
-* 28 built-in, categorised example projects.
+* 29 built-in, categorised example projects.
 * Scientific validation, security audit, performance measurements and release
   tracker.
 * Linux CI workflow.

@@ -23,7 +23,7 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 
 ## What is in this release
 
-* **108 placeable components / 70 simulated models**: passives, diodes,
+* **109 placeable components / 88 simulated models**: passives, diodes,
   transistors, op-amps, regulators, relays, motors, servos, steppers, sensors
   including the DS18B20, logic gates, flip-flops, counters, registers,
   encoders/decoders, adders, an ALU, seven-segment and LCD/OLED/TM1638
@@ -55,7 +55,7 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 * **Instruments**: DMM (V/A/Ω/continuity/diode/power), oscilloscope with
   trigger/single/cursors/measurements/CSV, logic analyser with SPI/I2C/UART
   decoding.
-* **28 built-in examples** organised as GPIO, PWM/motors, analog, digital,
+* **29 built-in examples** organised as GPIO, PWM/motors, analog, digital,
   1-Wire/sensors, displays/ADC, multithreading and blocks.  The filterable
   Examples browser opens any project for immediate editing and running.
 * **Real reusable blocks** with a dedicated block editor: create from a
@@ -66,7 +66,7 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 Verified in this tree:
 
 ```
-127 Rust tests                0 failures
+131 Rust tests                0 failures
 53 browser acceptance checks  0 failures
 ./scripts/test-all.sh         ALL CHECKS PASSED
 ```
@@ -74,7 +74,7 @@ Verified in this tree:
 See [docs/FINAL-REPORT.md](docs/FINAL-REPORT.md) for implemented vs partial vs
 unsupported functionality, [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the
 university laboratory matrix, [docs/EXAMPLES.md](docs/EXAMPLES.md) for the
-scenario coverage, [docs/VALIDATION.md](docs/VALIDATION.md) for numerical
+scenario coverage, [docs/TP6.md](docs/TP6.md) for the TP6 integration, [docs/VALIDATION.md](docs/VALIDATION.md) for numerical
 tolerances, [docs/RELEASE-TRACKER.md](docs/RELEASE-TRACKER.md) for the live
 release checklist, [docs/SECURITY.md](docs/SECURITY.md) and
 [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the audit evidence, and
@@ -189,7 +189,8 @@ export.
 
 ## Examples
 
-Fourteen ready-to-run practicals, each with a standalone `main.c` and a project:
+Twenty-nine ready-to-run practicals, each with a standalone `main.c` and a
+project.  TP6 is split into five steps; see [docs/TP6.md](docs/TP6.md).
 
 | Example | Demonstrates |
 |---|---|
@@ -199,7 +200,7 @@ Fourteen ready-to-run practicals, each with a standalone `main.c` and a project:
 | [04-dual-motor](examples/04-dual-motor) | L293D dual H-bridge, two motors, reversal, PWM speed |
 | [05-breadboard-led](examples/05-breadboard-led) | real breadboard row buses |
 | [06-rc-charge](examples/06-rc-charge) | hybrid ngspice RC transient |
-| [07-spi-adc](examples/07-spi-adc) | MCP3008 SPI acquisition and potentiometer |
+| [tp6-pt2-adc-potentiometer](examples/tp6-pt2-adc-potentiometer) | ADC0832 3-wire acquisition and potentiometer |
 | [08-full-adder](examples/08-full-adder) | digital full adder driving LEDs |
 | [09-ds18b20-temperature](examples/09-ds18b20-temperature) | real 1-Wire bit-banging, ROM, scratchpad and CRC |
 | [10-multiple-onewire](examples/10-multiple-onewire) | SEARCH ROM and MATCH ROM with two DS18B20 sensors |
@@ -218,9 +219,10 @@ Fourteen ready-to-run practicals, each with a standalone `main.c` and a project:
 | [23-lcd1602](examples/23-lcd1602) | I2C-A LCD1602 |
 | [24-lcd-thermometer](examples/24-lcd-thermometer) | I2C-B LCD thermometer |
 | [25-lcd-distance](examples/25-lcd-distance) | I2C-C LCD distance meter |
-| [26-tm1638-number](examples/26-tm1638-number) | TP6-A/B number display and counter |
-| [27-adc-photoresistor](examples/27-adc-photoresistor) | TP6-D ADC photoresistor |
-| [28-reactive-runner](examples/28-reactive-runner) | TP6-E/F potentiometer-driven TM1638 segment runner |
+| [tp6-pt1-seven-segment](examples/tp6-pt1-seven-segment) | TP6 pt 1 number display and counter |
+| [tp6-pt3-photoresistor](examples/tp6-pt3-photoresistor) | TP6 pt 3 ADC photoresistor |
+| [tp6-pt4-reactive-runner](examples/tp6-pt4-reactive-runner) | TP6 pt 4 reactive runner |
+| [tp6-pt5-four-digit-runner](examples/tp6-pt5-four-digit-runner) | TP6 pt 5 four-digit reactive runner |
 
 ![Dual motor practical](docs/screenshots/dual-motor.png)
 

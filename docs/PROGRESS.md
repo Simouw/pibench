@@ -1,6 +1,6 @@
 # PiBench progress tracker
 
-Updated: 2026-12-07 — **PiBench 1.0.0 stable release**
+Updated: 2026-12-07 — **PiBench 1.1.0 — TP6 integration**
 
 This file is the resumable engineering tracker.  The authoritative statement of
 what is implemented, partial or missing is
@@ -67,7 +67,7 @@ what is implemented, partial or missing is
 
 ## Phase 6 — Consolidation
 
-- [x] 127 Rust tests (`cargo test --workspace --all-targets`).
+- [x] 131 Rust tests (`cargo test --workspace --all-targets`).
 - [x] 53 browser acceptance checks.
 - [x] Six new example projects (09–14) and all fourteen examples compile.
 - [x] Real DS18B20, multi-sensor, SSD1306, TM1638, schematic and nested-block
@@ -84,7 +84,7 @@ what is implemented, partial or missing is
       runtime changes, CRC faults, absence and read-only sandbox.
 - [x] pthread concurrency validated; integrated HOLD application with HC-SR04,
       DS18B20/w1, LCD1602, PCF8574, button ISR and repeated HOLD/resume.
-- [x] 28 built-in examples and categorised Examples browser.
+- [x] 29 built-in examples and categorised Examples browser.
 - [x] Scientific validation file and tolerances.
 - [x] Security test proving host `/sys` is absent and w1 tree is read-only.
 - [x] CI workflow for Linux build/tests/browser acceptance.
@@ -93,7 +93,7 @@ what is implemented, partial or missing is
 ## Verification snapshot
 
 ```
-cargo test --workspace --all-targets   127 passed / 0 failed
+cargo test --workspace --all-targets   131 passed / 0 failed
 frontend tsc -b && vite build          PASS
 browser acceptance                     53 checks (53 observed PASS lines)
 ./scripts/test-all.sh                  ALL CHECKS PASSED

@@ -2,8 +2,8 @@
   "format": "pibench-project",
   "version": 1,
   "meta": {
-    "name": "TM1638 number display",
-    "description": "TP6-A/B: numberDisplay() writes four digits through the real STB/CLK/DIO protocol and counts through values.",
+    "name": "TP6 pt 1 - 7-segment counter",
+    "description": "TP6 section 4: numberDisplay() writes four digits through shiftOut on STB/CLK/DIO; the main loop counts 0..9999 (1 s step, edit STEP_MS for an accelerated run).",
     "created": "2026-12-07T00:00:00Z",
     "modified": "2026-12-07T00:00:00Z"
   },
@@ -94,7 +94,7 @@
       },
       "b": {
         "component": "Pi",
-        "terminal": "phys15"
+        "terminal": "phys11"
       },
       "color": "#3fb950",
       "points": []
@@ -107,7 +107,7 @@
       },
       "b": {
         "component": "Pi",
-        "terminal": "phys11"
+        "terminal": "phys12"
       },
       "color": "#3fb950",
       "points": []
@@ -139,7 +139,7 @@
       "points": []
     },
     {
-      "id": "w7",
+      "id": "r1_dio",
       "a": {
         "component": "R1",
         "terminal": "b"
@@ -148,13 +148,13 @@
         "component": "TM",
         "terminal": "dio"
       },
-      "color": "#3fb950",
+      "color": "#e5534b",
       "points": []
     }
   ],
   "source": {
     "files": {
-      "main.c": "#include <wiringPi.h>\n#include <stdint.h>\n#include <stdio.h>\n#define STB 3\n#define CLK 0\n#define DIO 2\nstatic const uint8_t SEG[10]={0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F};\nstatic void send(uint8_t b){for(int i=0;i<8;i++){digitalWrite(DIO,(b>>i)&1);digitalWrite(CLK,HIGH);digitalWrite(CLK,LOW);}}\nstatic void display(uint8_t pos,uint8_t v){digitalWrite(STB,LOW);send(0x44);send(0xC0|(pos<<1));send(v);digitalWrite(STB,HIGH);}\nstatic void numberDisplay(unsigned int n){for(int i=0;i<4;i++){display(i,SEG[n%10]);n/=10;}}\nint main(void){wiringPiSetup();pinMode(STB,OUTPUT);pinMode(CLK,OUTPUT);pinMode(DIO,OUTPUT);digitalWrite(STB,HIGH);for(unsigned n=0;n<=9999;n+=137){numberDisplay(n);printf(\"display=%u\\n\",n);fflush(stdout);delay(300);}return 0;}"
+      "main.c": "/*\n * TP6 pt 1 - 7-segment display and numberDisplay()\n *\n * Wiring from the supplied code sample (WiringPi numbering):\n *   STB = 0 (physical 11), CLK = 1 (physical 12), DIO = 2 (physical 13)\n *   VCC = 3.3 V, GND = GND.\n * The TP6 photo uses GPIO24/23/18 for the same three signals; both are valid.\n * P[] = DP GFEDCBA, so bit 7 = DP ... bit 0 = A.\n */\n#include <wiringPi.h>\n#include <stdio.h>\n\n#define stbPin 0\n#define clkPin 1\n#define dioPin 2\n\n#define LSBFIRST 0\n#define MSBFIRST 1\n#define STEP_MS 1000\n\nstatic const unsigned char digits[10] = {\n  /*0*/ 0x3F, /*1*/ 0x06, /*2*/ 0x5B, /*3*/ 0x4F, /*4*/ 0x66,\n  /*5*/ 0x6D, /*6*/ 0x7D, /*7*/ 0x07, /*8*/ 0x7F, /*9*/ 0x6F\n};\n\nstatic void _shiftOut(unsigned char dataPin, unsigned char clockPin,\n                      unsigned char bitOrder, unsigned char val) {\n  unsigned char i;\n  for (i = 0; i < 8; i++) {\n    if (bitOrder == LSBFIRST)\n      digitalWrite(dataPin, !!(val & (1 << i)));\n    else\n      digitalWrite(dataPin, !!(val & (1 << (7 - i))));\n    digitalWrite(clockPin, HIGH);\n    delayMicroseconds(1);\n    digitalWrite(clockPin, LOW);\n    delayMicroseconds(1);\n  }\n}\n\nstatic void sendCommand(unsigned char value) {\n  digitalWrite(stbPin, LOW);\n  _shiftOut(dioPin, clkPin, LSBFIRST, value);\n  digitalWrite(stbPin, HIGH);\n}\n\nstatic void TM1638_init(void) {\n  pinMode(stbPin, OUTPUT);\n  pinMode(clkPin, OUTPUT);\n  pinMode(dioPin, OUTPUT);\n  sendCommand(0x8F); /* display on, maximum brightness */\n}\n\nstatic void numberDisplay(unsigned int num) {\n  unsigned char d[4];\n  for (int i = 0; i < 4; i++) {\n    d[3 - i] = digits[num % 10];\n    num /= 10;\n  }\n  sendCommand(0x40); /* auto-increment */\n  digitalWrite(stbPin, LOW);\n  _shiftOut(dioPin, clkPin, LSBFIRST, 0xC0); /* grid 0 */\n  for (int i = 0; i < 4; i++) {\n    _shiftOut(dioPin, clkPin, LSBFIRST, d[i]);\n    _shiftOut(dioPin, clkPin, LSBFIRST, 0x00); /* decimal point byte */\n  }\n  digitalWrite(stbPin, HIGH);\n}\n\nint main(void) {\n  if (wiringPiSetup() < 0) {\n    printf(\"wiringPi Setup failed!\\n\");\n    return 1;\n  }\n  TM1638_init();\n  for (unsigned int n = 0; n <= 9999; n++) {\n    numberDisplay(n);\n    printf(\"numberDisplay(%u)\\n\", n);\n    fflush(stdout);\n    delay(STEP_MS);\n  }\n  return 0;\n}\n"
     },
     "active": "main.c"
   },

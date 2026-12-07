@@ -704,7 +704,8 @@ int main(void) {
   fflush(stdout);
   return 0;
 }
-"#.into(),
+"#
+        .into(),
     );
     let (engine, bus) = start_engine(&p);
     let runtime = Runtime::new(engine, bus.clone());
@@ -720,14 +721,29 @@ int main(void) {
                 }
             }
         }
-        if matches!(runtime.status().phase, RunPhase::Exited | RunPhase::Failed | RunPhase::Stopped) {
+        if matches!(
+            runtime.status().phase,
+            RunPhase::Exited | RunPhase::Failed | RunPhase::Stopped
+        ) {
             break;
         }
         std::thread::sleep(Duration::from_millis(15));
     }
     runtime.stop();
-    assert!(logs.iter().any(|l| l == "host_kernel=-1"), "host /sys/kernel visible: {logs:?}");
-    assert!(logs.iter().any(|l| l == "host_firmware=-1"), "host /sys/firmware visible: {logs:?}");
-    assert!(logs.iter().any(|l| l == "w1_readable=0"), "w1 tree not readable: {logs:?}");
-    assert!(logs.iter().any(|l| l == "w1_writable=-1"), "w1 tree is writable: {logs:?}");
+    assert!(
+        logs.iter().any(|l| l == "host_kernel=-1"),
+        "host /sys/kernel visible: {logs:?}"
+    );
+    assert!(
+        logs.iter().any(|l| l == "host_firmware=-1"),
+        "host /sys/firmware visible: {logs:?}"
+    );
+    assert!(
+        logs.iter().any(|l| l == "w1_readable=0"),
+        "w1 tree not readable: {logs:?}"
+    );
+    assert!(
+        logs.iter().any(|l| l == "w1_writable=-1"),
+        "w1 tree is writable: {logs:?}"
+    );
 }

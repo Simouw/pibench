@@ -1963,6 +1963,88 @@ impl Engine {
         }
     }
 
+    fn apply_bitbang_effect(&mut self, effect: crate::protocol::BitbangEffect) {
+        if let Some(net) = effect.low {
+            self.live.sensor_nets.insert(net, false);
+            self.dirty = true;
+        }
+        if let Some(net) = effect.high {
+            self.live.sensor_nets.insert(net, true);
+            self.dirty = true;
+        }
+        if let Some(net) = effect.release {
+            self.live.sensor_nets.remove(&net);
+            self.dirty = true;
+        }
+        if effect.changed {
+            self.pending_snapshot = true;
+        }
+    }
+
+    fn bitbang_adc0832(&mut self, bcm: i32) {
+        if !self
+            .circuit
+            .protocols
+            .iter()
+            .any(|c| c.kind == crate::protocol::ProtocolKind::Adc0832)
+        {
+            return;
+        }
+        let Some(net) = self.circuit.netlist.pin_net.get(&bcm).copied() else {
+            return;
+        };
+        let outputs: rustc_hash::FxHashMap<u32, bool> = self
+            .circuit
+            .netlist
+            .pin_net
+            .iter()
+            .map(|(b, n)| {
+                (
+                    *n,
+                    self.pins
+                        .get(b)
+                        .map(|p| p.mode == pin_mode::OUTPUT)
+                        .unwrap_or(false),
+                )
+            })
+            .collect();
+        let levels: rustc_hash::FxHashMap<u32, bool> = self
+            .circuit
+            .netlist
+            .pin_net
+            .iter()
+            .map(|(b, n)| {
+                (
+                    *n,
+                    self.pins
+                        .get(b)
+                        .map(|p| p.mode == pin_mode::OUTPUT && p.value)
+                        .unwrap_or(false),
+                )
+            })
+            .collect();
+        let is_output = |n: u32| *outputs.get(&n).unwrap_or(&false);
+        let net_level = |n: u32| *levels.get(&n).unwrap_or(&false);
+        let volts_map = self.last.net_voltage.clone();
+        let volts = |n: u32| *volts_map.get(&n).unwrap_or(&0.0);
+        let level = self
+            .pins
+            .get(&bcm)
+            .map(|p| p.mode == pin_mode::OUTPUT && p.value)
+            .unwrap_or(false);
+        let effect = crate::protocol::adc0832_pin(
+            &self.circuit.protocols,
+            &mut self.protocol,
+            net,
+            level,
+            &net_level,
+            &is_output,
+            &volts,
+            self.project.sim.vdd,
+        );
+        self.apply_bitbang_effect(effect);
+    }
+
     fn onewire_sampled(&mut self, bcm: i32, level: bool) {
         if let Some(net) = self.onewire_net(bcm) {
             self.onewire.sampled(net, level, &mut self.live);
@@ -1984,6 +2066,7 @@ impl Engine {
                 let r = self.set_mode(bcm, mode);
                 if r.is_ok() {
                     self.onewire_master(bcm);
+                    self.bitbang_adc0832(bcm);
                     if !self.circuit.onewire.is_empty() && self.onewire_net(bcm).is_some() {
                         self.settle();
                     }
@@ -2064,17 +2147,20 @@ impl Engine {
                         &level,
                         &is_output,
                     );
-                    if let Some((net, low)) = effect.drive {
-                        if low {
-                            self.live.sensor_nets.insert(net, false);
-                        } else {
-                            self.live.sensor_nets.remove(&net);
-                        }
-                        self.dirty = true;
-                    }
-                    if effect.changed {
-                        self.pending_snapshot = true;
-                    }
+                    let volts_map = self.last.net_voltage.clone();
+                    let volts = |n: u32| *volts_map.get(&n).unwrap_or(&0.0);
+                    let adc = crate::protocol::adc0832_pin(
+                        &self.circuit.protocols,
+                        &mut self.protocol,
+                        pn,
+                        value != 0,
+                        &level,
+                        &is_output,
+                        &volts,
+                        self.project.sim.vdd,
+                    );
+                    self.apply_bitbang_effect(effect);
+                    self.apply_bitbang_effect(adc);
                 }
                 self.dirty = true;
                 Ok(OpResult::default())
