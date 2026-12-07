@@ -1,0 +1,175 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "DS18B20 via Linux w1",
+    "description": "TP5-A: the C program enumerates /sys/bus/w1/devices and reads w1_slave, exactly like the Raspberry Pi Linux 1-Wire interface.",
+    "created": "2026-12-07T00:00:00Z",
+    "modified": "2026-12-07T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 400,
+      "y": 70,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 4700
+      }
+    },
+    {
+      "id": "T1",
+      "part": "ds18b20",
+      "x": 500,
+      "y": 150,
+      "rotation": 0,
+      "label": "T1",
+      "props": {
+        "temperature": 25.0,
+        "resolution": 12
+      }
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 230,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 230,
+      "y": 360,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 400,
+      "y": 70,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 4700
+      }
+    },
+    {
+      "id": "T1",
+      "part": "ds18b20",
+      "x": 500,
+      "y": 150,
+      "rotation": 0,
+      "label": "T1",
+      "props": {
+        "temperature": 25.0,
+        "resolution": 12
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "b": {
+        "component": "T1",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "T1",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "T1",
+        "terminal": "dq"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "T1",
+        "terminal": "dq"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys7"
+      },
+      "color": "#3fb950",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <dirent.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstatic char path[512];\nstatic int find(void){DIR*d=opendir(\"/sys/bus/w1/devices\");if(!d)return 0;struct dirent*e;while((e=readdir(d))){if(strncmp(e->d_name,\"28-\",3)==0){snprintf(path,sizeof path,\"/sys/bus/w1/devices/%s/w1_slave\",e->d_name);closedir(d);return 1;}}closedir(d);return 0;}\nstatic int read_temp(float*c){if(!path[0]&&!find())return 0;FILE*f=fopen(path,\"r\");if(!f)return 0;char l[256];int ok=0;if(fgets(l,sizeof l,f)&&strstr(l,\"YES\")&&fgets(l,sizeof l,f)){char*t=strstr(l,\"t=\");if(t){*c=atoi(t+2)/1000.0f;ok=1;}}fclose(f);return ok;}\nint main(void){wiringPiSetup();pinMode(7,INPUT);if(!find()){printf(\"no 1-Wire device\\n\");return 2;}for(int i=0;i<20;i++){float c=0;if(read_temp(&c))printf(\"%.3f C\\n\",c);else printf(\"read failed\\n\");fflush(stdout);delay(500);}return 0;}"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

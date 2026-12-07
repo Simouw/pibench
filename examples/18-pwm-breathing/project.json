@@ -1,0 +1,123 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "PWM LED breathing",
+    "description": "TP4-B: hardware PWM on GPIO18 ramps the LED brightness up and down. The scope shows the PWM duty.",
+    "created": "2026-12-07T00:00:00Z",
+    "modified": "2026-12-07T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 230,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 230,
+      "y": 360,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 360,
+      "y": 120,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 220
+      }
+    },
+    {
+      "id": "L1",
+      "part": "led-5mm-red",
+      "x": 450,
+      "y": 120,
+      "rotation": 0,
+      "label": "L1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys12"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "L1",
+        "terminal": "anode"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "L1",
+        "terminal": "cathode"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <stdio.h>\n#define LED 1\nint main(void){wiringPiSetup();pinMode(LED,PWM_OUTPUT);pwmSetMode(PWM_MODE_MS);pwmSetRange(1024);pwmSetClock(32);for(int cycle=0;cycle<4;cycle++){for(int i=0;i<=1024;i+=32){pwmWrite(LED,i);delay(20);}for(int i=1024;i>=0;i-=32){pwmWrite(LED,i);delay(20);}}pwmWrite(LED,0);return 0;}"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

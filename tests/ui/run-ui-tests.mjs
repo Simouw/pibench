@@ -502,6 +502,16 @@ try {
     fail("block editor entry point present");
   }
 
+  /* ---------------- examples browser ---------------- */
+  await page.getByRole("button", { name: /Examples/ }).click();
+  await sleep(900);
+  const exampleCards = await page.locator(".example-card").count();
+  const exampleSections = await page.locator(".examples-section").count();
+  check("examples browser lists the project library", exampleCards >= 20, `${exampleCards} cards`);
+  check("examples browser is categorised", exampleSections >= 6, `${exampleSections} sections`);
+  await page.getByRole("button", { name: /^Close$/ }).last().click();
+  await sleep(200);
+
   check("no browser console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 } catch (e) {
   fail("unexpected exception", e.stack || String(e));

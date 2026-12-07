@@ -424,6 +424,7 @@ export interface LogLine {
 export interface ProjectMeta {
   id: string;
   name: string;
+  description: string;
   modified: string;
   components: number;
   bytes: number;

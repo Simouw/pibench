@@ -1,0 +1,99 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "Read a push button",
+    "description": "TP3-B: read GPIO17 with the internal pull-up and print the level. Click the button while it runs.",
+    "created": "2026-12-07T00:00:00Z",
+    "modified": "2026-12-07T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 230,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 230,
+      "y": 360,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "SW1",
+      "part": "pushbutton",
+      "x": 360,
+      "y": 120,
+      "rotation": 0,
+      "label": "SW1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "SW1",
+        "terminal": "a"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "SW1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <stdio.h>\n#define BUTTON 0\nint main(void){wiringPiSetup();pinMode(BUTTON,INPUT);pullUpDnControl(BUTTON,PUD_UP);for(int i=0;i<40;i++){printf(\"button=%d\\n\",digitalRead(BUTTON));fflush(stdout);delay(200);}return 0;}"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

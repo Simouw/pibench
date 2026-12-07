@@ -1,0 +1,263 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "Dual motor speed ramp",
+    "description": "TP4-F: both motors ramp from 0% to 100% and back through real soft PWM.",
+    "created": "2026-11-30T00:00:00Z",
+    "modified": "2026-11-30T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 20,
+      "y": 20,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "U1",
+      "part": "l293d",
+      "x": 390,
+      "y": 40,
+      "rotation": 0,
+      "label": "U1",
+      "props": {}
+    },
+    {
+      "id": "M1",
+      "part": "dc-motor",
+      "x": 500,
+      "y": 26,
+      "rotation": 0,
+      "label": "M1",
+      "props": {}
+    },
+    {
+      "id": "M2",
+      "part": "dc-motor",
+      "x": 500,
+      "y": 120,
+      "rotation": 0,
+      "label": "M2",
+      "props": {}
+    },
+    {
+      "id": "BT1",
+      "part": "battery-4xaaa",
+      "x": 380,
+      "y": 230,
+      "rotation": 0,
+      "label": "BT1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys2"
+      },
+      "b": {
+        "component": "U1",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "b": {
+        "component": "U1",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "BT1",
+        "terminal": "pos"
+      },
+      "b": {
+        "component": "U1",
+        "terminal": "vm"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "BT1",
+        "terminal": "neg"
+      },
+      "b": {
+        "component": "U1",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "U1",
+        "terminal": "en1"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys4"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w6",
+      "a": {
+        "component": "U1",
+        "terminal": "in1"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w7",
+      "a": {
+        "component": "U1",
+        "terminal": "in2"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w8",
+      "a": {
+        "component": "U1",
+        "terminal": "out1"
+      },
+      "b": {
+        "component": "M1",
+        "terminal": "pos"
+      },
+      "color": "#f2b544",
+      "points": []
+    },
+    {
+      "id": "w9",
+      "a": {
+        "component": "U1",
+        "terminal": "out2"
+      },
+      "b": {
+        "component": "M1",
+        "terminal": "neg"
+      },
+      "color": "#f2b544",
+      "points": []
+    },
+    {
+      "id": "w10",
+      "a": {
+        "component": "U1",
+        "terminal": "en2"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys15"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w11",
+      "a": {
+        "component": "U1",
+        "terminal": "in3"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys16"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w12",
+      "a": {
+        "component": "U1",
+        "terminal": "in4"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys18"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w13",
+      "a": {
+        "component": "U1",
+        "terminal": "out3"
+      },
+      "b": {
+        "component": "M2",
+        "terminal": "pos"
+      },
+      "color": "#b79cff",
+      "points": []
+    },
+    {
+      "id": "w14",
+      "a": {
+        "component": "U1",
+        "terminal": "out4"
+      },
+      "b": {
+        "component": "M2",
+        "terminal": "neg"
+      },
+      "color": "#b79cff",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <softPwm.h>\n#include <stdio.h>\n#define IN1 0\n#define IN2 2\n#define EN1 1\n#define IN3 4\n#define IN4 5\n#define EN2 3\nint main(void){wiringPiSetup();pinMode(IN1,OUTPUT);pinMode(IN2,OUTPUT);pinMode(IN3,OUTPUT);pinMode(IN4,OUTPUT);softPwmCreate(EN1,0,100);softPwmCreate(EN2,0,100);digitalWrite(IN1,HIGH);digitalWrite(IN2,LOW);digitalWrite(IN3,HIGH);digitalWrite(IN4,LOW);for(int cycle=0;cycle<3;cycle++){for(int s=0;s<=100;s+=5){softPwmWrite(EN1,s);softPwmWrite(EN2,s);printf(\"speed=%d%%\\n\",s);fflush(stdout);delay(120);}for(int s=100;s>=0;s-=5){softPwmWrite(EN1,s);softPwmWrite(EN2,s);printf(\"speed=%d%%\\n\",s);fflush(stdout);delay(120);}}softPwmWrite(EN1,0);softPwmWrite(EN2,0);return 0;}"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.12,
+    "pan": [
+      20,
+      12
+    ],
+    "sidebar_collapsed": false
+  }
+}

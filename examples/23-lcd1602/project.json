@@ -1,0 +1,125 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "LCD1602 I2C display",
+    "description": "I2C-A: initialize a PCF8574-backed LCD1602 and write both lines. SDA/SCL are visible to the analyzer.",
+    "created": "2026-12-07T00:00:00Z",
+    "modified": "2026-12-07T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 230,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 230,
+      "y": 360,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "LCD",
+      "part": "lcd1602-i2c",
+      "x": 380,
+      "y": 180,
+      "rotation": 0,
+      "label": "LCD1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "LCD",
+        "terminal": "vdd"
+      },
+      "b": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "LCD",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "LCD",
+        "terminal": "sda"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys3"
+      },
+      "color": "#4c8dff",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "LCD",
+        "terminal": "scl"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys5"
+      },
+      "color": "#f2b544",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <wiringPiI2C.h>\n#include <stdio.h>\n#include <string.h>\n#define LCD 0x27\nstatic int fd;\nstatic void nib(int n,int rs){int b=0x08|(rs?1:0);wiringPiI2CWrite(fd,b|((n&15)<<4)|4);wiringPiI2CWrite(fd,b|((n&15)<<4));}\nstatic void cmd(int c){nib((c>>4)&15,0);nib(c&15,0);}static void data(int c){nib((c>>4)&15,1);nib(c&15,1);}\nstatic void init(void){delay(50);nib(3,0);delay(5);nib(3,0);delay(5);cmd(0x28);cmd(0x0C);cmd(0x06);cmd(0x01);delay(2);}\nstatic void line(int row,const char*s){cmd(0x80|(row?0x40:0));for(int i=0;i<16;i++)data(i<(int)strlen(s)?s[i]:' ');}\n#include <string.h>\nint main(void){wiringPiSetup();fd=wiringPiI2CSetup(LCD);if(fd<0)return 2;init();line(0,\"PiBench LCD1602\");line(1,\"I2C backpack ok\");for(int i=0;i<20;i++){delay(400);}cmd(0x01);return 0;}"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

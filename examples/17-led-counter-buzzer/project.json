@@ -1,0 +1,311 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "LED event counter with buzzer",
+    "description": "TP3-D: a debounced button advances 0-1-2-3 LEDs; at three the active buzzer pulses. The fourth press resets.",
+    "created": "2026-12-07T00:00:00Z",
+    "modified": "2026-12-07T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 230,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 230,
+      "y": 360,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 360,
+      "y": 60,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 220
+      }
+    },
+    {
+      "id": "L1",
+      "part": "led-5mm-red",
+      "x": 450,
+      "y": 60,
+      "rotation": 0,
+      "label": "L1",
+      "props": {}
+    },
+    {
+      "id": "R2",
+      "part": "resistor",
+      "x": 360,
+      "y": 130,
+      "rotation": 0,
+      "label": "R2",
+      "props": {
+        "ohms": 220
+      }
+    },
+    {
+      "id": "L2",
+      "part": "led-5mm-green",
+      "x": 450,
+      "y": 130,
+      "rotation": 0,
+      "label": "L2",
+      "props": {}
+    },
+    {
+      "id": "R3",
+      "part": "resistor",
+      "x": 360,
+      "y": 200,
+      "rotation": 0,
+      "label": "R3",
+      "props": {
+        "ohms": 220
+      }
+    },
+    {
+      "id": "L3",
+      "part": "led-5mm-blue",
+      "x": 450,
+      "y": 200,
+      "rotation": 0,
+      "label": "L3",
+      "props": {}
+    },
+    {
+      "id": "SW1",
+      "part": "pushbutton",
+      "x": 360,
+      "y": 300,
+      "rotation": 0,
+      "label": "SW1",
+      "props": {}
+    },
+    {
+      "id": "BZ1",
+      "part": "buzzer-active",
+      "x": 520,
+      "y": 300,
+      "rotation": 0,
+      "label": "BZ1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "lw0a",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "lw0b",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "L1",
+        "terminal": "anode"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "lw0c",
+      "a": {
+        "component": "L1",
+        "terminal": "cathode"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "lw1a",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "b": {
+        "component": "R2",
+        "terminal": "a"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "lw1b",
+      "a": {
+        "component": "R2",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "L2",
+        "terminal": "anode"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "lw1c",
+      "a": {
+        "component": "L2",
+        "terminal": "cathode"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "lw2a",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys15"
+      },
+      "b": {
+        "component": "R3",
+        "terminal": "a"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "lw2b",
+      "a": {
+        "component": "R3",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "L3",
+        "terminal": "anode"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "lw2c",
+      "a": {
+        "component": "L3",
+        "terminal": "cathode"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "sw1",
+      "a": {
+        "component": "SW1",
+        "terminal": "a"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys16"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "sw2",
+      "a": {
+        "component": "SW1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "bz1",
+      "a": {
+        "component": "BZ1",
+        "terminal": "pos"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys18"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "bz2",
+      "a": {
+        "component": "BZ1",
+        "terminal": "neg"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <stdio.h>\n#define LED1 0\n#define LED2 2\n#define LED3 3\n#define BUTTON 4\n#define BUZZER 5\nint main(void){\n  wiringPiSetup();\n  pinMode(LED1,OUTPUT);pinMode(LED2,OUTPUT);pinMode(LED3,OUTPUT);\n  pinMode(BUTTON,INPUT);pullUpDnControl(BUTTON,PUD_UP);\n  pinMode(BUZZER,OUTPUT);\n  int count=0,last=1;\n  for(int loop=0;loop<400;loop++){\n    int now=digitalRead(BUTTON);\n    if(last==1 && now==0){ count=(count+1)%4; if(count==0){digitalWrite(LED1,LOW);digitalWrite(LED2,LOW);digitalWrite(LED3,LOW);} if(count>=1)digitalWrite(LED1,HIGH); if(count>=2)digitalWrite(LED2,HIGH); if(count>=3)digitalWrite(LED3,HIGH); printf(\"count=%d\\n\",count);fflush(stdout); }\n    last=now;\n    if(count==3){digitalWrite(BUZZER,(loop/5)%2);}else digitalWrite(BUZZER,LOW);\n    delay(250);\n  }\n  digitalWrite(LED1,LOW);digitalWrite(LED2,LOW);digitalWrite(LED3,LOW);digitalWrite(BUZZER,LOW);\n  return 0;\n}"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

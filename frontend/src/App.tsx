@@ -7,6 +7,7 @@ import { Canvas } from "./canvas/Canvas";
 import { SchematicCanvas } from "./canvas/SchematicCanvas";
 import { BlockEditor } from "./BlockEditor";
 import { ExportDialog } from "./ExportDialog";
+import { ExamplesDialog } from "./ExamplesDialog";
 import { Dock } from "./Dock";
 import { Inspector } from "./Inspector";
 import { Icon, Modal, Toasts } from "./ui";
@@ -163,7 +164,7 @@ export default function App() {
   const project = useStore((s) => s.project);
   const view = useStore((s) => s.view);
   const blockEditorId = useStore((s) => s.blockEditorId);
-  const [modal, setModal] = useState<null | "save" | "open" | "import" | "export">(null);
+  const [modal, setModal] = useState<null | "save" | "open" | "import" | "export" | "examples">(null);
 
   useEffect(() => {
     void useStore.getState().boot();
@@ -248,6 +249,7 @@ export default function App() {
         onNew={() => void useStore.getState().newProject()}
         onImport={() => setModal("import")}
         onExport={() => setModal("export")}
+        onExamples={() => setModal("examples")}
       />
       {!connected && (
         <div
@@ -276,6 +278,7 @@ export default function App() {
       {modal === "open" && <OpenDialog onClose={() => setModal(null)} />}
       {modal === "import" && <ImportDialog onClose={() => setModal(null)} />}
       {modal === "export" && <ExportDialog onClose={() => setModal(null)} />}
+      {modal === "examples" && <ExamplesDialog onClose={() => setModal(null)} />}
       {blockEditorId && <BlockEditor blockId={blockEditorId} onClose={() => useStore.getState().closeBlockEditor()} />}
     </div>
   );

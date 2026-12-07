@@ -1,0 +1,175 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "TM1638 number display",
+    "description": "TP6-A/B: numberDisplay() writes four digits through the real STB/CLK/DIO protocol and counts through values.",
+    "created": "2026-12-07T00:00:00Z",
+    "modified": "2026-12-07T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 230,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 230,
+      "y": 360,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 360,
+      "y": 80,
+      "rotation": 0,
+      "label": "R1",
+      "props": {
+        "ohms": 10000
+      }
+    },
+    {
+      "id": "TM",
+      "part": "tm1638",
+      "x": 470,
+      "y": 120,
+      "rotation": 0,
+      "label": "TM1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "TM",
+        "terminal": "vdd"
+      },
+      "b": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "TM",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "TM",
+        "terminal": "stb"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys15"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "TM",
+        "terminal": "clk"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "TM",
+        "terminal": "dio"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w6",
+      "a": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w7",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "TM",
+        "terminal": "dio"
+      },
+      "color": "#3fb950",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <stdint.h>\n#include <stdio.h>\n#define STB 3\n#define CLK 0\n#define DIO 2\nstatic const uint8_t SEG[10]={0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F};\nstatic void send(uint8_t b){for(int i=0;i<8;i++){digitalWrite(DIO,(b>>i)&1);digitalWrite(CLK,HIGH);digitalWrite(CLK,LOW);}}\nstatic void display(uint8_t pos,uint8_t v){digitalWrite(STB,LOW);send(0x44);send(0xC0|(pos<<1));send(v);digitalWrite(STB,HIGH);}\nstatic void numberDisplay(unsigned int n){for(int i=0;i<4;i++){display(i,SEG[n%10]);n/=10;}}\nint main(void){wiringPiSetup();pinMode(STB,OUTPUT);pinMode(CLK,OUTPUT);pinMode(DIO,OUTPUT);digitalWrite(STB,HIGH);for(unsigned n=0;n<=9999;n+=137){numberDisplay(n);printf(\"display=%u\\n\",n);fflush(stdout);delay(300);}return 0;}"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

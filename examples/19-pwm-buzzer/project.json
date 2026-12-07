@@ -1,0 +1,99 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "PWM active buzzer",
+    "description": "TP4-C: PWM duty controls an active buzzer. 50% is above its threshold, 20% is below; inspect the waveform on the scope.",
+    "created": "2026-12-07T00:00:00Z",
+    "modified": "2026-12-07T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 230,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 230,
+      "y": 360,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "BZ1",
+      "part": "buzzer-active",
+      "x": 360,
+      "y": 120,
+      "rotation": 0,
+      "label": "BZ1",
+      "props": {}
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys12"
+      },
+      "b": {
+        "component": "BZ1",
+        "terminal": "pos"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "BZ1",
+        "terminal": "neg"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <stdio.h>\n#define BZ 1\nint main(void){wiringPiSetup();pinMode(BZ,PWM_OUTPUT);pwmSetMode(PWM_MODE_MS);pwmSetRange(1024);pwmSetClock(32);for(int cycle=0;cycle<6;cycle++){int duty=(cycle%2)?204:512;printf(\"duty=%d/1024\\n\",duty);fflush(stdout);pwmWrite(BZ,duty);delay(1000);}pwmWrite(BZ,0);return 0;}"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

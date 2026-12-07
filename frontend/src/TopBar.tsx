@@ -30,12 +30,14 @@ export function TopBar({
   onNew,
   onImport,
   onExport,
+  onExamples,
 }: {
   onSave: () => void;
   onOpen: () => void;
   onNew: () => void;
   onImport: () => void;
   onExport: () => void;
+  onExamples: () => void;
 }) {
   const project = useStore((s) => s.project);
   const status = useStore((s) => s.status);
@@ -128,6 +130,9 @@ export function TopBar({
       <div className="topbar-sep" />
       <button className="btn ghost icon" title="New project" onClick={onNew}>
         <Icon name="plus" size={15} />
+      </button>
+      <button className="btn ghost icon" title="Open a built-in example" aria-label="Examples" onClick={onExamples}>
+        <Icon name="layers" size={15} />
       </button>
       <button className="btn ghost icon" title="Open project" onClick={onOpen}>
         <Icon name="folder" size={15} />

@@ -1,0 +1,188 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "LCD ultrasonic distance meter",
+    "description": "I2C-C: HC-SR04 echo timing measured in C and displayed on the I2C LCD.",
+    "created": "2026-12-07T00:00:00Z",
+    "modified": "2026-12-07T00:00:00Z"
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 30,
+      "y": 30,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "VCC",
+      "part": "vcc-3v3",
+      "x": 230,
+      "y": 10,
+      "rotation": 0,
+      "label": "3V3",
+      "props": {}
+    },
+    {
+      "id": "GND",
+      "part": "ground",
+      "x": 230,
+      "y": 360,
+      "rotation": 0,
+      "label": "GND",
+      "props": {}
+    },
+    {
+      "id": "LCD",
+      "part": "lcd1602-i2c",
+      "x": 380,
+      "y": 200,
+      "rotation": 0,
+      "label": "LCD1",
+      "props": {}
+    },
+    {
+      "id": "US",
+      "part": "hc-sr04",
+      "x": 360,
+      "y": 30,
+      "rotation": 0,
+      "label": "US1",
+      "props": {
+        "max_cm": 400
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "LCD",
+        "terminal": "vdd"
+      },
+      "b": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "LCD",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "LCD",
+        "terminal": "sda"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys3"
+      },
+      "color": "#4c8dff",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "LCD",
+        "terminal": "scl"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys5"
+      },
+      "color": "#f2b544",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "US",
+        "terminal": "vcc"
+      },
+      "b": {
+        "component": "VCC",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w6",
+      "a": {
+        "component": "US",
+        "terminal": "gnd"
+      },
+      "b": {
+        "component": "GND",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w7",
+      "a": {
+        "component": "US",
+        "terminal": "trig"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "color": "#3fb950",
+      "points": []
+    },
+    {
+      "id": "w8",
+      "a": {
+        "component": "US",
+        "terminal": "echo"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "color": "#4c8dff",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "main.c": "#include <wiringPi.h>\n#include <wiringPiI2C.h>\n#include <stdio.h>\n#include <string.h>\n#define LCD 0x27\nstatic int fd;\nstatic void nib(int n,int rs){int b=0x08|(rs?1:0);wiringPiI2CWrite(fd,b|((n&15)<<4)|4);wiringPiI2CWrite(fd,b|((n&15)<<4));}\nstatic void cmd(int c){nib((c>>4)&15,0);nib(c&15,0);}static void data(int c){nib((c>>4)&15,1);nib(c&15,1);}\nstatic void init(void){delay(50);nib(3,0);delay(5);nib(3,0);delay(5);cmd(0x28);cmd(0x0C);cmd(0x06);cmd(0x01);delay(2);}\nstatic void line(int row,const char*s){cmd(0x80|(row?0x40:0));for(int i=0;i<16;i++)data(i<(int)strlen(s)?s[i]:' ');}\n#define TRIG 0\n#define ECHO 2\nstatic int distance(float*cm){digitalWrite(TRIG,LOW);delayMicroseconds(2);digitalWrite(TRIG,HIGH);delayMicroseconds(10);digitalWrite(TRIG,LOW);unsigned long t=micros();while(!digitalRead(ECHO)){if(micros()-t>30000)return 0;}t=micros();while(digitalRead(ECHO)){if(micros()-t>30000)return 0;}unsigned long w=micros()-t;if(w<20)return 0;*cm=w/58.0f;return 1;}\nint main(void){wiringPiSetup();pinMode(TRIG,OUTPUT);pinMode(ECHO,INPUT);fd=wiringPiI2CSetup(LCD);if(fd<0)return 2;init();for(int i=0;i<30;i++){float cm=0;char b[32];if(distance(&cm))snprintf(b,sizeof b,\"Dist %6.1f cm\",cm);else snprintf(b,sizeof b,\"No echo\");line(1,b);line(0,\"Ultrasonic\");delay(250);}cmd(0x01);return 0;}"
+    },
+    "active": "main.c"
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.6,
+    "pan": [
+      24.0,
+      20.0
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": []
+}

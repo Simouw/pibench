@@ -78,6 +78,8 @@ fn new_token() -> String {
 pub struct ProjectMeta {
     pub id: String,
     pub name: String,
+    #[serde(default)]
+    pub description: String,
     pub modified: String,
     pub components: usize,
     pub bytes: u64,
@@ -141,6 +143,7 @@ fn save_project(data: &FsPath, id: &str, project: &Project) -> anyhow::Result<Pr
         } else {
             project.meta.name.clone()
         },
+        description: project.meta.description.clone(),
         modified: now_string(),
         components: project.components.len(),
         bytes: bytes.len() as u64,
@@ -162,6 +165,7 @@ fn list_projects(data: &FsPath) -> Vec<ProjectMeta> {
                         } else {
                             p.meta.name.clone()
                         },
+                        description: p.meta.description.clone(),
                         modified: p.meta.modified.clone(),
                         components: p.components.len(),
                         bytes: bytes.len() as u64,
