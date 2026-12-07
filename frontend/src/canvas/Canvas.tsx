@@ -160,8 +160,7 @@ function StateOverlay({ inst, man }: { inst: Instance; man: ComponentManifest })
     const keys = state.protocol.values?.[0] ?? 0;
     return (
       <g transform={`translate(${inst.x} ${inst.y})`}>
-        <rect x={13} y={27} width={122} height={38} rx={2} fill="#0d1013" stroke="#3b434c" strokeWidth={1} />
-        <Tm1638View state={state} x={30} y={47} scale={0.86} />
+        <Tm1638View state={state} x={13} y={27} />
         <Tm1638Buttons
           inst={inst}
           on={keys}
@@ -175,6 +174,29 @@ function StateOverlay({ inst, man }: { inst: Instance; man: ComponentManifest })
             void api.interact(inst.id, "keys", next).catch(() => undefined);
           }}
         />
+      </g>
+    );
+  }
+
+  if (model === "seven_seg" && state.digital?.segments?.length) {
+    const segs = state.digital.segments;
+    const lit = "#ff6f5e";
+    const off = "#1e1215";
+    const bars: [number, number, number, number, number][] = [
+      [26, 16, 26, 5, 0],
+      [55, 22, 5, 20, 1],
+      [55, 46, 5, 20, 2],
+      [26, 64, 26, 5, 3],
+      [18, 46, 5, 20, 4],
+      [18, 22, 5, 20, 5],
+      [26, 42, 26, 5, 6],
+    ];
+    return (
+      <g transform={`translate(${inst.x} ${inst.y})`} pointerEvents="none">
+        {bars.map(([bx, by, bw, bh, i]) => (
+          <rect key={i} x={bx} y={by} width={bw} height={bh} rx={2} fill={segs[i] ? lit : off} />
+        ))}
+        <circle cx={65} cy={72} r={2.6} fill={segs[7] ? lit : off} />
       </g>
     );
   }
@@ -698,9 +720,6 @@ export function Canvas() {
             return (
               <React.Fragment key={c.id}>
                 <PartView inst={c} man={man} selected={selectedComp.has(c.id)} />
-                <g data-overlay-for={c.id}>
-                  <StateOverlay inst={c} man={man} />
-                </g>
               </React.Fragment>
             );
           })}
@@ -713,6 +732,17 @@ export function Canvas() {
               selected={selectedWire.has(w.id)}
             />
           ))}
+          {/* State overlays (displays, glow, meters) sit above the wiring so a
+              cable never hides what a component is showing. */}
+          {project.components.map((c) => {
+            const man = manifests[c.part];
+            if (!man) return null;
+            return (
+              <g key={`overlay-${c.id}`} data-overlay-for={c.id}>
+                <StateOverlay inst={c} man={man} />
+              </g>
+            );
+          })}
           {draft && draftFromPt && (
             <path
               className="wire draft"

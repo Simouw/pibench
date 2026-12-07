@@ -55,11 +55,11 @@ exercised and the evidence is recorded here.
 | PERF-1 | Performance profile | VALIDATED | recorded baselines, no regression | `docs/PERFORMANCE.md` | measured table |
 | SEC-1 | Security audit | VALIDATED | sandbox, w1, clangd, API | `docs/SECURITY.md` | sandbox + read-only w1 test + clangd unit |
 | UX-1 | Examples discoverability/categories | VALIDATED | category browser and offline open | `ExamplesDialog.tsx` | browser: 30 cards, 10 sections |
-| UX-2 | View switch/schematic/export/block editor | VALIDATED | browser acceptance | frontend | 53-check suite |
+| UX-2 | View switch/schematic/export/block editor | VALIDATED | browser acceptance | frontend | 55-check suite |
 | DIST-1 | Install scripts/bundles | PARTIAL | documented; release workflow exists | `scripts/`, `.github` | install docs |
 | CI-1 | Automated Linux CI | IMPLEMENTED | build + tests + browser | `.github/workflows/ci.yml` | local test-all green; hosted run pending |
 | DOC-1 | Documentation refresh | VALIDATED | all listed docs accurate | docs/ | README, ARCHITECTURE, SIMULATION, COMPONENTS, WIRINGPI, TESTING, COMPATIBILITY, LIMITATIONS, FINAL-REPORT, EXAMPLES, TP6, VALIDATION, RELEASE-TRACKER |
-| REL-3 | Stable release tag | VALIDATED | all mandatory items validated | `v1.1.0` | tag + pushed `main` |
+| REL-3 | Stable release tag | VALIDATED | all mandatory items validated | `v1.1.1` | tag + pushed `main` |
 
 ## Blockers / limitations
 

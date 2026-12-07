@@ -92,23 +92,36 @@ const SEG: Record<string, string> = {
   r: "eg",
 };
 
-function SevenSeg({ char, x, y }: { char: string; x: number; y: number }) {
+const LIT = "#ff6f5e";
+const OFF = "#1e1215";
+
+function SevenSeg({ char, x, y, dp }: { char: string; x: number; y: number; dp?: boolean }) {
   const on = SEG[char] ?? "";
-  const s = 2.1;
+  // A realistic 7-segment ratio: 10 x 26 units, bars 2.2 thick.  The taller
+  // glyph is what makes a counter readable at the default canvas zoom.
   const segs: [string, number, number, number, number][] = [
-    ["a", -6, -10, 12, s],
-    ["b", 7.2, -6, s, 7],
-    ["c", 7.2, 2, s, 7],
-    ["d", -6, 8, 12, s],
-    ["e", -7.2, 2, s, 7],
-    ["f", -7.2, -6, s, 7],
-    ["g", -6, -1, 12, s],
+    ["a", -5, -13.2, 10, 2.2],
+    ["b", 2.8, -11, 2.2, 10],
+    ["c", 2.8, 1, 2.2, 10],
+    ["d", -5, 11, 10, 2.2],
+    ["e", -5, 1, 2.2, 10],
+    ["f", -5, -11, 2.2, 10],
+    ["g", -5, -1.1, 10, 2.2],
   ];
   return (
     <g transform={`translate(${x} ${y})`}>
       {segs.map(([id, rx, ry, rw, rh]) => (
-        <rect key={id} x={rx} y={ry} width={rw} height={rh} fill={on.includes(id) ? "#ff5a52" : "#331a1a"} rx={0.7} />
+        <rect
+          key={id}
+          x={rx}
+          y={ry}
+          width={rw}
+          height={rh}
+          rx={1}
+          fill={on.includes(id) ? LIT : OFF}
+        />
       ))}
+      <circle cx={6.3} cy={10.9} r={1.25} fill={dp ? LIT : OFF} />
     </g>
   );
 }
@@ -117,18 +130,28 @@ export function Tm1638View({
   state,
   x,
   y,
-  scale = 0.85,
 }: {
   state: ComponentState;
   x: number;
   y: number;
-  scale?: number;
 }) {
   const text = state.protocol?.text ?? "        ";
+  const dots = state.protocol?.values?.[1] ?? 0;
+  const panelW = 122;
+  const panelH = 38;
+  const slot = panelW / 8;
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`} pointerEvents="none">
+    <g transform={`translate(${x} ${y})`} pointerEvents="none" className="tm1638-view">
+      <rect x={0} y={0} width={panelW} height={panelH} rx={2.5} fill="#080b0e" stroke="#3b434c" strokeWidth={1} />
+      <rect x={2} y={2} width={panelW - 4} height={panelH - 4} rx={1.5} fill="none" stroke="#141a20" strokeWidth={0.8} />
       {Array.from({ length: 8 }).map((_, i) => (
-        <SevenSeg key={i} char={text[i] ?? " "} x={i * 15 + 8} y={0} />
+        <SevenSeg
+          key={i}
+          char={text[i] ?? " "}
+          x={slot * (i + 0.5)}
+          y={panelH / 2}
+          dp={(dots & (1 << i)) !== 0}
+        />
       ))}
     </g>
   );

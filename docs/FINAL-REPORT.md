@@ -1,6 +1,6 @@
 # PiBench final implementation and validation report
 
-**Release:** 1.1.0, 7 December 2026
+**Release:** 1.1.1, 7 December 2026
 **Tagline:** Build. Code. Simulate.
 **Environment:** Arch Linux, Rust 1.99, GCC 16, Node 22, Chromium,
 bubblewrap, libngspice 47 (vendored worker), clangd 23.1.4.
@@ -178,7 +178,7 @@ one set of component instances and one simulation state.
 ```
 cargo test --workspace --all-targets   131 passed / 0 failed
 frontend tsc -b && vite build          PASS
-browser acceptance                     53 checks, 0 failures
+browser acceptance                     55 checks, 0 failures
 ./scripts/test-all.sh                  ALL CHECKS PASSED
 ```
 
@@ -330,7 +330,7 @@ The final commit series on `main` (oldest first):
 The branch was pushed to `gitlab.com/simolorotor/pibench` (remote `gitlab`).
 
 The baseline commit reported 87 Rust tests and 34 browser checks; the final tree
-reports 131 Rust tests and 53 browser checks.
+reports 131 Rust tests and 55 browser checks.
 
 ## 11. Philosophy
 

@@ -502,6 +502,19 @@ try {
     fail("block editor entry point present");
   }
 
+  /* ---------------- TP6 seven-segment display ---------------- */
+  await fetch(BASE + "/api/projects/tp6-pt1-seven-segment");
+  await page.reload({ waitUntil: "networkidle" });
+  await sleep(700);
+  await page.getByRole("button", { name: /^Run$/ }).first().click();
+  await sleep(1500);
+  const segCells = await page.locator(".tm1638-view rect").count();
+  check("TM1638 display renders its segment cells", segCells >= 58, `${segCells} cells`);
+  const litCells = await page.locator('.tm1638-view rect[fill="#ff6f5e"]').count();
+  check("TM1638 counter lights real segments", litCells > 0, `${litCells} lit segments`);
+  await page.getByRole("button", { name: /^Stop$/ }).click();
+  await sleep(250);
+
   /* ---------------- examples browser ---------------- */
   await page.getByRole("button", { name: /Examples/ }).click();
   await sleep(900);

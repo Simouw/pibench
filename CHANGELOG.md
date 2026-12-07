@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1 — 2026-12-07
+
+### Changed
+
+* The TM1638 panel uses taller, higher-contrast digits, renders the
+  decimal-point mask and sits above the wiring so a cable cannot hide it.
+* The standalone seven-segment part lights its real segments.
+* The TM1638 inspector shows the decoded number at a readable size.
+
 ## 1.1.0 — 2026-12-07
 
 ### Added

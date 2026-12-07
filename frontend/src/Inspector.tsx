@@ -370,9 +370,18 @@ function ComponentInspector({
           </div>
         )}
 
-        {model === "tm1638" && state?.protocol && (
+        {model === "tm1638" && state?.protocol && (() => {
+          const glyphs = state.protocol?.text ?? "";
+          const dots = state.protocol?.values?.[1] ?? 0;
+          const shown = Array.from({ length: 8 })
+            .map((_, i) => `${glyphs[i] ?? " "}${dots & (1 << i) ? "." : ""}`)
+            .join("")
+            .trimEnd();
+          return (
           <div className="field">
-            <label>Virtual keys</label>
+            <label>Display</label>
+            <div className="tm-readout" aria-live="polite">{shown || "—"}</div>
+            <label style={{ marginTop: 4 }}>Virtual keys</label>
             <div className="row wrap">
               {Array.from({ length: 8 }).map((_, i) => {
                 const mask = state.protocol?.values?.[0] ?? 0;
@@ -391,8 +400,10 @@ function ComponentInspector({
             <div className="dim" style={{ fontSize: 10.5, marginTop: 6 }}>
               Keys are read by the real 0x42 scan command. DIO needs a pull-up (the module usually has one).
             </div>
+            <div className="dim mono" style={{ fontSize: 10, marginTop: 4 }}>{state.protocol.detail}</div>
           </div>
-        )}
+          );
+        })()}
 
         {model === "hc_sr04" && (
           <div className="field">
@@ -537,7 +548,7 @@ function ComponentInspector({
           </div>
         )}
 
-        {state?.protocol?.text && (
+        {state?.protocol?.text && model !== "tm1638" && (
           <pre
             style={{
               marginTop: 8,

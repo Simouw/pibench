@@ -771,9 +771,13 @@ fn make_report(cfg: &ProtocolCfg, state: &ProtocolState) -> ProtocolReport {
             grid, leds, keys, ..
         }) => {
             let digits: String = (0..8).map(|i| tm_digit(grid[i * 2])).collect();
+            let dots: i64 = (0..8)
+                .filter(|i| grid[i * 2 + 1] & 1 != 0)
+                .fold(0, |mask, i| mask | (1 << i));
             rep.text = Some(digits);
             rep.value = Some(*leds as i64);
-            rep.values = Some(vec![*keys as i64]);
+            // values[0] = key mask, values[1] = decimal-point mask.
+            rep.values = Some(vec![*keys as i64, dots]);
             rep.detail = Some(format!("grid {:02X?}, keys {:08b}", &grid[..8], keys));
         }
         Some(DeviceState::Adc0832 {

@@ -1771,3 +1771,22 @@ table.grid tr.dim td {
 .example-id { font-family: var(--mono); font-size: 9.5px; color: var(--dim); }
 .example-desc { font-size: 10.5px; color: var(--text-soft); line-height: 1.5; min-height: 30px; }
 .example-meta { font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+
+/* TM1638 numeric readout: the same red-on-black language as the part. */
+.tm-readout {
+  min-height: 34px;
+  padding: 5px 8px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: #080b0e;
+  color: #ff6f5e;
+  font-family: var(--mono);
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: 3px;
+  text-align: center;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 8px rgba(255, 111, 94, 0.28);
+}

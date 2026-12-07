@@ -67,7 +67,7 @@ Verified in this tree:
 
 ```
 131 Rust tests                0 failures
-53 browser acceptance checks  0 failures
+55 browser acceptance checks  0 failures
 ./scripts/test-all.sh         ALL CHECKS PASSED
 ```
 
