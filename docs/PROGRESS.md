@@ -1,6 +1,6 @@
 # PiBench progress tracker
 
-Updated: 2026-12-02 — **consolidated functional release**
+Updated: 2026-12-07 — **PiBench 1.0.0 stable release**
 
 This file is the resumable engineering tracker.  The authoritative statement of
 what is implemented, partial or missing is

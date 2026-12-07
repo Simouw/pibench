@@ -314,6 +314,9 @@ The final commit series on `main` (oldest first):
 | 6 | `7f76dd7` | Report wiring diagnostics and add clangd completion acceptance |
 | 6 | `dd09d4c` | Test unpowered DS18B20 presence behaviour |
 | 6 | `2c5f559` | Add cross-representation undo acceptance coverage |
+| 1.0 | `da7c4c1` | Add virtual Linux w1 filesystem and pthread HOLD acceptance |
+| 1.0 | `f49baef` | Expand the example library and add the categorised Examples browser |
+| 1.0 | `3e30c6e` | Prepare PiBench 1.0.0: validation, security, CI and release documentation |
 
 The branch was pushed to `gitlab.com/simolorotor/pibench` (remote `gitlab`).
 
