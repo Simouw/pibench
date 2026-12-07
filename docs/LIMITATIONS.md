@@ -67,8 +67,12 @@ a diagnostic; it is never silently replaced with a successful result.
 * UART is a virtual peer (terminal), not a physical UART line model.  Framing
   errors and baud-rate mismatch between two external devices are not simulated.
 * 1-Wire is implemented at the DS18B20 level (ROM commands, scratchpad,
-  conversion, CRC, search).  Other 1-Wire families and the `w1` kernel
-  interface are not modelled.
+  conversion, CRC, search) and through a generated virtual Linux
+  `/sys/bus/w1/devices` tree.  Other 1-Wire families and the real host `w1`
+  kernel interface are not modelled.
+* The virtual w1 tree represents the kernel's completed conversion results; it
+  does not reproduce kernel-driver scheduling or the full sysfs attribute
+  surface (only the files listed in WIRINGPI.md are generated).
 
 ## Instruments
 

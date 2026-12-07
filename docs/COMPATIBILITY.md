@@ -56,9 +56,11 @@ implemented.
   These remain validation work, not claimed results.
 * Energy/autonomy questions require integration over time; instantaneous
   power/current are measured, but an energy meter is not exposed.
-* The Linux `w1` sysfs interface is not used or emulated: PiBench never touches
-  the host `/sys`.  Programs bit-bang DQ through the virtual GPIO, which works
-  the same way on a physical Pi without a kernel driver.
+* PiBench exposes a virtual Linux `/sys/bus/w1/devices` tree inside the
+  sandbox.  It is generated from simulated sensor state, bind-mounted
+  read-only, and never touches the host `/sys` or a kernel driver.  Both the
+  w1-filesystem path and GPIO bit-banging are supported and share the same
+  DS18B20 model.
 
 ## Deferred 2D environment
 

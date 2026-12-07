@@ -67,8 +67,8 @@ what is implemented, partial or missing is
 
 ## Phase 6 — Consolidation
 
-- [x] 115 Rust tests (`cargo test --workspace --all-targets`).
-- [x] 51 browser acceptance checks.
+- [x] 127 Rust tests (`cargo test --workspace --all-targets`).
+- [x] 53 browser acceptance checks.
 - [x] Six new example projects (09–14) and all fourteen examples compile.
 - [x] Real DS18B20, multi-sensor, SSD1306, TM1638, schematic and nested-block
       examples added.
@@ -77,12 +77,25 @@ what is implemented, partial or missing is
 - [x] Performance notes recorded.
 - [x] Git commit series prepared (see FINAL-REPORT section 10).
 
+## Final cycle — compatibility and consolidation
+
+- [x] Virtual Linux `/sys/bus/w1/devices` tree generated from simulated sensors.
+- [x] `opendir`/`readdir`/`fopen`/`fgets` acceptance programs, multiple sensors,
+      runtime changes, CRC faults, absence and read-only sandbox.
+- [x] pthread concurrency validated; integrated HOLD application with HC-SR04,
+      DS18B20/w1, LCD1602, PCF8574, button ISR and repeated HOLD/resume.
+- [x] 28 built-in examples and categorised Examples browser.
+- [x] Scientific validation file and tolerances.
+- [x] Security test proving host `/sys` is absent and w1 tree is read-only.
+- [x] CI workflow for Linux build/tests/browser acceptance.
+- [x] Release tracker, examples matrix and validation report.
+
 ## Verification snapshot
 
 ```
-cargo test --workspace --all-targets   115 passed / 0 failed
+cargo test --workspace --all-targets   127 passed / 0 failed
 frontend tsc -b && vite build          PASS
-browser acceptance                     51 checks (51 observed PASS lines)
+browser acceptance                     53 checks (53 observed PASS lines)
 ./scripts/test-all.sh                  ALL CHECKS PASSED
 ```
 

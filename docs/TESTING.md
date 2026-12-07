@@ -36,9 +36,9 @@ suite requires the `pibench-analog` worker and libngspice.
 ## Result — 2 December 2026
 
 ```
-cargo test --workspace --all-targets    115 passed, 0 failed
+cargo test --workspace --all-targets    127 passed, 0 failed
 frontend tsc -b && vite build           PASS
-browser acceptance                      51 checks, 0 failures
+browser acceptance                      53 checks, 0 failures
 ```
 
 ## Rust suites
@@ -50,7 +50,7 @@ browser acceptance                      51 checks, 0 failures
 | `engine` | 4 | PWM range/duty, unsupported PWM pins, setup requirement, softPWM stop |
 | `solver` | 10 | LED current, PWM, pulls, L293D, overcurrent, conflict, breadboard buses, shorts, Pi variants |
 | `digital` | 7 | gate truth table through the solver, full adder, counter/divider, SR latch, mux, block instance, nested blocks |
-| `protocol` | 14 | MCP3008, ADS1115, PCF8574, MCP23017, 74HC595, LCD1602, MPU-6050, TM1638, SPI ADC + UART + 595 real C, bit-banged 595 |
+| `protocol` | 15 | MCP3008, ADS1115, PCF8574, MCP23017, 74HC595, LCD1602, MPU-6050, TM1638, SPI ADC + UART + 595 real C, bit-banged 595 |
 | `components` | 7 | servo pulse, buzzer, relay, ultrasonic echo, rotary encoder, stepper, DMM V/A/R |
 | `timing` | 2 | 30 µs pulses reach an ISR; rapid unobserved writes preserve final state |
 | `analog` | 11 | RC, RL, diode, pot, signal generator, op-amp, comparator, regulator, photoresistor |
@@ -59,12 +59,14 @@ browser acceptance                      51 checks, 0 failures
 | `advanced` | 3 | hardware PWM brightness, ISR callback, restart without stale GPIO |
 | `adversarial` | 7 | sandbox isolation, multithreaded GPIO, 2500 writes, live edit, 150-resistor netlist, throughput |
 | `pibench-import` | 4 | FZP transforms/buses, FZPZ, SVG, metadata |
-| `pibench-server` | 8 | HTTP run, save/open, export, auth, bad docs, clangd workspace, examples |
-| `onewire` | 10 | real C DS18B20 ROM/scratchpad/CRC/resolution/search/multi-sensor |
+| `pibench-server` | 15 | HTTP run, save/open, export, auth, bad docs, clangd workspace, examples |
+| `onewire` | 14 | real C DS18B20 ROM/scratchpad/CRC/resolution/search/multi-sensor, virtual w1 filesystem, security |
+| `science` | 3 | Ohm/KCL/KVL divider, parallel branches, floating input |
+| `transistors` | 1 | NMOS/PMOS/NPN switching and CMOS inverter through ngspice |
 | `schematic` | 4 | layout round-trip, netlist identity, block pin directions, recursion guard |
-| `examples_run` | 5 | DS18B20, multi-sensor, SSD1306, TM1638 and nested divider examples |
+| `examples_run` | 8 | DS18B20, multi-sensor, SSD1306, TM1638 and nested divider examples |
 
-## Browser acceptance (51 checks)
+## Browser acceptance (53 checks)
 
 Workspace load, 108-part library, search, 40-pin header, artwork, sandbox,
 compile/run, LED brightness, GPIO mode/pull/level, button press/release, GPIO
@@ -160,8 +162,8 @@ in the dedicated editor.
 Current results:
 
 ```
-cargo test --workspace --all-targets   115 passed / 0 failed
+cargo test --workspace --all-targets   127 passed / 0 failed
 frontend tsc -b && vite build          PASS
-browser acceptance                     51 checks / 0 failures
+browser acceptance                     53 checks / 0 failures
 ./scripts/test-all.sh                  ALL CHECKS PASSED
 ```

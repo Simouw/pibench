@@ -1,6 +1,6 @@
 # PiBench final implementation and validation report
 
-**Release:** consolidated functional release, 2 December 2026
+**Release:** 1.0.0 stable release, 7 December 2026
 **Tagline:** Build. Code. Simulate.
 **Environment:** Arch Linux, Rust 1.99, GCC 16, Node 22, Chromium,
 bubblewrap, libngspice 47 (vendored worker), clangd 23.1.4.
@@ -133,7 +133,32 @@ one set of component instances and one simulation state.
 * Missing clangd produces a clear install diagnostic and leaves editing and
   compilation working.
 
-### 2.9 Components, instruments and existing features
+### 2.9 Linux w1 filesystem, pthreads and the example library
+
+* A per-run, read-only virtual `/sys/bus/w1/devices` tree is generated from the
+  simulated DS18B20 reports and bind-mounted inside the sandbox.  Programs use
+  standard `opendir`, `readdir`, `open`, `fopen`, `fgets` and `fclose`.
+  `w1_slave`, `temperature`, `name`, `resolution`, `uevent` and the master slave
+  list are generated; disconnected devices disappear and CRC faults are
+  visible.  The host `/sys` is never accessed and no root or kernel driver is
+  required.
+* POSIX pthreads are used directly.  The virtual WiringPi library keeps a
+  thread-safe request table, a dedicated reader, a separate ISR dispatch thread
+  and a write lock.  Concurrent GPIO, I2C, 1-Wire/w1fs, LCD and interrupt work
+  is validated by a real HOLD application.
+* 28 built-in projects cover the reference scenarios, grouped in a filterable
+  Examples browser.  See `docs/EXAMPLES.md` and `docs/RELEASE-TRACKER.md`.
+* Scientific tolerances and the existing analytical checks are documented in
+  `docs/VALIDATION.md`; NMOS/PMOS/NPN/CMOS switching is validated through
+  ngspice in `tests/transistors.rs`.
+* CI workflow (`.github/workflows/ci.yml`) builds the virtual WiringPi library,
+  frontend, Rust workspace and the full browser acceptance suite on Linux.
+* The virtual w1 tree is read-only and host `/sys` is absent inside the
+  sandbox, verified by a compiled C program.
+* `docs/SECURITY.md`, `docs/PERFORMANCE.md`, `docs/EXAMPLES.md` and
+  `docs/RELEASE-TRACKER.md` record the audit evidence.
+
+### 2.10 Components, instruments and existing features
 
 * 108 placeable components / 70 registered models.
 * Analog worker (ngspice), digital logic, mixed-signal protocol devices,
@@ -145,9 +170,9 @@ one set of component instances and one simulation state.
 ## 3. Validation results
 
 ```
-cargo test --workspace --all-targets   115 passed / 0 failed
+cargo test --workspace --all-targets   127 passed / 0 failed
 frontend tsc -b && vite build          PASS
-browser acceptance                     51 checks, 0 failures
+browser acceptance                     53 checks, 0 failures
 ./scripts/test-all.sh                  ALL CHECKS PASSED
 ```
 
@@ -219,6 +244,13 @@ Measured on the release environment with debug builds:
   at the UI frame rate.
 * Schematic layout/rendering is O(components + wires); junction detection is
   O(wire segments²) and is intended for laboratory-sized circuits.
+* The virtual w1 tree writes a handful of small files per device after each
+  snapshot (25 ms throttle); for a two-sensor HOLD project this is a few
+  hundred small atomic writes per second and does not affect the 1 kHz engine.
+* The 28-example smoke suite starts each compiled project for ~1.2 s and takes
+  about 93 s in total on the release machine.
+* The full HOLD acceptance test (20 s run, runtime changes and two HOLD/resume
+  cycles) takes about 22 s including compile and shutdown.
 
 ## 7. Third-party integrations
 
@@ -286,7 +318,7 @@ The final commit series on `main` (oldest first):
 The branch was pushed to `gitlab.com/simolorotor/pibench` (remote `gitlab`).
 
 The baseline commit reported 87 Rust tests and 34 browser checks; the final tree
-reports 115 Rust tests and 51 browser checks.
+reports 127 Rust tests and 53 browser checks.
 
 ## 11. Philosophy
 

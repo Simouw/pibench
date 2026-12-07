@@ -36,7 +36,8 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 * **Virtual Raspberry Pi** with GPIO, pulls, hardware/software PWM, interrupts,
   I2C, SPI, UART, `shiftOut`/`shiftIn`, bit-banged 74HC595 and TM1638, and a
   genuine open-drain **1-Wire** bus with DS18B20 ROM search, MATCH/SKIP ROM,
-  scratchpad, CRC-8 and resolution-dependent conversion timing.
+  scratchpad, CRC-8 and resolution-dependent conversion timing, plus a virtual
+  Linux `/sys/bus/w1/devices` tree for ordinary `opendir`/`fopen` programs.
 * **Two synchronized representations**: the physical breadboard and a
   professional schematic share the same components, nets and simulation state.
   Schematic editing, orthogonal routing, junctions, net labels, power/ground
@@ -54,6 +55,9 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 * **Instruments**: DMM (V/A/Ω/continuity/diode/power), oscilloscope with
   trigger/single/cursors/measurements/CSV, logic analyser with SPI/I2C/UART
   decoding.
+* **28 built-in examples** organised as GPIO, PWM/motors, analog, digital,
+  1-Wire/sensors, displays/ADC, multithreading and blocks.  The filterable
+  Examples browser opens any project for immediate editing and running.
 * **Real reusable blocks** with a dedicated block editor: create from a
   selection, open and edit definitions, expose/name/reorder/direction external
   pins, duplicate, import/export, navigate nested definitions, and safely
@@ -62,15 +66,19 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 Verified in this tree:
 
 ```
-115 Rust tests                0 failures
-51 browser acceptance checks  0 failures
+127 Rust tests                0 failures
+53 browser acceptance checks  0 failures
 ./scripts/test-all.sh         ALL CHECKS PASSED
 ```
 
 See [docs/FINAL-REPORT.md](docs/FINAL-REPORT.md) for implemented vs partial vs
 unsupported functionality, [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the
-university laboratory matrix, and [docs/LIMITATIONS.md](docs/LIMITATIONS.md) for
-the explicit gaps (DHT, HX711, WS2812B, LED matrix, TM1637, 555, energy
+university laboratory matrix, [docs/EXAMPLES.md](docs/EXAMPLES.md) for the
+scenario coverage, [docs/VALIDATION.md](docs/VALIDATION.md) for numerical
+tolerances, [docs/RELEASE-TRACKER.md](docs/RELEASE-TRACKER.md) for the live
+release checklist, [docs/SECURITY.md](docs/SECURITY.md) and
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md) for the audit evidence, and
+[docs/LIMITATIONS.md](docs/LIMITATIONS.md) for the explicit gaps (DHT, HX711, WS2812B, LED matrix, TM1637, 555, energy
 integration, Python/GDB, physical GPIO).  This is a **validated consolidated
 release**, not a claim that every possible requirement is done.
 
@@ -199,6 +207,20 @@ Fourteen ready-to-run practicals, each with a standalone `main.c` and a project:
 | [12-tm1638-buttons](examples/12-tm1638-buttons) | TM1638 key scan, press/release events and display updates |
 | [13-schematic-rc-filter](examples/13-schematic-rc-filter) | the same circuit opened as a live schematic |
 | [14-hierarchical-blocks](examples/14-hierarchical-blocks) | a nested divide-by-4 block with two independent instances |
+| [15-multithreaded-hold](examples/15-multithreaded-hold) | pthreads, LCD, HC-SR04, w1 temperature and an interrupt-driven HOLD |
+| [16-button-read](examples/16-button-read) | TP3-B button state |
+| [17-led-counter-buzzer](examples/17-led-counter-buzzer) | TP3-D counter and active buzzer |
+| [18-pwm-breathing](examples/18-pwm-breathing) | TP4-B PWM breathing |
+| [19-pwm-buzzer](examples/19-pwm-buzzer) | TP4-C PWM buzzer |
+| [20-motor-speed](examples/20-motor-speed) | TP4-E dual-motor speed |
+| [21-motor-ramp](examples/21-motor-ramp) | TP4-F motor ramp |
+| [22-ds18b20-w1](examples/22-ds18b20-w1) | TP5-A Linux w1 filesystem |
+| [23-lcd1602](examples/23-lcd1602) | I2C-A LCD1602 |
+| [24-lcd-thermometer](examples/24-lcd-thermometer) | I2C-B LCD thermometer |
+| [25-lcd-distance](examples/25-lcd-distance) | I2C-C LCD distance meter |
+| [26-tm1638-number](examples/26-tm1638-number) | TP6-A/B number display and counter |
+| [27-adc-photoresistor](examples/27-adc-photoresistor) | TP6-D ADC photoresistor |
+| [28-reactive-runner](examples/28-reactive-runner) | TP6-E/F potentiometer-driven TM1638 segment runner |
 
 ![Dual motor practical](docs/screenshots/dual-motor.png)
 

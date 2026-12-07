@@ -348,3 +348,32 @@ rename and formatting into Monaco.  The editor stays mounted while other dock
 tabs are visible, so switching tabs does not restart the server; project
 changes create a fresh workspace and process, and closing the editor shuts the
 child down.
+
+### Virtual w1 filesystem
+
+`runtime.rs` owns a `W1Fs` writer.  During `run_worker` it creates a fresh
+session tree, writes the initial sensor files after `ProgramStarted`, and then
+refreshes the tree from every engine snapshot while the child runs.  The tree is
+bind-mounted read-only at `/sys/bus/w1/devices`.  The writer is a single thread,
+uses atomic writes/renames and removes devices that disappear or lose power.
+The host `/sys` is never touched.
+
+### Examples browser
+
+`frontend/src/ExamplesDialog.tsx` reads the normal project list, groups the
+seeded examples into functional categories, and opens any project through the
+same `openProject` API.  It is not a second application or a second project
+store; it is a filtered view of the existing project library.
+
+### pthread concurrency
+
+Student programs are ordinary Linux processes and use the real pthreads
+implementation.  The virtual WiringPi library keeps a bounded pending-request
+table keyed by request id, a dedicated socket reader thread, a separate ISR
+dispatch thread and a write mutex; replies are matched by id, never by arrival
+order.  The engine processes commands serially, so concurrent GPIO/I2C/1-Wire
+calls are interleaved at operation boundaries rather than corrupting each
+other.  The integrated `15-multithreaded-hold` example runs an HC-SR04 thread,
+a w1-filesystem temperature thread, LCD writes and an ISR-driven HOLD flag
+concurrently and joins both threads on exit.  The release test asserts LCD
+updates, HOLD/resume and clean shutdown.
