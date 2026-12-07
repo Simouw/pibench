@@ -916,3 +916,79 @@ fn tm1638_missing_dio_pullup_is_reported() {
         Duration::from_secs(3)
     ));
 }
+
+#[test]
+fn lcd1602_second_line_addressing() {
+    let mut p = Project::default();
+    p.components = vec![
+        inst("pi", "rpi4b"),
+        inst("gnd", "ground"),
+        inst("lcd", "lcd1602-i2c"),
+    ];
+    p.wires = vec![
+        w(("lcd", "sda"), ("pi", "phys3")),
+        w(("lcd", "scl"), ("pi", "phys5")),
+        w(("lcd", "vdd"), ("pi", "phys1")),
+        w(("lcd", "gnd"), ("gnd", "gnd")),
+    ];
+    let (engine, _bus) = start_engine(&p);
+    std::thread::sleep(Duration::from_millis(40));
+    let fd = 0x27;
+    let mut nib = |nibble: u8, rs: bool| {
+        let base = 0x08 | if rs { 1 } else { 0 };
+        engine
+            .ipc(Op::I2cWrite {
+                fd,
+                data: vec![base | ((nibble & 0x0F) << 4) | 0x04],
+            })
+            .unwrap();
+        engine
+            .ipc(Op::I2cWrite {
+                fd,
+                data: vec![base | ((nibble & 0x0F) << 4)],
+            })
+            .unwrap();
+    };
+    let mut send = |byte: u8, rs: bool| {
+        nib(byte >> 4, rs);
+        nib(byte & 0x0F, rs);
+    };
+    send(0x80, false);
+    for b in b"HELLO" {
+        send(*b, true);
+    }
+    send(0xC0, false);
+    for b in b"WORLD" {
+        send(*b, true);
+    }
+    std::thread::sleep(Duration::from_millis(80));
+    let text = engine
+        .current()
+        .components
+        .get("lcd")
+        .and_then(|c| c.protocol.clone())
+        .and_then(|p| p.text)
+        .unwrap_or_default();
+    println!("LCD {text:?}");
+    assert!(text.starts_with("HELLO"), "{text:?}");
+    assert!(text.contains("WORLD"), "{text:?}");
+    send(0x80, false);
+    for b in b"AGAIN" {
+        send(*b, true);
+    }
+    send(0xC0, false);
+    for b in b"SECOND" {
+        send(*b, true);
+    }
+    std::thread::sleep(Duration::from_millis(80));
+    let text = engine
+        .current()
+        .components
+        .get("lcd")
+        .and_then(|c| c.protocol.clone())
+        .and_then(|p| p.text)
+        .unwrap_or_default();
+    println!("LCD2 {text:?}");
+    assert!(text.starts_with("AGAIN"), "{text:?}");
+    assert!(text.contains("SECOND"), "{text:?}");
+}

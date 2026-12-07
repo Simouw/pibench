@@ -1020,10 +1020,7 @@ impl OneWireState {
         for bus in self.buses.values() {
             for d in &bus.devices {
                 if d.cfg.component == component {
-                    let mut scratch = d.scratch;
-                    if d.cfg.crc_error {
-                        scratch[8] = crc8(&scratch[..8]);
-                    }
+                    let scratch = d.scratch;
                     return Some(OneWireReport {
                         kind: "DS18B20".to_string(),
                         rom: rom_hex(&d.cfg.rom),

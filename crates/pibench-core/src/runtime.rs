@@ -11,7 +11,7 @@
 //!   whole process group on stop.
 
 use crate::engine::{
-    BuildDiagnostic, BuildOutput, Bus, BusEvent, EngineHandle, RunPhase, RunStatus,
+    BuildDiagnostic, BuildOutput, Bus, BusEvent, EngineHandle, RunPhase, RunStatus, Snapshot,
 };
 use crate::model::Project;
 use parking_lot::Mutex;
@@ -122,6 +122,7 @@ impl Session {
         std::fs::create_dir_all(root.join("src"))?;
         std::fs::create_dir_all(root.join("build"))?;
         std::fs::create_dir_all(root.join("run"))?;
+        std::fs::create_dir_all(root.join("sys/bus/w1/devices"))?;
         Ok(Self { root })
     }
     fn src(&self) -> PathBuf {
@@ -133,11 +134,144 @@ impl Session {
     fn run(&self) -> PathBuf {
         self.root.join("run")
     }
+    fn w1(&self) -> PathBuf {
+        self.root.join("sys/bus/w1/devices")
+    }
 }
 
 impl Drop for Session {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.root);
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* virtual Linux w1 device files                                       */
+/* ------------------------------------------------------------------ */
+
+/// A generated, read-only `sysfs`-style 1-Wire tree for the sandbox.
+///
+/// The host `/sys` is never read or written.  The directory lives inside the
+/// per-run session, is bind-mounted read-only at `/sys/bus/w1/devices`, and is
+/// refreshed from the engine's OneWireReport.  Programs use ordinary POSIX
+/// `opendir`/`fopen`/`fgets` calls and see the same `w1_slave` format as the
+/// Linux `w1_therm` driver.
+struct W1Fs {
+    root: PathBuf,
+    names: std::collections::HashSet<String>,
+}
+
+impl W1Fs {
+    fn new(root: PathBuf) -> Self {
+        let _ = std::fs::create_dir_all(&root);
+        Self {
+            root,
+            names: Default::default(),
+        }
+    }
+
+    fn write_atomic(path: &Path, content: &str) {
+        let tmp = path.with_file_name(format!(
+            ".{}.tmp",
+            path.file_name()
+                .map(|s| s.to_string_lossy().to_string())
+                .unwrap_or_default()
+        ));
+        if std::fs::write(&tmp, content).is_ok() {
+            let _ = std::fs::rename(&tmp, path);
+        }
+    }
+
+    fn slave_text(ow: &crate::onewire::OneWireReport) -> (String, i64) {
+        let res = ow.resolution.clamp(9, 12);
+        let mask: i16 = match res {
+            9 => !0x0007,
+            10 => !0x0003,
+            11 => !0x0001,
+            _ => !0x0000,
+        };
+        let raw = ((ow.ambient_c * 16.0).round() as i16) & mask;
+        let mut sc = [0u8; 9];
+        sc[0] = (raw & 0xFF) as u8;
+        sc[1] = ((raw >> 8) & 0xFF) as u8;
+        sc[2] = 0x4B;
+        sc[3] = 0x46;
+        sc[4] = 0x1F | ((res - 9) << 5);
+        sc[5] = 0xFF;
+        sc[6] = 0x0C;
+        sc[7] = 0x10;
+        let mut crc = crate::onewire::crc8(&sc[..8]);
+        if !ow.crc_ok {
+            crc ^= 0x5A;
+        }
+        sc[8] = crc;
+        let hex = sc
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<Vec<_>>()
+            .join(" ");
+        let valid = if ow.crc_ok { "YES" } else { "NO" };
+        let milli = (raw as i64) * 1000 / 16;
+        (
+            format!("{hex} : crc={crc:02x} {valid}\n{hex} t={milli}\n"),
+            milli,
+        )
+    }
+
+    fn sync(&mut self, snap: &Snapshot) {
+        let mut wanted = std::collections::HashSet::new();
+        let mut names: Vec<String> = Vec::new();
+        for state in snap.components.values() {
+            let Some(ow) = state.one_wire.as_ref() else {
+                continue;
+            };
+            if !ow.powered {
+                continue;
+            }
+            let rom = ow.rom.to_ascii_lowercase();
+            if rom.len() < 16 {
+                continue;
+            }
+            let name = format!("{}-{}", &rom[..2], &rom[2..14]);
+            let dir = self.root.join(&name);
+            if std::fs::create_dir_all(&dir).is_err() {
+                continue;
+            }
+            wanted.insert(name.clone());
+            names.push(name.clone());
+            let (slave, milli) = Self::slave_text(ow);
+            Self::write_atomic(&dir.join("w1_slave"), &slave);
+            Self::write_atomic(&dir.join("temperature"), &format!("{milli}\n"));
+            Self::write_atomic(&dir.join("resolution"), &format!("{}\n", ow.resolution));
+            Self::write_atomic(&dir.join("name"), &format!("{name}\n"));
+            Self::write_atomic(&dir.join("uevent"), "DRIVER=w1_therm\n");
+        }
+        // Remove devices that disappeared or lost power.
+        if let Ok(rd) = std::fs::read_dir(&self.root) {
+            for e in rd.flatten() {
+                let name = e.file_name().to_string_lossy().to_string();
+                if name == "w1_bus_master1" || wanted.contains(&name) {
+                    continue;
+                }
+                if e.path().is_dir() {
+                    let _ = std::fs::remove_dir_all(e.path());
+                }
+            }
+        }
+        let master = self.root.join("w1_bus_master1");
+        if std::fs::create_dir_all(&master).is_ok() {
+            names.sort();
+            Self::write_atomic(
+                &master.join("w1_master_slave_count"),
+                &format!("{}\n", names.len()),
+            );
+            Self::write_atomic(
+                &master.join("w1_master_slaves"),
+                &names.iter().map(|n| format!("{n}\n")).collect::<String>(),
+            );
+            Self::write_atomic(&master.join("w1_master_timeout"), "10\n");
+        }
+        self.names = wanted;
     }
 }
 
@@ -257,7 +391,12 @@ fn bwrap_works() -> bool {
 }
 
 #[cfg(unix)]
-fn bwrap_prefix(work: &Path, wiringpi: &Path, extra_rw: Option<&Path>) -> Command {
+fn bwrap_prefix(
+    work: &Path,
+    wiringpi: &Path,
+    extra_rw: Option<&Path>,
+    w1devices: Option<&Path>,
+) -> Command {
     let mut c = Command::new("bwrap");
     c.arg("--unshare-all")
         .arg("--die-with-parent")
@@ -279,6 +418,10 @@ fn bwrap_prefix(work: &Path, wiringpi: &Path, extra_rw: Option<&Path>) -> Comman
         .arg("/work");
     if let Some(rw) = extra_rw {
         c.arg("--bind").arg(rw).arg("/run/pibench");
+    }
+    if let Some(w1) = w1devices {
+        c.args(["--dir", "/sys", "--dir", "/sys/bus", "--dir", "/sys/bus/w1"]);
+        c.arg("--ro-bind").arg(w1).arg("/sys/bus/w1/devices");
     }
     c.arg("--ro-bind")
         .arg(wiringpi)
@@ -320,7 +463,12 @@ fn limits(cmd: &mut Command) {
 }
 
 #[cfg(windows)]
-fn bwrap_prefix(_work: &Path, _wiringpi: &Path, _extra_rw: Option<&Path>) -> Command {
+fn bwrap_prefix(
+    _work: &Path,
+    _wiringpi: &Path,
+    _extra_rw: Option<&Path>,
+    _w1devices: Option<&Path>,
+) -> Command {
     // Never used: the sandbox is unavailable on Windows.
     Command::new("bwrap")
 }
@@ -515,7 +663,7 @@ fn run_compile(
         ];
         log.push_str(&format!("{compiler} {}\n", args.join(" ")));
         let status = if sandbox {
-            let mut c = bwrap_prefix(&session.root, wiringpi, None);
+            let mut c = bwrap_prefix(&session.root, wiringpi, None, None);
             c.arg(format!("/usr/bin/{compiler}"));
             c.args(args);
             limits(&mut c);
@@ -596,7 +744,7 @@ fn run_compile(
         let linker = cxx_compiler();
         log.push_str(&format!("{linker} {}\n", link_args.join(" ")));
         let status = if sandbox {
-            let mut c = bwrap_prefix(&session.root, wiringpi, None);
+            let mut c = bwrap_prefix(&session.root, wiringpi, None, None);
             c.arg(format!("/usr/bin/{}", cxx_compiler()));
             c.args(&link_args);
             limits(&mut c);
@@ -973,6 +1121,14 @@ fn run_worker(
 
     engine.post(crate::engine::Cmd::ProgramStarted);
 
+    // Publish the initial w1 tree before the child starts.  The engine has
+    // already ensured the one-wire devices during ProgramStarted; a short
+    // settle lets the snapshot carry their reports.
+    let mut initial_w1 = W1Fs::new(session.w1());
+    std::thread::sleep(Duration::from_millis(30));
+    initial_w1.sync(&engine.current());
+    drop(initial_w1);
+
     let program = session.build().join(PROGRAM_NAME);
     let program = if sandbox {
         PathBuf::from(format!("/work/{PROGRAM_NAME}"))
@@ -981,7 +1137,12 @@ fn run_worker(
     };
 
     let mut cmd = if sandbox {
-        let mut c = bwrap_prefix(&session.root, &wiringpi, Some(&session.run()));
+        let mut c = bwrap_prefix(
+            &session.root,
+            &wiringpi,
+            Some(&session.run()),
+            Some(&session.w1()),
+        );
         c.arg("--setenv")
             .arg("PIBENCH_SOCKET")
             .arg("/run/pibench/run.sock")
@@ -1055,6 +1216,25 @@ fn run_worker(
         }));
     }
 
+    // Refresh /sys/bus/w1/devices from engine snapshots while the program runs.
+    let w1_stop = stop.clone();
+    let w1_done = Arc::new(AtomicBool::new(false));
+    let w1_done2 = w1_done.clone();
+    let w1_bus = bus.clone();
+    let w1_root = session.w1();
+    let w1_thread = std::thread::spawn(move || {
+        let mut fs = W1Fs::new(w1_root);
+        let mut rx = w1_bus.subscribe();
+        while !w1_stop.load(Ordering::SeqCst) && !w1_done2.load(Ordering::SeqCst) {
+            while let Ok(ev) = rx.try_recv() {
+                if let BusEvent::Snapshot(snap) = ev {
+                    fs.sync(&snap);
+                }
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    });
+
     // accept the program's IPC connection and serve it
     let ipc_stop = stop.clone();
     let child_done = Arc::new(AtomicBool::new(false));
@@ -1085,6 +1265,7 @@ fn run_worker(
 
     let exit = child.wait();
     child_done.store(true, Ordering::SeqCst);
+    w1_done.store(true, Ordering::SeqCst);
     let (code, signal) = match &exit {
         Ok(st) => {
             #[cfg(unix)]
@@ -1106,6 +1287,7 @@ fn run_worker(
         let _ = r.join();
     }
     let _ = ipc_thread.join();
+    let _ = w1_thread.join();
     engine.post(crate::engine::Cmd::ProgramStopped {
         reason: "exited".to_string(),
     });

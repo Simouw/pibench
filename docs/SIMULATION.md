@@ -174,3 +174,19 @@ master reads them before the following rising edge.  The key matrix encoding
 follows the datasheet (`K1/K2/K3` in bits 2/1/0 and 6/5/4 of each byte).  The
 eight virtual keys are ordinary interactive state, so the program must scan
 the real protocol to see them.
+
+## Virtual Linux w1 filesystem
+
+The engine's DS18B20 state is also published as a per-run read-only sysfs-style
+tree.  `crates/pibench-core/src/runtime.rs` builds `w1_slave`, `temperature`,
+`name`, `resolution`, `uevent` and the master slave list from the
+`OneWireReport` after every snapshot, then bind-mounts the directory at
+`/sys/bus/w1/devices` in the sandbox.  The values are derived from simulated
+ambient temperature, resolution, and the device's CRC-fault state; no static
+reading is embedded.  Removed or unpowered devices are removed from the tree.
+This does not read or write the host `/sys` and requires no privileges beyond
+the existing bubblewrap namespace setup.
+
+The `w1_slave` scratchpad is quantised with the same resolution mask as the
+DS18B20 model, and the CRC is the Dallas/Maxim CRC-8.  A program can therefore
+use the same parser it would use on a real Raspberry Pi.

@@ -675,7 +675,7 @@ fn make_report(cfg: &ProtocolCfg, state: &ProtocolState) -> ProtocolReport {
                     .trim_end()
                     .to_string()
             };
-            rep.text = Some(format!("{}\n{}", row(0), row(40)));
+            rep.text = Some(format!("{}\n{}", row(0), row(0x40)));
             rep.detail = Some(format!(
                 "{} cursor {}",
                 if *display_on { "on" } else { "off" },

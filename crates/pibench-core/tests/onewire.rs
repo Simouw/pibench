@@ -518,7 +518,216 @@ fn unpowered_sensor_does_not_respond() {
     p.wires.retain(|w| w.id != "w1");
     let (engine, _bus) = start_engine(&p);
     std::thread::sleep(Duration::from_millis(30));
-    let _ = engine.ipc(Op::Setup { numbering: PinNumbering::Gpio });
+    let _ = engine.ipc(Op::Setup {
+        numbering: PinNumbering::Gpio,
+    });
     pin_release(&engine, 500);
-    assert!(!reset(&engine), "an unpowered DS18B20 must not assert presence");
+    assert!(
+        !reset(&engine),
+        "an unpowered DS18B20 must not assert presence"
+    );
+}
+
+const W1FS_C: &str = r#"#include <wiringPi.h>
+#include <dirent.h>
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+  wiringPiSetup();
+  for (int round = 0; round < 12; round++) {
+    DIR *d = opendir("/sys/bus/w1/devices");
+    if (!d) { printf("devices=opendir-failed\n"); fflush(stdout); return 2; }
+    struct dirent *e;
+    int count = 0;
+    char first[512] = {0};
+    while ((e = readdir(d)) != NULL) {
+      if (strncmp(e->d_name, "28-", 3) != 0) continue;
+      count++;
+      if (!first[0]) {
+        snprintf(first, sizeof first, "/sys/bus/w1/devices/%s/w1_slave", e->d_name);
+        printf("device=%s\n", e->d_name);
+      }
+    }
+    closedir(d);
+    printf("devices=%d\n", count);
+    if (first[0]) {
+      FILE *f = fopen(first, "r");
+      if (!f) { printf("open=failed\n"); fflush(stdout); return 3; }
+      char l1[256] = {0}, l2[256] = {0};
+      if (!fgets(l1, sizeof l1, f)) { fclose(f); return 4; }
+      if (!fgets(l2, sizeof l2, f)) { fclose(f); return 5; }
+      fclose(f);
+      printf("%s", l1);
+      printf("%s", l2);
+    }
+    fflush(stdout);
+    delay(300);
+  }
+  return 0;
+}
+"#;
+
+fn run_w1fs_program(p: Project) -> (Vec<String>, bool) {
+    let (engine, bus) = start_engine(&p);
+    let runtime = Runtime::new(engine.clone(), bus.clone());
+    let mut rx = bus.subscribe();
+    runtime.start(p).expect("start");
+    assert!(
+        wait_until(
+            || runtime.status().phase == RunPhase::Running,
+            Duration::from_secs(20)
+        ),
+        "w1 program did not start"
+    );
+    let mut logs = Vec::new();
+    let deadline = std::time::Instant::now() + Duration::from_secs(20);
+    let mut changed = false;
+    let changed_at = std::time::Instant::now() + Duration::from_millis(700);
+    while std::time::Instant::now() < deadline {
+        while let Ok(ev) = rx.try_recv() {
+            if let pibench_core::engine::BusEvent::Log { stream, line, .. } = ev {
+                if stream == "stdout" {
+                    logs.push(line);
+                }
+            }
+        }
+        if !changed && std::time::Instant::now() >= changed_at {
+            engine.interact("t1", "temperature", Some(40.0));
+            changed = true;
+        }
+        if matches!(
+            runtime.status().phase,
+            RunPhase::Exited | RunPhase::Failed | RunPhase::Stopped
+        ) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(15));
+    }
+    std::thread::sleep(Duration::from_millis(100));
+    let ok = runtime.status().build_ok;
+    runtime.stop();
+    (logs, ok)
+}
+
+#[test]
+fn linux_w1_filesystem_enumerates_and_reads_a_sensor() {
+    let mut p = sensor_project("ds18b20");
+    p.source.files.insert("main.c".into(), W1FS_C.into());
+    let (logs, ok) = run_w1fs_program(p);
+    assert!(ok, "build failed");
+    assert!(
+        logs.iter().any(|l| l.contains("devices=1")),
+        "no device: {logs:?}"
+    );
+    assert!(
+        logs.iter().any(|l| l.contains("t=25000")),
+        "no 25 C reading: {logs:?}"
+    );
+    assert!(
+        logs.iter().any(|l| l.contains("crc=") && l.contains("YES")),
+        "no CRC: {logs:?}"
+    );
+    assert!(
+        logs.iter().any(|l| l.contains("t=40000")),
+        "temperature change not seen: {logs:?}"
+    );
+}
+
+#[test]
+fn linux_w1_filesystem_sees_multiple_sensors() {
+    let mut p = sensor_project("ds18b20");
+    let mut second = inst("t2", "ds18b20");
+    second
+        .props
+        .insert("temperature".into(), serde_json::json!(41.0));
+    p.components.push(second);
+    p.wires.extend([
+        w("w6", ("vcc", "vcc"), ("t2", "vcc")),
+        w("w7", ("t2", "gnd"), ("gnd", "gnd")),
+        w("w8", ("t2", "dq"), ("pull", "b")),
+    ]);
+    p.source.files.insert("main.c".into(), W1FS_C.into());
+    let (logs, ok) = run_w1fs_program(p);
+    assert!(ok, "build failed");
+    assert!(
+        logs.iter().any(|l| l.contains("devices=2")),
+        "expected two devices: {logs:?}"
+    );
+}
+
+#[test]
+fn linux_w1_filesystem_reports_crc_fault_and_absence() {
+    let mut p = sensor_project("ds18b20");
+    p.components
+        .iter_mut()
+        .find(|c| c.id == "t1")
+        .unwrap()
+        .props
+        .insert("crc_error".into(), serde_json::json!(true));
+    p.source.files.insert("main.c".into(), W1FS_C.into());
+    let (logs, ok) = run_w1fs_program(p);
+    assert!(ok, "build failed");
+    assert!(
+        logs.iter().any(|l| l.contains("crc=") && l.contains("NO")),
+        "CRC fault not visible: {logs:?}"
+    );
+
+    let mut empty = sensor_project("ds18b20");
+    empty.components.retain(|c| c.id != "t1");
+    empty
+        .wires
+        .retain(|w| !w.a.component.starts_with("t1") && !w.b.component.starts_with("t1"));
+    empty.source.files.insert("main.c".into(), W1FS_C.into());
+    let (logs, ok) = run_w1fs_program(empty);
+    assert!(ok, "build failed");
+    assert!(
+        logs.iter().any(|l| l.contains("devices=0")),
+        "absent device still enumerated: {logs:?}"
+    );
+}
+
+#[test]
+fn w1_tree_is_read_only_and_host_sys_is_absent() {
+    let mut p = sensor_project("ds18b20");
+    p.source.files.insert(
+        "main.c".into(),
+        r#"#include <wiringPi.h>
+#include <stdio.h>
+#include <unistd.h>
+int main(void) {
+  wiringPiSetup();
+  printf("host_kernel=%d\n", access("/sys/kernel", F_OK));
+  printf("host_firmware=%d\n", access("/sys/firmware", F_OK));
+  printf("w1_readable=%d\n", access("/sys/bus/w1/devices", R_OK));
+  printf("w1_writable=%d\n", access("/sys/bus/w1/devices/w1_bus_master1", W_OK));
+  fflush(stdout);
+  return 0;
+}
+"#.into(),
+    );
+    let (engine, bus) = start_engine(&p);
+    let runtime = Runtime::new(engine, bus.clone());
+    let mut rx = bus.subscribe();
+    runtime.start(p).expect("start");
+    let deadline = std::time::Instant::now() + Duration::from_secs(15);
+    let mut logs = Vec::new();
+    while std::time::Instant::now() < deadline {
+        while let Ok(ev) = rx.try_recv() {
+            if let pibench_core::engine::BusEvent::Log { stream, line, .. } = ev {
+                if stream == "stdout" {
+                    logs.push(line);
+                }
+            }
+        }
+        if matches!(runtime.status().phase, RunPhase::Exited | RunPhase::Failed | RunPhase::Stopped) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(15));
+    }
+    runtime.stop();
+    assert!(logs.iter().any(|l| l == "host_kernel=-1"), "host /sys/kernel visible: {logs:?}");
+    assert!(logs.iter().any(|l| l == "host_firmware=-1"), "host /sys/firmware visible: {logs:?}");
+    assert!(logs.iter().any(|l| l == "w1_readable=0"), "w1 tree not readable: {logs:?}");
+    assert!(logs.iter().any(|l| l == "w1_writable=-1"), "w1 tree is writable: {logs:?}");
 }

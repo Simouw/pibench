@@ -228,3 +228,188 @@ fn hierarchical_divider_example_runs_nested_blocks() {
     let logs = run.finish(Duration::from_secs(10));
     assert!(logs.iter().any(|l| l.contains("clock 1")), "{logs:?}");
 }
+
+#[test]
+fn multithreaded_hold_example_uses_lcd_w1_and_interrupts() {
+    let mut run = Run::start(example("15-multithreaded-hold"));
+    run.wait_running();
+    assert!(
+        run.wait_log(
+            |l| l.contains("dist=ok(") && l.contains("temp=ok("),
+            Duration::from_secs(15)
+        ),
+        "sensor threads produced no complete reading: {:?}",
+        run.logs
+    );
+    // The LCD shows both lines from the real I2C device.
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let mut lcd_text = String::new();
+    while Instant::now() < deadline {
+        if let Some(rep) = run
+            .engine
+            .current()
+            .components
+            .get("LCD")
+            .and_then(|c| c.protocol.clone())
+        {
+            lcd_text = rep.text.unwrap_or_default();
+            if lcd_text.contains("DIST") && lcd_text.contains("TEMP") {
+                break;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    assert!(
+        lcd_text.contains("DIST") && lcd_text.contains("TEMP"),
+        "LCD: {lcd_text:?}"
+    );
+
+    // Runtime changes flow through the virtual w1 filesystem and HC-SR04.
+    run.engine.interact("T1", "temperature", Some(33.5));
+    run.engine.interact("US", "distance", Some(120.0));
+    assert!(
+        run.wait_log(
+            |l| l.contains("dist=ok(") && l.contains("temp=ok("),
+            Duration::from_secs(3)
+        ),
+        "monitor stopped printing"
+    );
+    let deadline = Instant::now() + Duration::from_secs(6);
+    let mut saw_values = false;
+    while Instant::now() < deadline {
+        if let Some(rep) = run
+            .engine
+            .current()
+            .components
+            .get("LCD")
+            .and_then(|c| c.protocol.clone())
+        {
+            let text = rep.text.unwrap_or_default();
+            let dist = text
+                .lines()
+                .find(|l| l.starts_with("DIST"))
+                .and_then(|l| l.split_whitespace().nth(1))
+                .and_then(|v| v.parse::<f32>().ok())
+                .unwrap_or(0.0);
+            if text.contains("33.5") && dist > 80.0 {
+                saw_values = true;
+                lcd_text = text;
+                break;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(40));
+    }
+    if !saw_values {
+        run.pump();
+        println!("LCD {lcd_text:?}");
+    }
+    assert!(saw_values, "new sensor values not on LCD: {lcd_text:?}");
+
+    // The button ISR toggles HOLD, then toggles it back.
+    run.engine.interact("BTN", "press", Some(1.0));
+    std::thread::sleep(Duration::from_millis(80));
+    run.engine.interact("BTN", "press", Some(0.0));
+    let deadline = Instant::now() + Duration::from_secs(4);
+    let mut held = false;
+    while Instant::now() < deadline {
+        if let Some(rep) = run
+            .engine
+            .current()
+            .components
+            .get("LCD")
+            .and_then(|c| c.protocol.clone())
+        {
+            if rep.text.unwrap_or_default().contains("HOLD") {
+                held = true;
+                break;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    assert!(held, "HOLD was not displayed after the interrupt");
+
+    run.engine.interact("BTN", "press", Some(1.0));
+    std::thread::sleep(Duration::from_millis(80));
+    run.engine.interact("BTN", "press", Some(0.0));
+    let deadline = Instant::now() + Duration::from_secs(4);
+    let mut resumed = false;
+    while Instant::now() < deadline {
+        if let Some(rep) = run
+            .engine
+            .current()
+            .components
+            .get("LCD")
+            .and_then(|c| c.protocol.clone())
+        {
+            if rep.text.unwrap_or_default().contains("DIST") {
+                resumed = true;
+                break;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    assert!(resumed, "monitor did not resume after the second press");
+
+    let logs = run.finish(Duration::from_secs(25));
+    assert!(
+        logs.iter().any(|l| l.contains("HOLD")),
+        "no HOLD log: {logs:?}"
+    );
+}
+
+#[test]
+fn every_example_starts_and_runs() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    let mut names: Vec<String> = std::fs::read_dir(&dir)
+        .unwrap()
+        .flatten()
+        .filter(|e| e.path().join("project.json").exists())
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .collect();
+    names.sort();
+    assert!(
+        names.len() >= 28,
+        "expected the full example library, got {}",
+        names.len()
+    );
+    for name in names {
+        let mut run = Run::start(example(&name));
+        run.wait_running();
+        std::thread::sleep(Duration::from_millis(1200));
+        run.pump();
+        let st = run.runtime.status();
+        assert!(
+            st.build_ok && !matches!(st.phase, RunPhase::Failed),
+            "{name} failed: {st:?}"
+        );
+        let logs = run.finish(Duration::from_secs(2));
+        assert!(
+            !logs.iter().any(|l| l.contains("Segmentation fault")),
+            "{name} crashed: {logs:?}"
+        );
+    }
+}
+
+#[test]
+fn hold_example_stops_and_restarts_cleanly() {
+    for round in 0..2 {
+        let mut run = Run::start(example("15-multithreaded-hold"));
+        run.wait_running();
+        assert!(
+            run.wait_log(|l| l.contains("dist=ok(") || l.contains("dist=missing"), Duration::from_secs(10)),
+            "round {round} produced no monitor output"
+        );
+        std::thread::sleep(Duration::from_millis(600));
+        run.runtime.stop();
+        std::thread::sleep(Duration::from_millis(400));
+        assert!(
+            !run.runtime.status().build_ok
+                || matches!(
+                    run.runtime.status().phase,
+                    RunPhase::Stopped | RunPhase::Exited | RunPhase::Failed
+                ),
+            "round {round} did not stop: {:?}",
+            run.runtime.status()
+        );
+    }
+}
