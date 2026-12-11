@@ -156,6 +156,7 @@ export interface LineSensorConfig {
   forward_mm: number;
   active_low: boolean;
   sensitivity_mm: number;
+  rotation_deg?: number;
 }
 
 export interface RobotConfig {
@@ -211,6 +212,7 @@ export interface LineReading {
   y_mm: number;
   on_line: boolean;
   level: boolean;
+  rotation_deg?: number;
   surface: Surface;
 }
 

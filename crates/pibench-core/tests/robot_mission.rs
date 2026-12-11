@@ -19,6 +19,7 @@ fn config() -> RobotConfig {
             forward_mm: 35.0,
             active_low: true,
             sensitivity_mm: 9.0,
+            rotation_deg: 0.0,
         },
         LineSensorConfig {
             id: "C".into(),
@@ -27,6 +28,7 @@ fn config() -> RobotConfig {
             forward_mm: 35.0,
             active_low: true,
             sensitivity_mm: 9.0,
+            rotation_deg: 0.0,
         },
         LineSensorConfig {
             id: "R".into(),
@@ -35,6 +37,7 @@ fn config() -> RobotConfig {
             forward_mm: 35.0,
             active_low: true,
             sensitivity_mm: 9.0,
+            rotation_deg: 0.0,
         },
     ];
     // No sensor noise in the acceptance replay.
@@ -100,8 +103,7 @@ fn replay(instructions: &str) -> (World, pibench_core::robot::MissionReport) {
                         mr = 0.0;
                     }
                 }
-                pibench_core::city::Instruction::Tg
-                | pibench_core::city::Instruction::Td => {
+                pibench_core::city::Instruction::Tg | pibench_core::city::Instruction::Td => {
                     let want = step.heading_after.angle();
                     let err = angle_err(want, world.pose.heading_rad);
                     if err.abs() > 0.02 {
@@ -139,9 +141,7 @@ fn replay(instructions: &str) -> (World, pibench_core::robot::MissionReport) {
     let city = world.city.clone();
     let cell = world.pose.cell;
     let wheels = world.wheels.clone();
-    world
-        .mission_mut()
-        .finish(&city, cell, &wheels, elapsed_ms);
+    world.mission_mut().finish(&city, cell, &wheels, elapsed_ms);
     let report = world.mission().report(&city);
     (world, report)
 }
@@ -159,7 +159,11 @@ fn official_example_set_13_18_22_is_physically_executed_and_accepted() {
     assert_eq!(report.amount, 135);
     assert_eq!(report.volume, 8);
     assert_eq!(
-        report.collections.iter().map(|c| c.cell).collect::<Vec<_>>(),
+        report
+            .collections
+            .iter()
+            .map(|c| c.cell)
+            .collect::<Vec<_>>(),
         vec![13, 18, 22]
     );
     assert!(report.returned_to_depot);
@@ -182,7 +186,11 @@ fn official_example_set_13_18_20_is_physically_executed_and_accepted() {
     assert_eq!(report.amount, 135);
     assert_eq!(report.volume, 7);
     assert_eq!(
-        report.collections.iter().map(|c| c.cell).collect::<Vec<_>>(),
+        report
+            .collections
+            .iter()
+            .map(|c| c.cell)
+            .collect::<Vec<_>>(),
         vec![13, 18, 20]
     );
     assert!(report.returned_to_depot);

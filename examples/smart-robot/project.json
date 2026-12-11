@@ -1105,7 +1105,8 @@
         "offset_mm": -60.0,
         "forward_mm": 35.0,
         "active_low": true,
-        "sensitivity_mm": 9.0
+        "sensitivity_mm": 9.0,
+        "rotation_deg": 0.0
       },
       {
         "id": "C",
@@ -1113,7 +1114,8 @@
         "offset_mm": 0.0,
         "forward_mm": 35.0,
         "active_low": true,
-        "sensitivity_mm": 9.0
+        "sensitivity_mm": 9.0,
+        "rotation_deg": 0.0
       },
       {
         "id": "R",
@@ -1121,7 +1123,8 @@
         "offset_mm": 60.0,
         "forward_mm": 35.0,
         "active_low": true,
-        "sensitivity_mm": 9.0
+        "sensitivity_mm": 9.0,
+        "rotation_deg": 0.0
       }
     ],
     "color_sensor": "TCS1",

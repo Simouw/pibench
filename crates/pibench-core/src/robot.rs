@@ -113,6 +113,9 @@ pub struct LineSensorConfig {
     /// Detection threshold in millimetres from the line centre.
     #[serde(default = "default_line_sensitivity")]
     pub sensitivity_mm: f64,
+    /// Footprint orientation on the chassis (degrees, 0 = sensor bar normal).
+    #[serde(default)]
+    pub rotation_deg: f64,
 }
 
 fn default_true() -> bool {
@@ -310,6 +313,8 @@ pub struct LineReading {
     pub on_line: bool,
     /// Digital level the module drives on its output (before inversion).
     pub level: bool,
+    /// Footprint orientation for visualisation (degrees).
+    pub rotation_deg: f64,
     pub surface: Surface,
 }
 
@@ -732,6 +737,7 @@ impl World {
                 y_mm: sy,
                 on_line,
                 level,
+                rotation_deg: cfg.rotation_deg,
                 surface,
             });
         }
@@ -1313,6 +1319,7 @@ mod tests {
                 forward_mm: 30.0,
                 active_low: true,
                 sensitivity_mm: 9.0,
+                rotation_deg: 0.0,
             },
             LineSensorConfig {
                 id: "C".into(),
@@ -1321,6 +1328,7 @@ mod tests {
                 forward_mm: 30.0,
                 active_low: true,
                 sensitivity_mm: 9.0,
+                rotation_deg: 0.0,
             },
             LineSensorConfig {
                 id: "R".into(),
@@ -1329,6 +1337,7 @@ mod tests {
                 forward_mm: 30.0,
                 active_low: true,
                 sensitivity_mm: 9.0,
+                rotation_deg: 0.0,
             },
         ];
         World::new(cfg)
@@ -1470,7 +1479,10 @@ mod tests {
         let wheels = w.wheels.clone();
         w.mission_mut().finish(&city2, cell, &wheels, 300);
         let rep = w.mission().report(&city2);
-        assert!(rep.errors.iter().any(|e| e.contains("instead of the depot")));
+        assert!(rep
+            .errors
+            .iter()
+            .any(|e| e.contains("instead of the depot")));
     }
 
     #[test]
