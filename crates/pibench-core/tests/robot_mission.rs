@@ -53,8 +53,7 @@ fn angle_err(a: f64, b: f64) -> f64 {
     d
 }
 
-#[test]
-fn official_example_can_be_physically_executed_and_is_accepted() {
+fn replay(instructions: &str) -> (World, pibench_core::robot::MissionReport) {
     let mut world = World::new(config());
     let city = world.city.clone();
     let elapsed0 = 0u64;
@@ -62,8 +61,7 @@ fn official_example_can_be_physically_executed_and_is_accepted() {
     world
         .mission_mut()
         .begin(&city, start_cell, start_heading, elapsed0);
-    world.set_instructions(City::official_instructions(), 1);
-
+    world.set_instructions(instructions, 1);
     let mut elapsed_ms = 2u64;
     let mut beep_until = 0u64;
     let mut last_index = 0usize;
@@ -98,13 +96,12 @@ fn official_example_can_be_physically_executed_and_is_accepted() {
                         ml = fwd - diff;
                         mr = fwd + diff;
                     } else {
-                        // Brake inside the stopping window.  The evaluator
-                        // only advances AV when the wheels are actually slow.
                         ml = 0.0;
                         mr = 0.0;
                     }
                 }
-                pibench_core::city::Instruction::Tg | pibench_core::city::Instruction::Td => {
+                pibench_core::city::Instruction::Tg
+                | pibench_core::city::Instruction::Td => {
                     let want = step.heading_after.angle();
                     let err = angle_err(want, world.pose.heading_rad);
                     if err.abs() > 0.02 {
@@ -118,9 +115,7 @@ fn official_example_can_be_physically_executed_and_is_accepted() {
                         beep_until = elapsed_ms + 250;
                     }
                 }
-                pibench_core::city::Instruction::End => {
-                    finished = true;
-                }
+                pibench_core::city::Instruction::End => finished = true,
             }
         }
         world.set_beep(beep_until > elapsed_ms, elapsed_ms);
@@ -144,8 +139,16 @@ fn official_example_can_be_physically_executed_and_is_accepted() {
     let city = world.city.clone();
     let cell = world.pose.cell;
     let wheels = world.wheels.clone();
-    world.mission_mut().finish(&city, cell, &wheels, elapsed_ms);
+    world
+        .mission_mut()
+        .finish(&city, cell, &wheels, elapsed_ms);
     let report = world.mission().report(&city);
+    (world, report)
+}
+
+#[test]
+fn official_example_set_13_18_22_is_physically_executed_and_accepted() {
+    let (world, report) = replay(City::official_instructions());
     assert!(
         report.errors.is_empty(),
         "errors: {:?}\ncollections {:?}\npose {:?}",
@@ -155,16 +158,34 @@ fn official_example_can_be_physically_executed_and_is_accepted() {
     );
     assert_eq!(report.amount, 135);
     assert_eq!(report.volume, 8);
-    assert!(
-        report
-            .collections
-            .iter()
-            .map(|c| c.cell)
-            .collect::<Vec<_>>()
-            == vec![13, 18, 22]
+    assert_eq!(
+        report.collections.iter().map(|c| c.cell).collect::<Vec<_>>(),
+        vec![13, 18, 22]
     );
     assert!(report.returned_to_depot);
     assert_eq!(report.status, "success");
+}
+
+#[test]
+fn official_example_set_13_18_20_is_physically_executed_and_accepted() {
+    // A second valid selection, generated from the road graph.  The evaluator
+    // must not require the specification's illustrative route.
+    let instructions = "TG\nAV\nAV\nTD\nAV\nCOL\nTG\nAV\nTD\nAV\nTD\nAV\nCOL\nTG\nTG\nAV\nAV\nCOL\nTG\nTG\nAV\nTD\nAV\nTG\nAV\nTD\nAV\nTG\nAV\nAV\n.\n";
+    let (world, report) = replay(instructions);
+    assert!(
+        report.errors.is_empty(),
+        "errors: {:?}\ncollections {:?}\npose {:?}",
+        report.errors,
+        report.collections,
+        world.pose
+    );
+    assert_eq!(report.amount, 135);
+    assert_eq!(report.volume, 7);
+    assert_eq!(
+        report.collections.iter().map(|c| c.cell).collect::<Vec<_>>(),
+        vec![13, 18, 20]
+    );
+    assert!(report.returned_to_depot);
 }
 
 #[test]

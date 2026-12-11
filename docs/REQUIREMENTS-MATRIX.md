@@ -104,7 +104,7 @@ test.
 | E11 | Independent oracle, not exposed to robot | Implemented | `city::oracle_city`; not in IPC/sensor API | — |
 | E12 | Official example both optimal sets | Implemented | oracle test: [13,18,20], [13,18,22], 135 | — |
 | E13 | No single route required | Implemented | oracle reports sets; evaluator accepts any physical route | — |
-| E14 | Official example reproducible | Implemented | `robot_mission` physical replay; two-set oracle | Reference controller, not student code |
+| E14 | Official example reproducible, both optimal selections | Implemented | `robot_mission` physically replays [13,18,22] and [13,18,20], both 135 | Reference controller, not student code |
 
 ## F. Debugging and team usability
 

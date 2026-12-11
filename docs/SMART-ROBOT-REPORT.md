@@ -173,9 +173,10 @@ Representative results (full output retained in the workspace logs):
     geometry at `(150,600)` (centre sensor at `(150,630)`, outer at `x=170/130`),
     marker colours, actuator power cut, deterministic repeatability, evaluator
     accepts a physical bank beep and rejects a beep outside a bank.
-  * `tests/robot_mission.rs` — a physical replay of the official example
-    (`AV/TG/AV/AV/COL/...`) collects `[13,18,22]`, volume 8, amount 135, returns
-    to the depot and is reported `success`.
+  * `tests/robot_mission.rs` — physical replays of **both** optimal selections:
+    `[13,18,22]` (volume 8) and `[13,18,20]` (volume 7), both amount 135, both
+    return to the depot and are accepted.  The second route is generated from
+    the road graph, proving the evaluator does not hard-code one route.
   * `tests/robot_hardware.rs` — L298N drives both motors forward, the actuator
     switch stops them, TCRT5000 centre reads LOW on the 6→11 street and HIGH
     after line-loss injection, TCS3472 ID is `0x4D` and the depot surface reads
