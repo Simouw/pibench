@@ -515,6 +515,40 @@ try {
   await page.getByRole("button", { name: /^Stop$/ }).click();
   await sleep(250);
 
+  /* ---------------- Smart Robot robotics environment ---------------- */
+  await fetch(BASE + "/api/project/preset", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ preset: "smart-robot" }),
+  });
+  await page.reload({ waitUntil: "networkidle" });
+  await sleep(900);
+  check("Smart Robot preset opens the Robot view", (await page.locator(".robot-map").count()) === 1);
+  const missionText = await page.locator(".robot-grid").first().textContent();
+  check("mission telemetry shows the oracle maximum", /135/.test(missionText || ""), (missionText || "").slice(0, 80));
+  const lineChips = await page.locator(".line-chip").count();
+  check("three line-sensor footprints are shown", lineChips === 3, `${lineChips} sensors`);
+  check("actuator power and fault controls are present", (await page.locator(".robot-faults input").count()) >= 6);
+  await page.getByRole("button", { name: /^City editor$/ }).click();
+  await sleep(500);
+  check("city editor opens the visual grid", (await page.locator(".city-cell").count()) === 25);
+  check("city editor exposes the official text tab", (await page.getByRole("button", { name: /Official text/ }).count()) === 1);
+  await page.getByRole("button", { name: /^Cancel$/ }).click();
+  await sleep(200);
+  // Run the motor diagnostic and verify the simulated robot is no longer at
+  // the depot after real GPIO/PWM drive.
+  const beforePose = (await api("/api/state")).robot.pose.y_mm;
+  await page.getByRole("button", { name: /^Run$/ }).first().click();
+  let moved = false;
+  for (let i = 0; i < 40; i++) {
+    const st = await api("/api/state");
+    if (st.robot && Math.abs(st.robot.pose.y_mm - beforePose) > 20) { moved = true; break; }
+    await sleep(100);
+  }
+  check("robot moves from real motor GPIO/PWM commands", moved);
+  await page.getByRole("button", { name: /^Stop$/ }).click();
+  await sleep(300);
+
   /* ---------------- examples browser ---------------- */
   await page.getByRole("button", { name: /Examples/ }).click();
   await sleep(900);

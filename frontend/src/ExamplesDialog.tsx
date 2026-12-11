@@ -12,6 +12,7 @@ const CATEGORIES: { name: string; ids: string[] }[] = [
   { name: "Sensors & 1-Wire", ids: ["09-ds18b20-temperature", "10-multiple-onewire", "22-ds18b20-w1"] },
   { name: "TP6 — 7-segment & ADC", ids: ["tp6-pt1-seven-segment", "tp6-pt2-adc-potentiometer", "tp6-pt3-photoresistor", "tp6-pt4-reactive-runner", "tp6-pt5-four-digit-runner"] },
   { name: "Displays & ADC", ids: ["11-ssd1306-graphics", "12-tm1638-buttons", "23-lcd1602", "24-lcd-thermometer", "25-lcd-distance"] },
+  { name: "Robotics — Smart Robot", ids: ["smart-robot"] },
   { name: "Multithreading", ids: ["15-multithreaded-hold"] },
   { name: "Breadboard & Blocks", ids: ["05-breadboard-led", "14-hierarchical-blocks"] },
 ];

@@ -39,9 +39,19 @@ export interface Wire {
   points: [number, number][];
 }
 
+export interface BuildConfig {
+  mode: "auto" | "commands" | string;
+  build_command: string;
+  run_command: string;
+  args: string[];
+  stdin: string;
+  workdir: string;
+}
+
 export interface SourceFiles {
   files: Record<string, string>;
   active: string;
+  build?: BuildConfig;
 }
 
 export interface SimConfig {
@@ -103,6 +113,189 @@ export interface Project {
   ui: UiState;
   blocks: BlockDef[];
   schematic?: SchematicLayout;
+  robot?: RobotConfig;
+}
+
+/* ------------------------------------------------------------- robotics */
+
+export type Orientation = "N" | "E" | "S" | "O";
+
+export interface CityBank {
+  cell: number;
+  volume: number;
+  amount: number;
+}
+
+export interface City {
+  width: number;
+  depot: number;
+  orientation: Orientation;
+  capacity: number;
+  passages: [number, number][];
+  banks: CityBank[];
+}
+
+export interface ChassisConfig {
+  wheel_diameter_mm: number;
+  wheelbase_mm: number;
+  max_speed_mps: number;
+  acceleration_mps2: number;
+  deceleration_mps2: number;
+  motor_asymmetry: number;
+  sensor_forward_mm: number;
+  sensor_span_mm: number;
+  line_width_mm: number;
+  cell_size_mm: number;
+  marker_radius_mm: number;
+}
+
+export interface LineSensorConfig {
+  id: string;
+  component: string;
+  offset_mm: number;
+  forward_mm: number;
+  active_low: boolean;
+  sensitivity_mm: number;
+}
+
+export interface RobotConfig {
+  enabled: boolean;
+  city: City;
+  left_motor: string;
+  right_motor: string;
+  line_sensors: LineSensorConfig[];
+  color_sensor: string;
+  buzzer: string;
+  lcd: string;
+  actuator_switch: string;
+  chassis: ChassisConfig;
+  profile: "deterministic" | "realistic";
+  start_cell: number;
+  start_orientation: Orientation | null;
+  bank_color: [number, number, number];
+  depot_color: [number, number, number];
+  floor_color: [number, number, number];
+  line_color: [number, number, number];
+  max_mission_s: number;
+}
+
+export interface Pose {
+  x_mm: number;
+  y_mm: number;
+  heading_rad: number;
+  cell: number;
+  heading: Orientation;
+}
+
+export interface WheelState {
+  left_mps: number;
+  right_mps: number;
+  target_left_mps: number;
+  target_right_mps: number;
+  left_pwm: number;
+  right_pwm: number;
+}
+
+export interface Surface {
+  kind: string;
+  rgb: [number, number, number];
+  cell: number;
+  on_line: boolean;
+  on_marker: boolean;
+}
+
+export interface LineReading {
+  id: string;
+  component: string;
+  x_mm: number;
+  y_mm: number;
+  on_line: boolean;
+  level: boolean;
+  surface: Surface;
+}
+
+export interface ColorReading {
+  rgb: [number, number, number];
+  clear: number;
+  red: number;
+  green: number;
+  blue: number;
+  name: string;
+  surface: Surface;
+}
+
+export interface BeepEvent {
+  ts_ms: number;
+  on: boolean;
+  cell: number;
+  x_mm: number;
+  y_mm: number;
+  on_bank: boolean;
+}
+
+export interface Collection {
+  cell: number;
+  volume: number;
+  amount: number;
+  ts_ms: number;
+  x_mm: number;
+  y_mm: number;
+  requested: boolean;
+}
+
+export interface MissionReport {
+  status: string;
+  instructions: string[];
+  current_index: number;
+  current_instruction: string;
+  route_cells: number[];
+  actual_cells: number[];
+  planned_collections: number[];
+  collections: Collection[];
+  expected_collections: number[];
+  missed_collections: number[];
+  visited_banks: number[];
+  amount: number;
+  volume: number;
+  capacity: number;
+  max_amount: number;
+  optimal_sets: number[][];
+  returned_to_depot: boolean;
+  start_ok: boolean;
+  beeps: BeepEvent[];
+  errors: string[];
+  warnings: string[];
+  planning_ms: number;
+  execution_ms: number;
+  total_ms: number;
+  timing_source: string;
+  finished_at_depot: boolean;
+}
+
+export interface FaultConfig {
+  line_loss: boolean;
+  line_bias_mm: number;
+  motor_asymmetry: number;
+  actuator_off: boolean;
+  latency_ms: number;
+  slip: number;
+}
+
+export interface RobotSnapshot {
+  pose: Pose;
+  wheels: WheelState;
+  line_sensors: LineReading[];
+  color: ColorReading;
+  trajectory: [number, number][];
+  paused: boolean;
+  time_scale: number;
+  actuator_power: boolean;
+  battery_v: number;
+  faults: FaultConfig;
+  mission: MissionReport;
+  events: string[];
+  sim_time_ms: number;
+  profile: string;
 }
 
 export interface Terminal {
@@ -341,6 +534,8 @@ export interface ComponentState {
   rotary?: RotaryState;
   stepper?: StepperState;
   inductor?: InductorState;
+  line_sensor?: { on_line: boolean; level: boolean; surface: string };
+  lcd?: { text: string; cursor: number; display_on: boolean; entry_inc: boolean; four_bit: boolean };
 }
 
 export interface NetInfo {
@@ -375,6 +570,7 @@ export interface Snapshot {
   analog_available: boolean;
   analog_error?: string;
   analog_traces: AnalogTrace[];
+  robot?: RobotSnapshot;
 }
 
 export interface BuildDiagnostic {
@@ -448,3 +644,4 @@ export type DockTab =
   | "uart"
   | "problems";
 export type RightTab = "inspector" | "project";
+export type EditorView = "breadboard" | "schematic" | "robot";

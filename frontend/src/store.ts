@@ -6,6 +6,7 @@ import type {
   BuildDiagnostic,
   ComponentManifest,
   DockTab,
+  EditorView,
   LibraryIndex,
   LogLine,
   Project,
@@ -68,7 +69,7 @@ interface Store {
   selection: Selection;
   zoom: number;
   pan: { x: number; y: number };
-  view: "breadboard" | "schematic";
+  view: EditorView;
   schZoom: number;
   schPan: { x: number; y: number };
   clipboard: { components: import("./types").Instance[]; wires: Wire[] } | null;
@@ -106,7 +107,7 @@ interface Store {
   clearSelection: () => void;
   setZoom: (z: number) => void;
   setPan: (x: number, y: number) => void;
-  setView: (v: "breadboard" | "schematic") => void;
+  setView: (v: EditorView) => void;
   setSchZoom: (z: number) => void;
   setSchPan: (x: number, y: number) => void;
   moveSchematic: (ids: string[], dx: number, dy: number) => void;
@@ -140,6 +141,7 @@ interface Store {
   openProject: (id: string) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
   newProject: () => Promise<void>;
+  loadSmartRobotPreset: () => Promise<void>;
   exportSource: () => void;
   exportReport: () => void;
   press: (component: string, down: boolean) => void;
@@ -352,6 +354,7 @@ export const useStore = create<Store>((set, get) => ({
         dockHeight: project.ui?.editor_height ?? 310,
         sidebarOpen: !(project.ui?.sidebar_collapsed ?? false),
         initialized: true,
+        view: project.robot ? "robot" : get().view,
         projectEpoch: get().projectEpoch + 1,
       });
       get().connect();
@@ -1081,6 +1084,7 @@ export const useStore = create<Store>((set, get) => ({
         history: [],
         future: [],
         selection: { components: [], wires: [] },
+        view: p.robot ? "robot" : "breadboard",
         zoom: p.ui?.zoom ?? get().zoom,
         pan: { x: p.ui?.pan?.[0] ?? 24, y: p.ui?.pan?.[1] ?? 20 },
         schZoom: p.schematic?.zoom ?? 1.2,
@@ -1124,6 +1128,23 @@ export const useStore = create<Store>((set, get) => ({
       });
     } catch (e) {
       get().setToast({ kind: "error", message: `New project failed: ${e}` });
+    }
+  },
+
+  loadSmartRobotPreset: async () => {
+    try {
+      const p = await api.smartRobotPreset();
+      const manifests = withBlockManifests(p, get().manifests);
+      set({
+        project: p,
+        manifests,
+        projectEpoch: get().projectEpoch + 1,
+        view: "robot",
+        selection: { components: [], wires: [] },
+      });
+      set({ toast: { kind: "success", message: "Smart Robot preset loaded" } });
+    } catch (e) {
+      set({ toast: { kind: "error", message: `Cannot load preset: ${e}` } });
     }
   },
 

@@ -1004,6 +1004,67 @@ export function Inspector() {
             </div>
             <div className="insp-section">
               <div className="section-title" style={{ marginBottom: 8 }}>
+                Build & run
+              </div>
+              <div className="field">
+                <label>Mode</label>
+                <select
+                  className="input"
+                  value={project?.source.build?.mode ?? "auto"}
+                  onChange={(e) =>
+                    useStore.getState().mutate((p) => {
+                      p.source.build ??= { mode: "auto", build_command: "", run_command: "", args: [], stdin: "", workdir: "" };
+                      p.source.build.mode = e.target.value;
+                    }, { history: true })
+                  }
+                >
+                  <option value="auto">Auto: compile all C/C++ files</option>
+                  <option value="commands">Commands: Makefile / Bash workflow</option>
+                </select>
+              </div>
+              {(project?.source.build?.mode ?? "auto") === "commands" && (
+                <>
+                  <div className="field">
+                    <label>Build command</label>
+                    <input className="input" value={project?.source.build?.build_command ?? ""} placeholder="make prg"
+                      onChange={(e) => useStore.getState().mutate((p) => { p.source.build ??= { mode: "commands", build_command: "", run_command: "", args: [], stdin: "", workdir: "" }; p.source.build.build_command = e.target.value; }, { history: false })} />
+                  </div>
+                  <div className="field">
+                    <label>Run command</label>
+                    <input className="input" value={project?.source.build?.run_command ?? ""} placeholder="./run.sh"
+                      onChange={(e) => useStore.getState().mutate((p) => { p.source.build ??= { mode: "commands", build_command: "", run_command: "", args: [], stdin: "", workdir: "" }; p.source.build.run_command = e.target.value; }, { history: false })} />
+                  </div>
+                  <div className="field">
+                    <label>Arguments (one per line)</label>
+                    <textarea className="input" style={{ height: 44, padding: 6, fontFamily: "var(--mono)", fontSize: 11 }}
+                      value={(project?.source.build?.args ?? []).join("\n")}
+                      onChange={(e) => useStore.getState().mutate((p) => { p.source.build ??= { mode: "commands", build_command: "", run_command: "", args: [], stdin: "", workdir: "" }; p.source.build.args = e.target.value.split("\n").filter(Boolean); }, { history: false })} />
+                  </div>
+                  <div className="field">
+                    <label>Working directory</label>
+                    <input className="input" value={project?.source.build?.workdir ?? ""} placeholder="project root"
+                      onChange={(e) => useStore.getState().mutate((p) => { p.source.build ??= { mode: "commands", build_command: "", run_command: "", args: [], stdin: "", workdir: "" }; p.source.build.workdir = e.target.value; }, { history: false })} />
+                  </div>
+                  <div className="field">
+                    <label>Standard input</label>
+                    <textarea className="input" style={{ height: 54, padding: 6, fontFamily: "var(--mono)", fontSize: 11 }}
+                      value={project?.source.build?.stdin ?? ""}
+                      onChange={(e) => useStore.getState().mutate((p) => { p.source.build ??= { mode: "commands", build_command: "", run_command: "", args: [], stdin: "", workdir: "" }; p.source.build.stdin = e.target.value; }, { history: false })} />
+                  </div>
+                </>
+              )}
+              <div className="dim" style={{ fontSize: 10.5, lineHeight: 1.5, marginTop: 6 }}>
+                Commands run inside the sandbox with the project files at <code>/work/project</code> and the virtual
+                WiringPi at <code>/wiringpi</code>. The same sources build unchanged on a real Pi.
+              </div>
+              {!project?.robot && (
+                <button className="btn sm" style={{ marginTop: 8 }} onClick={() => void useStore.getState().loadSmartRobotPreset()}>
+                  Load Smart Robot preset
+                </button>
+              )}
+            </div>
+            <div className="insp-section">
+              <div className="section-title" style={{ marginBottom: 8 }}>
                 Simulation
               </div>
               <div className="kv">

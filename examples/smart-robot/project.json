@@ -1,0 +1,1169 @@
+{
+  "format": "pibench-project",
+  "version": 1,
+  "meta": {
+    "name": "Smart Robot 2026\u20132027",
+    "description": "Official convoyeur de fonds example with the real L298N, TCRT5000, TCS3472, ST7066 LCD, buzzer and actuator power switch.",
+    "created": "",
+    "modified": ""
+  },
+  "board": {
+    "model": "rpi4b"
+  },
+  "components": [
+    {
+      "id": "Pi",
+      "part": "rpi4b",
+      "x": 40,
+      "y": 60,
+      "rotation": 0,
+      "label": "Pi",
+      "props": {}
+    },
+    {
+      "id": "DRV1",
+      "part": "l298n",
+      "x": 330,
+      "y": 60,
+      "rotation": 0,
+      "label": "L298N",
+      "props": {}
+    },
+    {
+      "id": "M_left",
+      "part": "dc-motor",
+      "x": 330,
+      "y": 230,
+      "rotation": 0,
+      "label": "Left motor",
+      "props": {}
+    },
+    {
+      "id": "M_right",
+      "part": "dc-motor",
+      "x": 500,
+      "y": 230,
+      "rotation": 0,
+      "label": "Right motor",
+      "props": {}
+    },
+    {
+      "id": "BAT1",
+      "part": "battery-4xaaa",
+      "x": 40,
+      "y": 300,
+      "rotation": 0,
+      "label": "Actuator battery",
+      "props": {}
+    },
+    {
+      "id": "SW_POWER",
+      "part": "toggle-switch",
+      "x": 250,
+      "y": 300,
+      "rotation": 0,
+      "label": "Actuator power",
+      "props": {}
+    },
+    {
+      "id": "S_L",
+      "part": "tcrt5000",
+      "x": 100,
+      "y": 430,
+      "rotation": 0,
+      "label": "Line left",
+      "props": {}
+    },
+    {
+      "id": "S_C",
+      "part": "tcrt5000",
+      "x": 190,
+      "y": 430,
+      "rotation": 0,
+      "label": "Line centre",
+      "props": {}
+    },
+    {
+      "id": "S_R",
+      "part": "tcrt5000",
+      "x": 280,
+      "y": 430,
+      "rotation": 0,
+      "label": "Line right",
+      "props": {}
+    },
+    {
+      "id": "TCS1",
+      "part": "tcs3472",
+      "x": 390,
+      "y": 430,
+      "rotation": 0,
+      "label": "Colour sensor",
+      "props": {}
+    },
+    {
+      "id": "LCD1",
+      "part": "lcd1602-pp",
+      "x": 560,
+      "y": 430,
+      "rotation": 0,
+      "label": "LCD1602",
+      "props": {}
+    },
+    {
+      "id": "BZ1",
+      "part": "buzzer-active",
+      "x": 60,
+      "y": 540,
+      "rotation": 0,
+      "label": "Buzzer",
+      "props": {}
+    },
+    {
+      "id": "LED1",
+      "part": "led-5mm-green",
+      "x": 160,
+      "y": 540,
+      "rotation": 0,
+      "label": "Actuator LED",
+      "props": {}
+    },
+    {
+      "id": "R1",
+      "part": "resistor",
+      "x": 230,
+      "y": 540,
+      "rotation": 0,
+      "label": "220R",
+      "props": {
+        "ohms": 220
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "w1",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys12"
+      },
+      "b": {
+        "component": "DRV1",
+        "terminal": "en1"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w2",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys16"
+      },
+      "b": {
+        "component": "DRV1",
+        "terminal": "in1"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w3",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys18"
+      },
+      "b": {
+        "component": "DRV1",
+        "terminal": "in2"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w4",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys35"
+      },
+      "b": {
+        "component": "DRV1",
+        "terminal": "en2"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w5",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys22"
+      },
+      "b": {
+        "component": "DRV1",
+        "terminal": "in3"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w6",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys24"
+      },
+      "b": {
+        "component": "DRV1",
+        "terminal": "in4"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w7",
+      "a": {
+        "component": "DRV1",
+        "terminal": "out1"
+      },
+      "b": {
+        "component": "M_left",
+        "terminal": "pos"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w8",
+      "a": {
+        "component": "DRV1",
+        "terminal": "out2"
+      },
+      "b": {
+        "component": "M_left",
+        "terminal": "neg"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w9",
+      "a": {
+        "component": "DRV1",
+        "terminal": "out3"
+      },
+      "b": {
+        "component": "M_right",
+        "terminal": "pos"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w10",
+      "a": {
+        "component": "DRV1",
+        "terminal": "out4"
+      },
+      "b": {
+        "component": "M_right",
+        "terminal": "neg"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w11",
+      "a": {
+        "component": "BAT1",
+        "terminal": "pos"
+      },
+      "b": {
+        "component": "SW_POWER",
+        "terminal": "com"
+      },
+      "color": "#f0b64a",
+      "points": []
+    },
+    {
+      "id": "w12",
+      "a": {
+        "component": "SW_POWER",
+        "terminal": "l1"
+      },
+      "b": {
+        "component": "DRV1",
+        "terminal": "vm"
+      },
+      "color": "#f0b64a",
+      "points": []
+    },
+    {
+      "id": "w13",
+      "a": {
+        "component": "BAT1",
+        "terminal": "neg"
+      },
+      "b": {
+        "component": "DRV1",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w14",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys2"
+      },
+      "b": {
+        "component": "DRV1",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w15",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "b": {
+        "component": "BAT1",
+        "terminal": "neg"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w16",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys9"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w17",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys14"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w18",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys20"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w19",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys25"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w20",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys30"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w21",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys34"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w22",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys39"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys6"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w23",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys11"
+      },
+      "b": {
+        "component": "S_L",
+        "terminal": "out"
+      },
+      "color": "#45d483",
+      "points": []
+    },
+    {
+      "id": "w24",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys1"
+      },
+      "b": {
+        "component": "S_L",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w25",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys9"
+      },
+      "b": {
+        "component": "S_L",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w26",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys13"
+      },
+      "b": {
+        "component": "S_C",
+        "terminal": "out"
+      },
+      "color": "#45d483",
+      "points": []
+    },
+    {
+      "id": "w27",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys1"
+      },
+      "b": {
+        "component": "S_C",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w28",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys9"
+      },
+      "b": {
+        "component": "S_C",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w29",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys15"
+      },
+      "b": {
+        "component": "S_R",
+        "terminal": "out"
+      },
+      "color": "#45d483",
+      "points": []
+    },
+    {
+      "id": "w30",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys1"
+      },
+      "b": {
+        "component": "S_R",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w31",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys9"
+      },
+      "b": {
+        "component": "S_R",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w32",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys3"
+      },
+      "b": {
+        "component": "TCS1",
+        "terminal": "sda"
+      },
+      "color": "#b79cff",
+      "points": []
+    },
+    {
+      "id": "w33",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys5"
+      },
+      "b": {
+        "component": "TCS1",
+        "terminal": "scl"
+      },
+      "color": "#b79cff",
+      "points": []
+    },
+    {
+      "id": "w34",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys17"
+      },
+      "b": {
+        "component": "TCS1",
+        "terminal": "vcc"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w35",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys14"
+      },
+      "b": {
+        "component": "TCS1",
+        "terminal": "gnd"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w36",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys7"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "rs"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w37",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys20"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "rw"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w38",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys8"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "en"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w39",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys10"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "d4"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w40",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys29"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "d5"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w41",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys31"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "d6"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w42",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys33"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "d7"
+      },
+      "color": "#57c4ff",
+      "points": []
+    },
+    {
+      "id": "w43",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys4"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "vdd"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w44",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys20"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "vss"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w45",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys20"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "vo"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w46",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys4"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "a"
+      },
+      "color": "#e5534b",
+      "points": []
+    },
+    {
+      "id": "w47",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys20"
+      },
+      "b": {
+        "component": "LCD1",
+        "terminal": "k"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w48",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys37"
+      },
+      "b": {
+        "component": "BZ1",
+        "terminal": "pos"
+      },
+      "color": "#f0b64a",
+      "points": []
+    },
+    {
+      "id": "w49",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys34"
+      },
+      "b": {
+        "component": "BZ1",
+        "terminal": "neg"
+      },
+      "color": "#4b5563",
+      "points": []
+    },
+    {
+      "id": "w50",
+      "a": {
+        "component": "Pi",
+        "terminal": "phys40"
+      },
+      "b": {
+        "component": "LED1",
+        "terminal": "anode"
+      },
+      "color": "#45d483",
+      "points": []
+    },
+    {
+      "id": "w51",
+      "a": {
+        "component": "LED1",
+        "terminal": "cathode"
+      },
+      "b": {
+        "component": "R1",
+        "terminal": "a"
+      },
+      "color": "#45d483",
+      "points": []
+    },
+    {
+      "id": "w52",
+      "a": {
+        "component": "R1",
+        "terminal": "b"
+      },
+      "b": {
+        "component": "Pi",
+        "terminal": "phys39"
+      },
+      "color": "#4b5563",
+      "points": []
+    }
+  ],
+  "source": {
+    "files": {
+      "Makefile": "CC      ?= cc\nCFLAGS  ?= -O2 -g -Wall -Wextra -Wno-unused-parameter -Iinclude -I/wiringpi/include\nLDFLAGS ?= -pthread -lm\nBIN     := bin\nWPI     ?= /wiringpi/build/libwiringpi.a\nTARGETS := $(BIN)/motor_test $(BIN)/line_test $(BIN)/color_test $(BIN)/lcd_buzzer_test\n\n.PHONY: prg tests doc all clean\n\nprg: $(TARGETS)\n\n$(BIN):\n\tmkdir -p $(BIN)\n\n$(BIN)/%: src/%.c | $(BIN)\n\t$(CC) $(CFLAGS) -o $@ $< $(WPI) $(LDFLAGS)\n\ntests: prg\n\t@echo \"Diagnostic targets built. Replace with your own unit tests.\"\n\ndoc:\n\t@mkdir -p doc/html && echo \"PiBench preset: add Doxygen here\" > doc/html/index.html\n\nall: prg tests doc\n\nclean:\n\trm -rf $(BIN)\n",
+      "run.sh": "#!/usr/bin/env bash\n# Smart Robot bench launcher.\n#   ./run.sh            motor + sensor demonstration\n#   ./run.sh line       only print the three line sensors\n#   ./run.sh color      only print TCS3472 RGBC registers\n#   ./run.sh lcd        LCD + buzzer test\n#   ./run.sh team ...   run your own binary in bin/\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\nmode=\"${1:-motor}\"\ncase \"$mode\" in\n  motor) exec bin/motor_test ;;\n  line)  exec bin/line_test ;;\n  color) exec bin/color_test ;;\n  lcd)   exec bin/lcd_buzzer_test ;;\n  team)  shift; exec \"bin/$1\" \"${@:2}\" ;;\n  *)     echo \"unknown mode: $mode\" >&2; exit 2 ;;\nesac\n",
+      "include/robot_pins.h": "#ifndef ROBOT_PINS_H\n#define ROBOT_PINS_H\n/* wiringPi numbering (wpi).  Physical/BCM equivalents in comments. */\n#define PIN_ENA   1   /* BCM18, physical 12, hardware PWM */\n#define PIN_IN1   4   /* BCM23, physical 16 */\n#define PIN_IN2   5   /* BCM24, physical 18 */\n#define PIN_ENB  24   /* BCM19, physical 35, hardware PWM */\n#define PIN_IN3   6   /* BCM25, physical 22 */\n#define PIN_IN4   10  /* BCM8,  physical 24 */\n#define PIN_LINE_L 0  /* BCM17, physical 11 */\n#define PIN_LINE_C 2  /* BCM27, physical 13 */\n#define PIN_LINE_R 3  /* BCM22, physical 15 */\n#define PIN_LCD_RS 7  /* BCM4,  physical 7 */\n#define PIN_LCD_EN 15 /* BCM14, physical 8 */\n#define PIN_LCD_D4 16 /* BCM15, physical 10 */\n#define PIN_LCD_D5 21 /* BCM5,  physical 29 */\n#define PIN_LCD_D6 22 /* BCM6,  physical 31 */\n#define PIN_LCD_D7 23 /* BCM13, physical 33 */\n#define PIN_BUZZER 25 /* BCM26, physical 37 */\n#define PIN_LED    29 /* BCM21, physical 40 */\n#endif\n",
+      "src/motor_test.c": "/* Component test: L298N + two DC motors.\n * Drives forward, stops, turns right, stops.  It never follows a line. */\n#include <wiringPi.h>\n#include <stdio.h>\n#include \"robot_pins.h\"\n\nstatic void motors(int l, int r) {\n  digitalWrite(PIN_IN1, l > 0); digitalWrite(PIN_IN2, l < 0);\n  digitalWrite(PIN_IN3, r > 0); digitalWrite(PIN_IN4, r < 0);\n  pwmWrite(PIN_ENA, l ? 700 : 0);\n  pwmWrite(PIN_ENB, r ? 700 : 0);\n}\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  pinMode(PIN_ENA, PWM_OUTPUT); pinMode(PIN_ENB, PWM_OUTPUT);\n  int outs[] = {PIN_IN1, PIN_IN2, PIN_IN3, PIN_IN4, PIN_LED};\n  for (unsigned i = 0; i < sizeof(outs)/sizeof(outs[0]); i++) pinMode(outs[i], OUTPUT);\n  pwmSetMode(PWM_MODE_MS); pwmSetRange(1024); pwmSetClock(32);\n  digitalWrite(PIN_LED, HIGH);              /* actuators powered */\n  printf(\"motor test: forward\\n\"); fflush(stdout);\n  motors(1, 1); delay(1400); motors(0, 0); delay(250);\n  printf(\"motor test: pivot right\\n\"); fflush(stdout);\n  motors(1, -1); delay(650); motors(0, 0); delay(250);\n  printf(\"motor test: done\\n\");\n  return 0;\n}\n",
+      "src/line_test.c": "/* Component test: three TCRT5000 line sensors. */\n#include <wiringPi.h>\n#include <stdio.h>\n#include \"robot_pins.h\"\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  pinMode(PIN_LINE_L, INPUT); pinMode(PIN_LINE_C, INPUT); pinMode(PIN_LINE_R, INPUT);\n  for (int i = 0; i < 120; i++) {\n    printf(\"L=%d C=%d R=%d\\n\", digitalRead(PIN_LINE_L), digitalRead(PIN_LINE_C), digitalRead(PIN_LINE_R));\n    fflush(stdout);\n    delay(100);\n  }\n  return 0;\n}\n",
+      "src/color_test.c": "/* Component test: TCS3472 over I2C (address 0x29), RGBC registers. */\n#include <wiringPi.h>\n#include <wiringPiI2C.h>\n#include <stdio.h>\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  int fd = wiringPiI2CSetup(0x29);\n  if (fd < 0) { fprintf(stderr, \"TCS3472 not found\\n\"); return 1; }\n  int id = wiringPiI2CReadReg8(fd, 0x92);      /* command | ID */\n  printf(\"TCS3472 id=0x%02X\\n\", id);\n  wiringPiI2CWriteReg8(fd, 0x80, 0x03);        /* PON + AEN */\n  wiringPiI2CWriteReg8(fd, 0x81, 0xEB);        /* ATIME ~50 ms */\n  wiringPiI2CWriteReg8(fd, 0x8F, 0x01);        /* gain 4x */\n  for (int i = 0; i < 60; i++) {\n    delay(100);\n    int c = wiringPiI2CReadReg16(fd, 0x94);\n    int r = wiringPiI2CReadReg16(fd, 0x96);\n    int g = wiringPiI2CReadReg16(fd, 0x98);\n    int b = wiringPiI2CReadReg16(fd, 0x9A);\n    printf(\"C=%d R=%d G=%d B=%d\\n\", c, r, g, b);\n    fflush(stdout);\n  }\n  return 0;\n}\n",
+      "src/lcd_buzzer_test.c": "/* Component test: ST7066 parallel LCD (4-bit) + active buzzer.\n * Uses the datasheet command set directly, no external LCD library. */\n#include <wiringPi.h>\n#include <stdio.h>\n#include <string.h>\n#include \"robot_pins.h\"\n\nstatic void pulse(void) { digitalWrite(PIN_LCD_EN, 1); delayMicroseconds(2); digitalWrite(PIN_LCD_EN, 0); delayMicroseconds(50); }\nstatic void nibble(int rs, int v) {\n  digitalWrite(PIN_LCD_RS, rs);\n  digitalWrite(PIN_LCD_D4, (v >> 0) & 1);\n  digitalWrite(PIN_LCD_D5, (v >> 1) & 1);\n  digitalWrite(PIN_LCD_D6, (v >> 2) & 1);\n  digitalWrite(PIN_LCD_D7, (v >> 3) & 1);\n  pulse();\n}\nstatic void cmd(int c) { nibble(0, c >> 4); nibble(0, c & 0xF); delay(2); }\nstatic void putc16(char c) { nibble(1, ((unsigned char)c) >> 4); nibble(1, ((unsigned char)c) & 0xF); }\nstatic void text(const char *s) { while (*s) putc16(*s++); }\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  int pins[] = {PIN_LCD_RS, PIN_LCD_EN, PIN_LCD_D4, PIN_LCD_D5, PIN_LCD_D6, PIN_LCD_D7, PIN_BUZZER};\n  for (unsigned i = 0; i < sizeof(pins)/sizeof(pins[0]); i++) pinMode(pins[i], OUTPUT);\n  delay(50); nibble(0, 0x3); delay(5); nibble(0, 0x3); delay(1); nibble(0, 0x3);\n  nibble(0, 0x2);                       /* 4-bit mode */\n  cmd(0x28); cmd(0x0C); cmd(0x06); cmd(0x01); delay(5);\n  text(\"Smart Robot\"); cmd(0xC0); text(\"bench ready\");\n  printf(\"LCD written\\n\"); fflush(stdout);\n  for (int i = 0; i < 3; i++) { digitalWrite(PIN_BUZZER, 1); delay(120); digitalWrite(PIN_BUZZER, 0); delay(180); }\n  return 0;\n}\n",
+      "official.txt": "5\n6S\n8\n1-2\n1-6\n2-3\n2-7\n3-4\n4-5\n5-10\n6-7\n6-11\n7-8\n8-13\n9-10\n9-14\n10-15\n11-16\n11-12\n12-17\n12-13\n13-14\n14-19\n15-20\n16-21\n17-22\n18-19\n18-23\n19-20\n20-25\n21-22\n22-23\n23-24\n24-25\n11 3 30\n13 4 70\n18 1 15\n20 2 50\n22 3 50\n.\n",
+      "README.md": "# Smart Robot bench preset\n\nThis is a **hardware and simulation preset**, not the team's academic solution.\nIt contains the real robot wiring and small component diagnostics:\n\n| Source | Purpose |\n|---|---|\n| `src/motor_test.c` | L298N, both motors, PWM and direction |\n| `src/line_test.c` | three TCRT5000 line sensors |\n| `src/color_test.c` | TCS3472 RGBC registers over I2C |\n| `src/lcd_buzzer_test.c` | ST7066 parallel LCD and buzzer |\n| `official.txt` | the official 5\u00d75 example instance |\n\n`make prg` builds the diagnostics; `./run.sh line` runs one. Replace the\nsources with the team's real planner/driver and set **Project \u2192 Build & run**\nto `make prg` and `./run.sh team planner` (or your own Bash script).\n"
+    },
+    "active": "src/motor_test.c",
+    "build": {
+      "mode": "commands",
+      "build_command": "make prg",
+      "run_command": "./run.sh motor",
+      "args": [],
+      "stdin": "",
+      "workdir": ""
+    }
+  },
+  "sim": {
+    "vdd": 3.3,
+    "tick_ms": 1,
+    "settle_iterations": 3
+  },
+  "ui": {
+    "zoom": 1.0,
+    "pan": [
+      20,
+      20
+    ],
+    "sidebar_collapsed": false
+  },
+  "blocks": [],
+  "schematic": {
+    "components": {
+      "Pi": {
+        "x": 80,
+        "y": 80,
+        "rotation": 0
+      },
+      "DRV1": {
+        "x": 360,
+        "y": 80,
+        "rotation": 0
+      },
+      "M_left": {
+        "x": 600,
+        "y": 40,
+        "rotation": 0
+      },
+      "M_right": {
+        "x": 600,
+        "y": 210,
+        "rotation": 0
+      },
+      "S_L": {
+        "x": 100,
+        "y": 380,
+        "rotation": 0
+      },
+      "S_C": {
+        "x": 240,
+        "y": 380,
+        "rotation": 0
+      },
+      "S_R": {
+        "x": 380,
+        "y": 380,
+        "rotation": 0
+      },
+      "TCS1": {
+        "x": 520,
+        "y": 380,
+        "rotation": 0
+      },
+      "LCD1": {
+        "x": 700,
+        "y": 380,
+        "rotation": 0
+      },
+      "BAT1": {
+        "x": 60,
+        "y": 560,
+        "rotation": 0
+      },
+      "SW_POWER": {
+        "x": 240,
+        "y": 560,
+        "rotation": 0
+      },
+      "BZ1": {
+        "x": 380,
+        "y": 560,
+        "rotation": 0
+      },
+      "LED1": {
+        "x": 480,
+        "y": 560,
+        "rotation": 0
+      },
+      "R1": {
+        "x": 560,
+        "y": 560,
+        "rotation": 0
+      }
+    },
+    "wires": {},
+    "zoom": 0.85,
+    "pan": [
+      20,
+      20
+    ],
+    "net_labels": {}
+  },
+  "robot": {
+    "enabled": true,
+    "city": {
+      "width": 5,
+      "depot": 6,
+      "orientation": "S",
+      "capacity": 8,
+      "passages": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          8,
+          13
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          10,
+          15
+        ],
+        [
+          11,
+          16
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          12,
+          17
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          19
+        ],
+        [
+          15,
+          20
+        ],
+        [
+          16,
+          21
+        ],
+        [
+          17,
+          22
+        ],
+        [
+          18,
+          19
+        ],
+        [
+          18,
+          23
+        ],
+        [
+          19,
+          20
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          21,
+          22
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          23,
+          24
+        ],
+        [
+          24,
+          25
+        ]
+      ],
+      "banks": [
+        {
+          "cell": 11,
+          "volume": 3,
+          "amount": 30
+        },
+        {
+          "cell": 13,
+          "volume": 4,
+          "amount": 70
+        },
+        {
+          "cell": 18,
+          "volume": 1,
+          "amount": 15
+        },
+        {
+          "cell": 20,
+          "volume": 2,
+          "amount": 50
+        },
+        {
+          "cell": 22,
+          "volume": 3,
+          "amount": 50
+        }
+      ]
+    },
+    "left_motor": "M_left",
+    "right_motor": "M_right",
+    "line_sensors": [
+      {
+        "id": "L",
+        "component": "S_L",
+        "offset_mm": -60.0,
+        "forward_mm": 35.0,
+        "active_low": true,
+        "sensitivity_mm": 9.0
+      },
+      {
+        "id": "C",
+        "component": "S_C",
+        "offset_mm": 0.0,
+        "forward_mm": 35.0,
+        "active_low": true,
+        "sensitivity_mm": 9.0
+      },
+      {
+        "id": "R",
+        "component": "S_R",
+        "offset_mm": 60.0,
+        "forward_mm": 35.0,
+        "active_low": true,
+        "sensitivity_mm": 9.0
+      }
+    ],
+    "color_sensor": "TCS1",
+    "buzzer": "BZ1",
+    "lcd": "LCD1",
+    "actuator_switch": "SW_POWER",
+    "chassis": {
+      "wheel_diameter_mm": 65.0,
+      "wheelbase_mm": 120.0,
+      "max_speed_mps": 0.32,
+      "acceleration_mps2": 0.9,
+      "deceleration_mps2": 1.4,
+      "motor_asymmetry": 1.0,
+      "sensor_forward_mm": 35.0,
+      "sensor_span_mm": 60.0,
+      "line_width_mm": 18.0,
+      "cell_size_mm": 300.0,
+      "marker_radius_mm": 55.0
+    },
+    "profile": "deterministic",
+    "start_cell": 0,
+    "start_orientation": null,
+    "bank_color": [
+      42,
+      170,
+      85
+    ],
+    "depot_color": [
+      205,
+      45,
+      55
+    ],
+    "floor_color": [
+      236,
+      236,
+      231
+    ],
+    "line_color": [
+      22,
+      22,
+      24
+    ],
+    "max_mission_s": 180.0
+  }
+}

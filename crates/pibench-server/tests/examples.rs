@@ -36,11 +36,13 @@ fn every_example_is_valid_and_compiles() {
             "{} has no source",
             path.display()
         );
-        assert!(
-            p.source.files.contains_key("main.c"),
-            "{} has no main.c",
-            path.display()
-        );
+        if p.source.build.mode != "commands" {
+            assert!(
+                p.source.files.contains_key("main.c"),
+                "{} has no main.c",
+                path.display()
+            );
+        }
         let mut manifests = base_lib.manifests.clone();
         pibench_core::block::install_manifests(&p, &mut manifests);
         let nl = Netlist::build(&p, &manifests);

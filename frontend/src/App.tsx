@@ -8,6 +8,8 @@ import { SchematicCanvas } from "./canvas/SchematicCanvas";
 import { BlockEditor } from "./BlockEditor";
 import { ExportDialog } from "./ExportDialog";
 import { ExamplesDialog } from "./ExamplesDialog";
+import { RobotCanvas } from "./canvas/RobotCanvas";
+import { CityEditor } from "./CityEditor";
 import { Dock } from "./Dock";
 import { Inspector } from "./Inspector";
 import { Icon, Modal, Toasts } from "./ui";
@@ -61,11 +63,39 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
 
 function OpenDialog({ onClose }: { onClose: () => void }) {
   const projects = useStore((s) => s.projects);
+  const [repoUrl, setRepoUrl] = useState("");
+  const [branch, setBranch] = useState("");
+  const [cloning, setCloning] = useState(false);
+  const [cloneError, setCloneError] = useState<string | null>(null);
   useEffect(() => {
     void useStore.getState().refreshProjects();
   }, []);
   return (
     <Modal title="Open project" onClose={onClose} footer={<button className="btn" onClick={onClose}>Close</button>}>
+      <div className="insp-section" style={{ marginBottom: 10 }}>
+        <div className="section-title" style={{ marginBottom: 6 }}>Clone the team repository</div>
+        <div className="row">
+          <input className="input" placeholder="https://gitlab.insa-rouen.fr/clebail/gr8pirobot.git"
+            value={repoUrl} onChange={(e) => setRepoUrl(e.target.value)} style={{ flex: 1 }} />
+          <input className="input" placeholder="branch (optional)" value={branch}
+            onChange={(e) => setBranch(e.target.value)} style={{ width: 120 }} />
+          <button className="btn sm" disabled={cloning || !repoUrl.trim()} onClick={async () => {
+            setCloning(true); setCloneError(null);
+            try {
+              const res = await api.importRepo(repoUrl.trim(), branch.trim(), "");
+              useStore.getState().setProject(res.project);
+              useStore.getState().setToast({ kind: "success", message: `Imported ${res.meta.name}` });
+              await useStore.getState().refreshProjects();
+            } catch (e) {
+              setCloneError(String(e));
+            } finally { setCloning(false); }
+          }}>{cloning ? "Cloning…" : "Clone"}</button>
+        </div>
+        <div className="dim" style={{ fontSize: 10.5, marginTop: 5 }}>
+          Read-only local clone; no token is stored. Only GitLab HTTPS URLs are accepted.
+        </div>
+        {cloneError && <div className="robot-errors">{cloneError}</div>}
+      </div>
       <div className="modal-list">
         {projects.length === 0 && <div className="insp-empty">No saved projects yet.</div>}
         {projects.map((p) => (
@@ -164,7 +194,7 @@ export default function App() {
   const project = useStore((s) => s.project);
   const view = useStore((s) => s.view);
   const blockEditorId = useStore((s) => s.blockEditorId);
-  const [modal, setModal] = useState<null | "save" | "open" | "import" | "export" | "examples">(null);
+  const [modal, setModal] = useState<null | "save" | "open" | "import" | "export" | "examples" | "city">(null);
 
   useEffect(() => {
     void useStore.getState().boot();
@@ -268,7 +298,13 @@ export default function App() {
       <div className="main">
         <LibraryPanel />
         <div className="center">
-          {view === "schematic" ? <SchematicCanvas /> : <Canvas />}
+          {view === "schematic" ? (
+            <SchematicCanvas />
+          ) : view === "robot" ? (
+            <RobotCanvas onEditCity={() => setModal("city")} />
+          ) : (
+            <Canvas />
+          )}
           <Dock />
         </div>
         <Inspector />
@@ -279,6 +315,7 @@ export default function App() {
       {modal === "import" && <ImportDialog onClose={() => setModal(null)} />}
       {modal === "export" && <ExportDialog onClose={() => setModal(null)} />}
       {modal === "examples" && <ExamplesDialog onClose={() => setModal(null)} />}
+      {modal === "city" && <CityEditor onClose={() => setModal(null)} />}
       {blockEditorId && <BlockEditor blockId={blockEditorId} onClose={() => useStore.getState().closeBlockEditor()} />}
     </div>
   );

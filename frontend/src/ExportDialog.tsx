@@ -8,7 +8,9 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
   const view = useStore((s) => s.view);
   const selection = useStore((s) => s.selection);
   const [format, setFormat] = useState<"png" | "svg">("png");
-  const [target, setTarget] = useState<"breadboard" | "schematic">(view);
+  const [target, setTarget] = useState<"breadboard" | "schematic">(
+    view === "schematic" ? "schematic" : "breadboard"
+  );
   const [background, setBackground] = useState<"transparent" | "white">("white");
   const [scale, setScale] = useState(2);
   const [selectionOnly, setSelectionOnly] = useState(false);

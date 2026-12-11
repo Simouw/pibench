@@ -46,6 +46,8 @@ pub struct AppState {
     pub token: String,
     pub auth: bool,
     pub started: std::time::Instant,
+    /// Recent console lines, for headless diagnostics and the UI reconnect.
+    pub logs: Arc<Mutex<Vec<serde_json::Value>>>,
 }
 
 pub struct ServerHandle {
@@ -283,6 +285,25 @@ int main(void) {
     p
 }
 
+/// Fallback preset used when `examples/smart-robot` is not installed.
+/// The bundled example is richer; this still gives a working virtual robot.
+pub fn smart_robot_project() -> Project {
+    let mut p = default_project();
+    p.meta.name = "Smart Robot 2026–2027".into();
+    p.meta.description =
+        "Official convoyeur de fonds example with a differential-drive robot.".into();
+    p.meta.created = now_string();
+    p.meta.modified = now_string();
+    p.robot = Some(pibench_core::robot::RobotConfig::default());
+    p.source.files.clear();
+    p.source.files.insert(
+        "main.c".into(),
+        "/* Smart Robot preset: replace with your team's real sources. */\n#include <wiringPi.h>\n#include <stdio.h>\nint main(void){ if(wiringPiSetup()==-1) return 1; printf(\"Smart Robot bench ready\\n\"); return 0;}\n".into(),
+    );
+    p.source.active = "main.c".into();
+    p
+}
+
 /* ------------------------------------------------------------------ */
 /* startup                                                             */
 /* ------------------------------------------------------------------ */
@@ -431,6 +452,29 @@ pub async fn start_with(opts: Options) -> anyhow::Result<ServerHandle> {
     let runtime = Arc::new(Runtime::new(engine.clone(), bus.clone()));
     let token = new_token();
 
+    let logs = Arc::new(Mutex::new(Vec::<serde_json::Value>::new()));
+    let log_bus = bus.clone();
+    let log_ring = logs.clone();
+    tokio::spawn(async move {
+        let mut rx = log_bus.subscribe();
+        loop {
+            match rx.recv().await {
+                Ok(BusEvent::Log {
+                    stream,
+                    line,
+                    ts_us,
+                }) => {
+                    let mut l = log_ring.lock();
+                    l.push(serde_json::json!({"stream":stream,"line":line,"ts_us":ts_us}));
+                    if l.len() > 4000 {
+                        l.drain(0..1000);
+                    }
+                }
+                Ok(_) => {}
+                Err(_) => break,
+            }
+        }
+    });
     let state = AppState {
         engine,
         runtime,
@@ -441,6 +485,7 @@ pub async fn start_with(opts: Options) -> anyhow::Result<ServerHandle> {
         token: token.clone(),
         auth: opts.auth,
         started: std::time::Instant::now(),
+        logs,
     };
 
     let app = router(state.clone());
@@ -482,12 +527,19 @@ pub fn router(state: AppState) -> Router {
         .route("/projects/save", post(save_project_route))
         .route("/library", get(library_route))
         .route("/state", get(state_route))
+        .route("/logs", get(logs_route))
         .route("/status", get(status_route))
         .route("/run", post(run_route))
         .route("/stop", post(stop_route))
         .route("/interact", post(interact_route))
         .route("/measure", post(measure_route))
         .route("/uart", post(uart_route))
+        .route("/robot/control", post(robot_control_route))
+        .route("/robot/pose", post(robot_pose_route))
+        .route("/mission/instructions", post(mission_instructions_route))
+        .route("/city/parse", post(city_parse_route))
+        .route("/project/preset", post(project_preset_route))
+        .route("/project/import-repo", post(import_repo_route))
         .route("/lsp/status", get(lsp_status_route))
         .route("/export/source", get(export_source))
         .route("/export/report", get(export_report))
@@ -822,6 +874,10 @@ async fn delete_project_route(State(s): State<AppState>, Path(id): Path<String>)
 /* simulation control                                                  */
 /* ------------------------------------------------------------------ */
 
+async fn logs_route(State(s): State<AppState>) -> Json<Vec<serde_json::Value>> {
+    Json(s.logs.lock().clone())
+}
+
 async fn state_route(State(s): State<AppState>) -> Json<Snapshot> {
     Json((*s.engine.current()).clone())
 }
@@ -928,6 +984,312 @@ async fn interact_route(
 ) -> Json<serde_json::Value> {
     s.engine.interact(&req.component, &req.action, req.value);
     Json(serde_json::json!({ "ok": true }))
+}
+
+#[derive(Deserialize)]
+struct RobotControlReq {
+    action: String,
+    #[serde(default)]
+    value: Option<f64>,
+}
+
+async fn robot_control_route(
+    State(s): State<AppState>,
+    Json(req): Json<RobotControlReq>,
+) -> Json<serde_json::Value> {
+    s.engine.post(pibench_core::engine::Cmd::RobotControl {
+        action: req.action,
+        value: req.value,
+    });
+    Json(serde_json::json!({ "ok": true }))
+}
+
+#[derive(Deserialize)]
+struct RobotPoseReq {
+    x_mm: f64,
+    y_mm: f64,
+    heading_deg: f64,
+}
+
+async fn robot_pose_route(
+    State(s): State<AppState>,
+    Json(req): Json<RobotPoseReq>,
+) -> Json<serde_json::Value> {
+    s.engine.post(pibench_core::engine::Cmd::RobotPose {
+        x_mm: req.x_mm,
+        y_mm: req.y_mm,
+        heading_rad: req.heading_deg.to_radians(),
+    });
+    Json(serde_json::json!({ "ok": true }))
+}
+
+#[derive(Deserialize)]
+struct InstructionsReq {
+    text: String,
+}
+
+async fn mission_instructions_route(
+    State(s): State<AppState>,
+    Json(req): Json<InstructionsReq>,
+) -> Json<serde_json::Value> {
+    s.engine
+        .post(pibench_core::engine::Cmd::MissionInstructions(req.text));
+    Json(serde_json::json!({ "ok": true }))
+}
+
+#[derive(Deserialize)]
+struct CityParseReq {
+    text: String,
+}
+
+#[derive(Serialize)]
+struct CityParseReply {
+    ok: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    city: Option<pibench_core::city::City>,
+    errors: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    oracle: Option<pibench_core::city::OracleResult>,
+}
+
+async fn city_parse_route(Json(req): Json<CityParseReq>) -> Json<CityParseReply> {
+    match pibench_core::city::City::parse(&req.text) {
+        Ok(city) => {
+            let oracle = pibench_core::city::oracle_city(&city);
+            Json(CityParseReply {
+                ok: true,
+                city: Some(city),
+                errors: Vec::new(),
+                oracle: Some(oracle),
+            })
+        }
+        Err(errors) => Json(CityParseReply {
+            ok: false,
+            city: None,
+            errors: errors.iter().map(|e| e.to_string()).collect(),
+            oracle: None,
+        }),
+    }
+}
+
+#[derive(Deserialize)]
+struct PresetReq {
+    preset: String,
+}
+
+async fn project_preset_route(State(s): State<AppState>, Json(req): Json<PresetReq>) -> Response {
+    if req.preset != "smart-robot" {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": "unknown preset" })),
+        )
+            .into_response();
+    }
+    if let Some(dir) = examples_dir() {
+        let p = dir.join("smart-robot").join("project.json");
+        if let Ok(bytes) = std::fs::read(&p) {
+            if let Ok(project) = serde_json::from_slice::<Project>(&bytes) {
+                *s.project.lock() = project.clone();
+                s.engine.set_project(project.clone());
+                return Json(project).into_response();
+            }
+        }
+    }
+    let project = smart_robot_project();
+    *s.project.lock() = project.clone();
+    s.engine.set_project(project.clone());
+    Json(project).into_response()
+}
+
+/* -- import a real Git repository (read-only clone) ------------------ */
+
+#[derive(Deserialize)]
+struct ImportRepoReq {
+    url: String,
+    #[serde(default)]
+    branch: String,
+    #[serde(default)]
+    name: String,
+}
+
+fn repo_file_ok(path: &str) -> bool {
+    if path.len() > 240
+        || path.starts_with('/')
+        || path.contains("..")
+        || path.contains("\\")
+        || path.split('/').any(|p| p.is_empty() || p.starts_with('.'))
+    {
+        return false;
+    }
+    let lower = path.to_ascii_lowercase();
+    let ext_ok = [
+        "c", "cc", "cpp", "cxx", "h", "hpp", "hxx", "txt", "md", "sh", "bash", "mk", "json",
+        "yaml", "yml", "ini", "cfg", "ld", "s", "py", "cmake", "in", "conf", "toml",
+    ]
+    .iter()
+    .any(|e| lower.ends_with(&format!(".{e}")));
+    let name = path.rsplit('/').next().unwrap_or(path);
+    ext_ok
+        || matches!(
+            name,
+            "Makefile" | "makefile" | "GNUmakefile" | "README" | "LICENSE" | "NOTICE"
+        )
+}
+
+async fn import_repo_route(State(s): State<AppState>, Json(req): Json<ImportRepoReq>) -> Response {
+    let url = req.url.trim().trim_end_matches(".git").to_string() + ".git";
+    if !(url.starts_with("https://gitlab.insa-rouen.fr/") || url.starts_with("https://gitlab.com/"))
+    {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({
+                "error": "only https://gitlab.insa-rouen.fr/ and https://gitlab.com/ repositories can be cloned"
+            })),
+        )
+            .into_response();
+    }
+    let name = if req.name.trim().is_empty() {
+        url.trim_end_matches(".git")
+            .rsplit('/')
+            .next()
+            .unwrap_or("team-repository")
+            .to_string()
+    } else {
+        req.name.trim().to_string()
+    };
+    let id = slugify(&name);
+    let dest = s.data_dir.join("clones").join(&id);
+    let _ = std::fs::remove_dir_all(&dest);
+    if let Some(parent) = dest.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let mut cmd = std::process::Command::new("git");
+    cmd.arg("clone").arg("--depth").arg("1");
+    if !req.branch.trim().is_empty() {
+        cmd.arg("--branch").arg(req.branch.trim());
+    }
+    cmd.arg(&url).arg(&dest);
+    let output = match cmd.output() {
+        Ok(o) => o,
+        Err(e) => {
+            return (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({ "error": format!("cannot run git: {e}") })),
+            )
+                .into_response()
+        }
+    };
+    if !output.status.success() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({
+                "error": String::from_utf8_lossy(&output.stderr).to_string()
+            })),
+        )
+            .into_response();
+    }
+    let mut files = BTreeMap::new();
+    let mut total = 0usize;
+    fn walk(root: &FsPath, dir: &FsPath, files: &mut BTreeMap<String, String>, total: &mut usize) {
+        let Ok(rd) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for e in rd.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                walk(root, &p, files, total);
+                continue;
+            }
+            if *total >= 400 {
+                return;
+            }
+            let rel = p
+                .strip_prefix(root)
+                .map(|x| x.to_string_lossy().replace('\\', "/"))
+                .unwrap_or_default();
+            if !repo_file_ok(&rel) {
+                continue;
+            }
+            let Ok(bytes) = std::fs::read(&p) else {
+                continue;
+            };
+            if bytes.len() > 2 * 1024 * 1024 || bytes.contains(&0) {
+                continue;
+            }
+            if let Ok(text) = String::from_utf8(bytes) {
+                *total += 1;
+                files.insert(rel, text);
+            }
+        }
+    }
+    walk(&dest, &dest, &mut files, &mut total);
+    if files.is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({
+                "error": "the repository was cloned but contains no readable source files"
+            })),
+        )
+            .into_response();
+    }
+    let makefile = files
+        .keys()
+        .find(|k| {
+            matches!(
+                k.rsplit('/').next(),
+                Some("Makefile") | Some("makefile") | Some("GNUmakefile")
+            )
+        })
+        .cloned();
+    let has_makefile = makefile.is_some();
+    let makefile_dir = makefile
+        .as_ref()
+        .and_then(|k| k.rsplit_once('/').map(|(d, _)| d.to_string()))
+        .unwrap_or_default();
+    let mut project = Project::default();
+    project.meta.name = name;
+    project.meta.description = format!("Imported from {url}");
+    project.meta.created = now_string();
+    project.meta.modified = now_string();
+    project.source.files = files;
+    project.source.active = project
+        .source
+        .files
+        .keys()
+        .find(|k| k.ends_with(".c"))
+        .cloned()
+        .unwrap_or_default();
+    project.source.build.mode = "commands".into();
+    project.source.build.build_command = if has_makefile {
+        "make prg".into()
+    } else {
+        String::new()
+    };
+    project.source.build.workdir = makefile_dir;
+    project.source.build.run_command = String::new();
+    let meta = ProjectMeta {
+        id: id.clone(),
+        name: project.meta.name.clone(),
+        description: project.meta.description.clone(),
+        modified: now_string(),
+        components: 0,
+        bytes: project.source.files.values().map(|v| v.len() as u64).sum(),
+    };
+    let dir = projects_dir(&s.data_dir).join(&id);
+    if let Err(e) = std::fs::create_dir_all(&dir) {
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({ "error": format!("cannot save project: {e}") })),
+        )
+            .into_response();
+    }
+    let _ = std::fs::write(
+        dir.join("project.json"),
+        serde_json::to_vec_pretty(&project).unwrap_or_default(),
+    );
+    *s.project.lock() = project.clone();
+    s.engine.set_project(project.clone());
+    Json(serde_json::json!({ "ok": true, "project": project, "meta": meta })).into_response()
 }
 
 /* ------------------------------------------------------------------ */
