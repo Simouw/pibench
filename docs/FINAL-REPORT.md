@@ -330,7 +330,7 @@ The final commit series on `main` (oldest first):
 The branch was pushed to `gitlab.com/simolorotor/pibench` (remote `gitlab`).
 
 The baseline commit reported 87 Rust tests and 34 browser checks; the final tree
-reports 156 Rust tests and 62 browser checks.
+reports 157 Rust tests and 62 browser checks.
 
 ## 11. Philosophy
 
