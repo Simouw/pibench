@@ -1185,6 +1185,12 @@ impl MissionMonitor {
         }
         self.finished = true;
         self.last_ms = elapsed_ms;
+        if self.instructions.is_empty() && self.parse_errors.is_empty() {
+            // A component diagnostic (motor/line/colour/LCD test) is not a
+            // mission.  Do not invent return-to-depot or missing-collection
+            // failures when no planner stream was requested.
+            return;
+        }
         for expected in self.expected_collections.clone() {
             if !self.collections.iter().any(|c| c.cell == expected) {
                 self.missed_collections.push(expected);
@@ -1227,17 +1233,23 @@ impl MissionMonitor {
             .unwrap_or(0)
             .saturating_sub(self.first_instruction_ms.unwrap_or(self.started_ms));
         let route = self.route.clone();
-        let status = if self.parse_errors.is_empty() && self.errors.is_empty() {
+        let status = if self.instructions.is_empty() && self.parse_errors.is_empty() {
+            if self.finished {
+                "not_applicable"
+            } else {
+                "waiting_for_planner"
+            }
+        } else if self.parse_errors.is_empty() && self.errors.is_empty() {
             if self.returned_to_depot && self.finished_at_depot {
                 if amount == oracle.max_amount {
                     "success"
                 } else {
                     "suboptimal"
                 }
-            } else if !self.instructions.is_empty() {
+            } else if !self.finished {
                 "running"
             } else {
-                "waiting_for_planner"
+                "failed"
             }
         } else {
             "failed"
@@ -1467,6 +1479,7 @@ mod tests {
         let city = w.city.clone();
         let (cell, heading) = (w.pose.cell, w.pose.heading);
         w.mission_mut().begin(&city, cell, heading, 0);
+        w.set_instructions("AV\nCOL\n.\n", 10);
         w.set_pose(150.0, 750.0, std::f64::consts::FRAC_PI_2);
         w.set_beep(true, 100);
         w.set_beep(false, 150);

@@ -254,7 +254,14 @@ Recommended shared files:
 * regression scenarios (projects plus expected mission results);
 * the team's real `programmes/` tree.
 
-## 12. Assumptions that still need bench validation
+## 12. Headless / CI run
+
+`./scripts/robot-headless.sh motor` starts a local `pibenchd`, loads the preset,
+compiles and runs the diagnostic and prints the pose, line readings, surface,
+LCD first line, mission state and oracle.  `line`, `color` and `lcd` are also
+accepted.  This is the same server used by the desktop app, with no browser.
+
+## 13. Assumptions that still need bench validation
 
 * The L298N datasheet was **not** present in the inspected repository.  The
   model uses the standard ST L298N functional behaviour (dual bridge, enable

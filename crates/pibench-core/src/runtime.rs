@@ -1556,7 +1556,7 @@ fn run_worker(
                             lines.push(t.to_string());
                         }
                     }
-                    if lines.is_empty() {
+                    if lines.is_empty() || !lines.iter().any(|l| l != ".") {
                         continue;
                     }
                     let terminated = lines.iter().any(|l| l == ".");

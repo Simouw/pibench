@@ -275,7 +275,8 @@ curl -X POST localhost:PORT/api/run -H 'content-type: application/json' -d '{}'
 ```
 
 The preset's default run command is `./run.sh motor`; `./run.sh line`,
-`./run.sh color` and `./run.sh lcd` exercise the other subsystems.
+`./run.sh color` and `./run.sh lcd` exercise the other subsystems.  For CI use
+`./scripts/robot-headless.sh line|color|motor|lcd`.
 
 Tests:
 
