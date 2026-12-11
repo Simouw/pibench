@@ -1449,4 +1449,54 @@ mod tests {
         assert_eq!(a.pose.x_mm, b.pose.x_mm);
         assert_eq!(a.pose.y_mm, b.pose.y_mm);
     }
+
+    #[test]
+    fn duplicate_capacity_and_missing_return_are_reported() {
+        let mut cfg = RobotConfig::default();
+        cfg.city.capacity = 2; // bank 11 alone has volume 3
+        let mut w = World::new(cfg);
+        let city = w.city.clone();
+        let (cell, heading) = (w.pose.cell, w.pose.heading);
+        w.mission_mut().begin(&city, cell, heading, 0);
+        w.set_pose(150.0, 750.0, std::f64::consts::FRAC_PI_2);
+        w.set_beep(true, 100);
+        w.set_beep(false, 150);
+        w.set_beep(true, 200);
+        let rep = w.mission().report(&city);
+        assert!(rep.errors.iter().any(|e| e.contains("collected twice")));
+        assert!(rep.errors.iter().any(|e| e.contains("capacity exceeded")));
+        let city2 = w.city.clone();
+        let cell = w.pose.cell;
+        let wheels = w.wheels.clone();
+        w.mission_mut().finish(&city2, cell, &wheels, 300);
+        let rep = w.mission().report(&city2);
+        assert!(rep.errors.iter().any(|e| e.contains("instead of the depot")));
+    }
+
+    #[test]
+    fn wrong_start_and_invalid_instructions_are_reported() {
+        let mut w = World::new(RobotConfig::default());
+        let city = w.city.clone();
+        let cell = w.pose.cell;
+        w.mission_mut().begin(&city, cell, Orientation::E, 0);
+        w.set_instructions("AV\nXX\n.\n", 10);
+        let rep = w.mission().report(&city);
+        assert!(rep.errors.iter().any(|e| e.contains("expected depot")));
+        assert!(rep.errors.iter().any(|e| e.contains("not AV")));
+        assert_eq!(rep.status, "failed");
+    }
+
+    #[test]
+    fn line_loss_fault_can_be_removed_to_reacquire_the_line() {
+        let mut w = world();
+        w.set_pose(150.0, 600.0, std::f64::consts::FRAC_PI_2);
+        let on_line = |w: &World| w.line_sensors.iter().find(|s| s.id == "C").unwrap().on_line;
+        assert!(on_line(&w));
+        w.faults.line_loss = true;
+        w.update_sensors();
+        assert!(!on_line(&w));
+        w.faults.line_loss = false;
+        w.update_sensors();
+        assert!(on_line(&w));
+    }
 }
