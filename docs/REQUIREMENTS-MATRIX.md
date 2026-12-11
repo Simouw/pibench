@@ -43,7 +43,7 @@ test.
 | B9 | LEDs | Implemented (existing model) | `led`, actuator LED in preset | — |
 | B10 | Switches | Implemented | `toggle-switch`; `SW_POWER`; power-cut test | — |
 | B11 | Power supplies and actuator isolation | Implemented | battery → switch → L298N VM; Pi 5 V logic; common ground | Battery chemistry/voltage assumed 6 V |
-| B12 | Configurable sensor positions/orientation/polarity/sensitivity/timing | Implemented | `robot.line_sensors`, `chassis`, `FaultConfig`, latency | Calibrate on chassis |
+| B12 | Configurable sensor positions/orientation/polarity/sensitivity/timing | Implemented | `robot.line_sensors` (offset, forward, rotation, active-low, sensitivity), `chassis`, latency | Calibrate on chassis |
 | B13 | Schematic complete with power/ground | Implemented | 52 wires, common ground, battery/switch; diagnostics empty | — |
 | B14 | Actuator switch stops actuators but not Pi | Implemented | circuit switch + robot power gate; `robot_hardware` | — |
 | B15 | Component states connected to physics, not decoration | Implemented | motor voltage → pose; sensors sample world; TCS register file | — |
