@@ -23,7 +23,14 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 
 ## What is in this release
 
-* **109 placeable components / 88 simulated models**: passives, diodes,
+* **Robotics bench for the PI Smart Robot 2026–2027 project**: official city
+  format, visual city editor, differential-drive world, L298N + two motors,
+  three TCRT5000 line sensors, TCS3472 colour sensor, ST7066 parallel LCD,
+  buzzer, actuator power switch, mission evaluator, oracle, fault injection and
+  a real `make` + Bash planner→driver pipeline.  See
+  [docs/SMART-ROBOT.md](docs/SMART-ROBOT.md) and
+  [docs/ROBOTICS.md](docs/ROBOTICS.md).
+* **113 placeable components / 91 simulated models**: passives, diodes,
   transistors, op-amps, regulators, relays, motors, servos, steppers, sensors
   including the DS18B20, logic gates, flip-flops, counters, registers,
   encoders/decoders, adders, an ALU, seven-segment and LCD/OLED/TM1638
@@ -55,9 +62,10 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 * **Instruments**: DMM (V/A/Ω/continuity/diode/power), oscilloscope with
   trigger/single/cursors/measurements/CSV, logic analyser with SPI/I2C/UART
   decoding.
-* **29 built-in examples** organised as GPIO, PWM/motors, analog, digital,
-  1-Wire/sensors, displays/ADC, multithreading and blocks.  The filterable
-  Examples browser opens any project for immediate editing and running.
+* **30 built-in examples** organised as GPIO, PWM/motors, analog, digital,
+  1-Wire/sensors, displays/ADC, robotics, multithreading and blocks.  The
+  filterable Examples browser opens any project for immediate editing and
+  running.
 * **Real reusable blocks** with a dedicated block editor: create from a
   selection, open and edit definitions, expose/name/reorder/direction external
   pins, duplicate, import/export, navigate nested definitions, and safely
@@ -66,8 +74,8 @@ Windows needs a GCC toolchain for student programs (MSYS2 MinGW-w64); see
 Verified in this tree:
 
 ```
-131 Rust tests                0 failures
-55 browser acceptance checks  0 failures
+156 Rust tests                0 failures
+62 browser acceptance checks  0 failures
 ./scripts/test-all.sh         ALL CHECKS PASSED
 ```
 
@@ -187,9 +195,32 @@ edit its definition without detaching it.  The block editor has its own
 navigation breadcrumb, external-pin editor, undo/redo, duplication, import and
 export.
 
+## Smart Robot 2026–2027
+
+![Smart Robot bench](docs/screenshots/smart-robot.png)
+
+Open **Examples → Robotics — Smart Robot**.  The preset contains the official
+five-by-five instance, the reference L298N/TCRT5000/TCS3472/ST7066 wiring, a
+differential chassis and four open-loop hardware diagnostics.  The **Robot**
+tab shows pose, motors, PWM, line footprints, RGBC colour, LCD, buzzer, current
+instruction, mission progress and an independent optimal-amount oracle.  The
+city editor parses and exports the exact official text format.
+
+Real Makefile/script projects run through **Project → Build & run → Commands**:
+`make prg`, multiple C files, headers, pthreads, pipes, stdin/stdout and a Bash
+`planner | driver` pipeline are executed as real processes in the sandbox.  A
+small stdout observer records the planner's `AV/TG/TD/COL/.` stream without
+changing it, so the evaluator can compare intended instructions with the
+robot's physical path.
+
+See [docs/SMART-ROBOT.md](docs/SMART-ROBOT.md) for onboarding,
+[docs/ROBOTICS.md](docs/ROBOTICS.md) for the engine and
+[docs/REQUIREMENTS-MATRIX.md](docs/REQUIREMENTS-MATRIX.md) for the complete
+requirement audit.
+
 ## Examples
 
-Twenty-nine ready-to-run practicals, each with a standalone `main.c` and a
+Thirty ready-to-run practicals, each with a standalone `main.c` and a
 project.  TP6 is split into five steps; see [docs/TP6.md](docs/TP6.md).
 
 | Example | Demonstrates |
@@ -223,6 +254,7 @@ project.  TP6 is split into five steps; see [docs/TP6.md](docs/TP6.md).
 | [tp6-pt3-photoresistor](examples/tp6-pt3-photoresistor) | TP6 pt 3 ADC photoresistor |
 | [tp6-pt4-reactive-runner](examples/tp6-pt4-reactive-runner) | TP6 pt 4 reactive runner |
 | [tp6-pt5-four-digit-runner](examples/tp6-pt5-four-digit-runner) | TP6 pt 5 four-digit reactive runner |
+| [smart-robot](examples/smart-robot) | PI Smart Robot 2026–2027 hardware, city and mission bench |
 
 ![Dual motor practical](docs/screenshots/dual-motor.png)
 
@@ -251,7 +283,7 @@ actuators, protocol peripherals, power symbols, breadboards and the Raspberry Pi
 
 **Not included** — DHT11/22, HX711, WS2812B, LED matrices, TM1637, NE555,
 energy integration/battery autonomy, Python/GDB, physical GPIO, SSH/SFTP,
-remote deployment, robotics or 2D/3D mechanical simulation.  The electrical
+remote deployment, full 3D mechanical simulation or tyre/contact physics.  The electrical
 model and its approximations are documented in
 [docs/SIMULATION.md](docs/SIMULATION.md); every limitation is listed in
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md).

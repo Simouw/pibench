@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.2.0 — 2026-12-11
+
+### Added
+
+* Smart Robot 2026–2027 bench: official city parser/export/editor, independent
+  knapsack oracle, top-down differential-drive world, mission evaluator,
+  deterministic/realistic profiles and fault injection.
+* L298N, TCRT5000, TCS3472 and ST7066 parallel LCD models (Vishay/TAOS
+  datasheets; L298N standard-module behaviour is explicitly marked for bench
+  validation).
+* Makefile/Bash command workflow: recursive project trees, `make prg`,
+  planner→driver pipes, stdin, arguments, multiple processes and an
+  `LD_PRELOAD` stdout observer for the instruction stream.
+* Robot tab with map, trajectory, sensor footprints, LCD/buzzer/colour
+  telemetry, pause/step/reset/speed, manual repositioning and fault controls.
+* City editor (visual + official text), team GitLab clone, preset loader and
+  four open-loop hardware diagnostics.
+* Robotics acceptance tests: city/oracle, world physics, L298N/power/line/TCS,
+  physical official example, compiled C mission, Makefile pipeline and browser
+  Robot-view checks.
+* `docs/SMART-ROBOT.md`, `docs/ROBOTICS.md`, `docs/REQUIREMENTS-MATRIX.md` and
+  the final engineering report.
+
+### Changed
+
+* `Project.source` carries an explicit `build` configuration (auto or
+  commands).  Existing projects default to `auto`.
+* Auto compilation now supports nested source/header directories and up to 256
+  files of 1 MiB.
+* The project `robot` field is optional; electronics-only projects are
+  unaffected.
+* Mission times report planning, execution and total separately and are
+  labelled as simulated real-time pacing.
+
 ## 1.1.1 — 2026-12-07
 
 ### Changed

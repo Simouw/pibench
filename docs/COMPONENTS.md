@@ -148,3 +148,15 @@ transistors, op-amps/comparators, logic gates, generic ICs/modules, the
 Raspberry Pi header, power/ground symbols and custom blocks.  Pins are keyed by
 the same terminal ids as the netlist, so symbol pin mappings cannot drift from
 the electrical part.
+
+## Smart Robot additions
+
+| Id | Model | Purpose |
+|---|---|---|
+| `l298n` | `l298n` | L298N dual H-bridge module (ENA/IN1/IN2, ENB/IN3/IN4, VM, 5 V, GND) |
+| `tcrt5000` | `tcrt5000` | Vishay TCRT5000 reflective line sensor, active-low digital output |
+| `tcs3472` | `tcs3472` | TAOS TCS3472 I2C RGB+clear sensor, 16-bit RGBC registers |
+| `lcd1602-pp` | `lcd1602-pp` | Vishay LCD-016N002B-CFH-ET / ST7066 parallel 16×2 LCD |
+
+The Smart Robot preset pairs them with the existing `dc-motor`, `buzzer-active`,
+`led-5mm-green`, `toggle-switch`, `resistor` and `battery-4xaaa` models.

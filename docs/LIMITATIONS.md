@@ -125,3 +125,18 @@ a diagnostic; it is never silently replaced with a successful result.
 * The Tauri bundle needs the resource layout in INSTALL.md; the supported
   deployment is `scripts/install.sh` / release bundles.
 * Imported parts are session-local until written into the component library.
+
+## Robotics limitations (added with the Smart Robot bench)
+
+* The 2D world is graph/centre-line based; there is no tyre, suspension or
+  collision model.  Slip is a configured differential-speed perturbation.
+* The L298N model is standard-module behaviour because no L298N datasheet was
+  present in the inspected team branches.  Measure the real module.
+* The actuator battery is a 6 V 4×AAA placeholder; the specification does not
+  state chemistry or voltage.
+* TCS3472 optical response is a linear RGB mapping, not a spectral model.
+* ST7066 setup/hold timing is behavioural; the command set and DDRAM are real.
+* All absolute distances/speeds need chassis calibration (wheel diameter,
+  wheelbase, sensor offsets, motor asymmetry, line threshold).
+* Mission times are real-time-paced simulated values, not hardware ranking
+  measurements.
