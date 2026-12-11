@@ -30,8 +30,8 @@ use std::time::{Duration, Instant};
 
 pub const SBX_MEM_BYTES: u64 = 2u64 << 30;
 const BUILD_TIMEOUT: Duration = Duration::from_secs(120);
-const MAX_FILES: usize = 32;
-const MAX_FILE_BYTES: usize = 512 * 1024;
+const MAX_FILES: usize = 256;
+const MAX_FILE_BYTES: usize = 1024 * 1024;
 
 /* ------------------------------------------------------------------ */
 /* paths                                                               */
@@ -122,6 +122,8 @@ impl Session {
         std::fs::create_dir_all(root.join("src"))?;
         std::fs::create_dir_all(root.join("build"))?;
         std::fs::create_dir_all(root.join("run"))?;
+        std::fs::create_dir_all(root.join("project"))?;
+        std::fs::create_dir_all(root.join(".pibench"))?;
         std::fs::create_dir_all(root.join("sys/bus/w1/devices"))?;
         Ok(Self { root })
     }
@@ -130,6 +132,12 @@ impl Session {
     }
     fn build(&self) -> PathBuf {
         self.root.join("build")
+    }
+    fn project(&self) -> PathBuf {
+        self.root.join("project")
+    }
+    fn trace(&self) -> PathBuf {
+        self.root.join(".pibench")
     }
     fn run(&self) -> PathBuf {
         self.root.join("run")
@@ -503,33 +511,48 @@ fn kill_group(pid: i32, sig: i32) {
 /* build                                                               */
 /* ------------------------------------------------------------------ */
 
+/// Accept a relative project path (including subdirectories) without ever
+/// allowing escapes from the session directory.  Real student repositories use
+/// `src/`, `include/`, `lib/`, `bin/`, Makefiles and Bash scripts.
 fn safe_source_name(name: &str) -> Option<String> {
-    if name.is_empty() || name.len() > 96 {
+    if name.is_empty() || name.len() > 240 || name.starts_with('/') || name.contains('\\') {
         return None;
     }
-    if name.starts_with('.') || name.contains('/') || name.contains('\\') || name.contains("..") {
+    let mut parts: Vec<&str> = Vec::new();
+    for part in name.split('/') {
+        if part.is_empty() || part == "." || part == ".." || part.len() > 96 {
+            return None;
+        }
+        if part.starts_with('.') {
+            // git metadata and editor droppings are not project sources
+            return None;
+        }
+        if !part
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '+'))
+        {
+            return None;
+        }
+        parts.push(part);
+    }
+    let base = *parts.last()?;
+    let lower = base.to_ascii_lowercase();
+    let allowed_ext = [
+        "c", "cc", "cpp", "cxx", "h", "hpp", "hxx", "txt", "md", "sh", "bash", "mk", "json",
+        "yaml", "yml", "ini", "cfg", "ld", "s", "py", "cmake", "in", "conf", "toml",
+    ];
+    let no_ext_ok = matches!(
+        base,
+        "Makefile" | "makefile" | "GNUmakefile" | "README" | "LICENSE" | "NOTICE"
+    );
+    let ext_ok = lower
+        .rsplit_once('.')
+        .map(|(_, e)| allowed_ext.contains(&e))
+        .unwrap_or(false);
+    if !(no_ext_ok || ext_ok) {
         return None;
     }
-    if !name
-        .chars()
-        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
-    {
-        return None;
-    }
-    let lower = name.to_ascii_lowercase();
-    if lower.ends_with(".c")
-        || lower.ends_with(".cc")
-        || lower.ends_with(".cpp")
-        || lower.ends_with(".cxx")
-        || lower.ends_with(".h")
-        || lower.ends_with(".hpp")
-        || lower.ends_with(".txt")
-        || lower.ends_with(".md")
-    {
-        Some(name.to_string())
-    } else {
-        None
-    }
+    Some(parts.join("/"))
 }
 
 fn parse_diagnostics(stderr: &str) -> Vec<BuildDiagnostic> {
@@ -585,32 +608,25 @@ fn run_compile(
     wiringpi: &Path,
     sandbox: bool,
     stop: &AtomicBool,
+    project: &Project,
 ) -> BuildOutput {
     let started = Instant::now();
     let mut out = BuildOutput::default();
+    if project.source.build.mode == "commands" {
+        return run_commands_build(session, wiringpi, sandbox, stop, project, started);
+    }
     let src = session.src();
     let build = session.build();
 
-    let entries = match std::fs::read_dir(&src) {
-        Ok(e) => e,
-        Err(e) => {
-            out.stderr = format!("cannot read source directory: {e}");
-            return out;
-        }
-    };
     let mut sources: Vec<String> = Vec::new();
-    for entry in entries.flatten() {
-        let name = entry.file_name().to_string_lossy().to_string();
-        let lower = name.to_ascii_lowercase();
-        if lower.ends_with(".c")
-            || lower.ends_with(".cc")
-            || lower.ends_with(".cpp")
-            || lower.ends_with(".cxx")
-        {
-            sources.push(name);
-        }
-    }
+    collect_sources(&src, "", &mut sources);
     sources.sort();
+    // Header directories become include paths, so src/foo/bar.h is reachable
+    // as #include "foo/bar.h" and #include "bar.h".
+    let mut include_dirs: Vec<String> = vec![String::new()];
+    collect_include_dirs(&src, "", &mut include_dirs);
+    include_dirs.sort();
+    include_dirs.dedup();
     if sources.is_empty() {
         out.stderr = "No C or C++ source files in the project.".to_string();
         return out;
@@ -623,19 +639,45 @@ fn run_compile(
     let mut objects: Vec<String> = Vec::new();
     let mut log = String::new();
     let mut failed = false;
-    for name in &sources {
+    for (idx, name) in sources.iter().enumerate() {
         let is_cpp = {
             let l = name.to_ascii_lowercase();
             l.ends_with(".cc") || l.ends_with(".cpp") || l.ends_with(".cxx")
         };
-        let obj = format!("{}.o", name.rsplit_once('.').map(|x| x.0).unwrap_or(name));
+        let obj = format!("pibench-{idx}.o");
         let compiler = if is_cpp { cxx_compiler() } else { c_compiler() };
         let std = if is_cpp { "-std=gnu++17" } else { "-std=gnu11" };
-        let inc = if sandbox {
+        let mut args: Vec<String> = vec![
+            std.into(),
+            "-O2".into(),
+            "-g".into(),
+            "-Wall".into(),
+            "-Wextra".into(),
+            "-Wno-unused-parameter".into(),
+            "-fno-strict-aliasing".into(),
+        ];
+        let wp_inc = if sandbox {
             "/wiringpi/include".to_string()
         } else {
             wiringpi.join("include").to_string_lossy().to_string()
         };
+        args.push("-I".into());
+        args.push(wp_inc);
+        for dir in &include_dirs {
+            let inc = if sandbox {
+                if dir.is_empty() {
+                    "/work/src".to_string()
+                } else {
+                    format!("/work/src/{dir}")
+                }
+            } else if dir.is_empty() {
+                src.to_string_lossy().to_string()
+            } else {
+                src.join(dir).to_string_lossy().to_string()
+            };
+            args.push("-I".into());
+            args.push(inc);
+        }
         let src_path = if sandbox {
             format!("/work/src/{name}")
         } else {
@@ -646,21 +688,10 @@ fn run_compile(
         } else {
             build.join(&obj).to_string_lossy().to_string()
         };
-        let args = [
-            std,
-            "-O2",
-            "-g",
-            "-Wall",
-            "-Wextra",
-            "-Wno-unused-parameter",
-            "-fno-strict-aliasing",
-            "-I",
-            inc.as_str(),
-            "-c",
-            src_path.as_str(),
-            "-o",
-            obj_path.as_str(),
-        ];
+        args.push("-c".into());
+        args.push(src_path);
+        args.push("-o".into());
+        args.push(obj_path);
         log.push_str(&format!("{compiler} {}\n", args.join(" ")));
         let status = if sandbox {
             let mut c = bwrap_prefix(&session.root, wiringpi, None, None);
@@ -784,6 +815,150 @@ fn run_compile(
     out.diagnostics = parse_diagnostics(&out.stderr);
     out.duration_ms = started.elapsed().as_millis() as u64;
     out.command = log;
+    out
+}
+
+fn collect_sources(root: &Path, rel: &str, out: &mut Vec<String>) {
+    let dir = if rel.is_empty() {
+        root.to_path_buf()
+    } else {
+        root.join(rel)
+    };
+    let Ok(rd) = std::fs::read_dir(&dir) else {
+        return;
+    };
+    for e in rd.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        let child_rel = if rel.is_empty() {
+            name.clone()
+        } else {
+            format!("{rel}/{name}")
+        };
+        if e.path().is_dir() {
+            collect_sources(root, &child_rel, out);
+        } else {
+            let l = name.to_ascii_lowercase();
+            if l.ends_with(".c") || l.ends_with(".cc") || l.ends_with(".cpp") || l.ends_with(".cxx")
+            {
+                out.push(child_rel);
+            }
+        }
+    }
+}
+
+fn collect_include_dirs(root: &Path, rel: &str, out: &mut Vec<String>) {
+    let dir = if rel.is_empty() {
+        root.to_path_buf()
+    } else {
+        root.join(rel)
+    };
+    let Ok(rd) = std::fs::read_dir(&dir) else {
+        return;
+    };
+    let mut has_header = false;
+    for e in rd.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        let child_rel = if rel.is_empty() {
+            name.clone()
+        } else {
+            format!("{rel}/{name}")
+        };
+        if e.path().is_dir() {
+            collect_include_dirs(root, &child_rel, out);
+        } else {
+            let l = name.to_ascii_lowercase();
+            if l.ends_with(".h") || l.ends_with(".hpp") || l.ends_with(".hxx") {
+                has_header = true;
+            }
+        }
+    }
+    if has_header || rel.is_empty() {
+        out.push(rel.to_string());
+    }
+}
+
+fn shell_quote(s: &str) -> String {
+    if s.is_empty() {
+        return "''".to_string();
+    }
+    if s.chars()
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '/' | '_' | '-' | ':' | '='))
+    {
+        return s.to_string();
+    }
+    format!("'{}'", s.replace('\'', "'\\''"))
+}
+
+fn shell_script(project: &Project) -> String {
+    let mut script = String::new();
+    let workdir = project.source.build.workdir.trim().trim_matches('/');
+    script.push_str("cd /work/project");
+    if !workdir.is_empty() {
+        script.push('/');
+        script.push_str(workdir);
+    }
+    script.push_str(" || exit 125\n");
+    script
+}
+
+fn run_commands_build(
+    session: &Session,
+    wiringpi: &Path,
+    sandbox: bool,
+    stop: &AtomicBool,
+    project: &Project,
+    started: Instant,
+) -> BuildOutput {
+    let mut out = BuildOutput::default();
+    let cmd = project.source.build.build_command.trim();
+    if cmd.is_empty() {
+        out.ok = true;
+        out.stdout = "No build command configured; using the prebuilt project.".into();
+        out.duration_ms = started.elapsed().as_millis() as u64;
+        return out;
+    }
+    let mut script = shell_script(project);
+    script.push_str(cmd);
+    script.push('\n');
+    let status = if sandbox {
+        let mut c = bwrap_prefix(
+            &session.root,
+            wiringpi,
+            Some(&session.run()),
+            Some(&session.w1()),
+        );
+        c.arg("/bin/sh").arg("-c").arg(&script);
+        limits(&mut c);
+        c.stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .stdin(Stdio::null());
+        run_with_timeout(c, BUILD_TIMEOUT, stop)
+    } else {
+        let mut c = Command::new("sh");
+        c.arg("-c")
+            .arg(&script)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .stdin(Stdio::null());
+        #[cfg(windows)]
+        c.creation_flags(0x0800_0000);
+        limits(&mut c);
+        run_with_timeout(c, BUILD_TIMEOUT, stop)
+    };
+    match status {
+        Ok((so, se, code)) => {
+            out.stdout = so;
+            out.stderr = se;
+            out.ok = code == Some(0);
+            if !out.ok && out.stderr.is_empty() {
+                out.stderr = format!("build command exited with {code:?}");
+            }
+        }
+        Err(e) => out.stderr = format!("failed to run the build command: {e}"),
+    }
+    out.command = format!("sh -c {script:?}");
+    out.diagnostics = parse_diagnostics(&out.stderr);
+    out.duration_ms = started.elapsed().as_millis() as u64;
     out
 }
 
@@ -927,6 +1102,7 @@ impl Runtime {
                     &wiringpi_dir(),
                     self.sandbox,
                     &AtomicBool::new(false),
+                    project,
                 )
             }
             Err(e) => {
@@ -998,11 +1174,17 @@ fn write_sources(session: &Session, project: &Project) -> Result<(), String> {
     if project.source.files.is_empty() {
         return Err("The project has no source files.".to_string());
     }
+    let commands = project.source.build.mode == "commands";
+    let root = if commands {
+        session.project()
+    } else {
+        session.src()
+    };
     let mut count = 0;
     for (name, content) in &project.source.files {
         let Some(safe) = safe_source_name(name) else {
             return Err(format!(
-                "invalid source file name '{name}' (allowed: letters, digits, . _ -, with a .c/.h/.cpp/.txt extension)"
+                "invalid source path '{name}' (relative path; letters, digits, . _ - +; a source/text extension or a Makefile)"
             ));
         };
         if content.len() > MAX_FILE_BYTES {
@@ -1012,13 +1194,21 @@ fn write_sources(session: &Session, project: &Project) -> Result<(), String> {
         if count > MAX_FILES {
             return Err(format!("too many source files (max {MAX_FILES})"));
         }
-        std::fs::write(session.src().join(&safe), content)
-            .map_err(|e| format!("cannot write {safe}: {e}"))?;
+        let dest = root.join(&safe);
+        if let Some(parent) = dest.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| format!("cannot create {}: {e}", parent.display()))?;
+        }
+        std::fs::write(&dest, content).map_err(|e| format!("cannot write {safe}: {e}"))?;
+        #[cfg(unix)]
+        if safe.ends_with(".sh") || safe.ends_with(".bash") {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = std::fs::set_permissions(&dest, std::fs::Permissions::from_mode(0o755));
+        }
     }
     Ok(())
 }
 
-#[allow(clippy::too_many_arguments)]
 fn run_worker(
     generation: u64,
     project: Project,
@@ -1066,7 +1256,7 @@ fn run_worker(
         });
         return;
     }
-    let build = run_compile(&session, &wiringpi, sandbox, &stop);
+    let build = run_compile(&session, &wiringpi, sandbox, &stop, &project);
     let build_ok = build.ok;
     let build_for_status = build.clone();
     if !build_ok {
@@ -1129,12 +1319,44 @@ fn run_worker(
     initial_w1.sync(&engine.current());
     drop(initial_w1);
 
-    let program = session.build().join(PROGRAM_NAME);
+    let commands = project.source.build.mode == "commands";
+    let program_host = session.build().join(PROGRAM_NAME);
     let program = if sandbox {
         PathBuf::from(format!("/work/{PROGRAM_NAME}"))
     } else {
-        program
+        program_host
     };
+    let trace_host = session.trace();
+    let trace_sbx = "/work/.pibench".to_string();
+    let trace_env = if sandbox {
+        trace_sbx
+    } else {
+        trace_host.to_string_lossy().to_string()
+    };
+    let preload = wiringpi.join("build/libpibench_trace.so");
+    let preload_env = if sandbox {
+        "/wiringpi/build/libpibench_trace.so".to_string()
+    } else {
+        preload.to_string_lossy().to_string()
+    };
+    let mut run_script = String::new();
+    if commands {
+        let wd = project.source.build.workdir.trim().trim_matches('/');
+        run_script.push_str("cd /work/project");
+        if !wd.is_empty() {
+            run_script.push('/');
+            run_script.push_str(wd);
+        }
+        run_script.push_str(" || exit 125\n");
+        run_script.push_str(project.source.build.run_command.trim());
+        for a in &project.source.build.args {
+            run_script.push(' ');
+            run_script.push_str(&shell_quote(a));
+        }
+        run_script.push('\n');
+    } else {
+        run_script.push_str("/work/program\n");
+    }
 
     let mut cmd = if sandbox {
         let mut c = bwrap_prefix(
@@ -1145,8 +1367,39 @@ fn run_worker(
         );
         c.arg("--setenv")
             .arg("PIBENCH_SOCKET")
-            .arg("/run/pibench/run.sock")
-            .arg(&program);
+            .arg("/run/pibench/run.sock");
+        if commands {
+            c.arg("--setenv")
+                .arg("PIBENCH_TRACE_DIR")
+                .arg(&trace_env)
+                .arg("--setenv")
+                .arg("LD_PRELOAD")
+                .arg(&preload_env)
+                .arg("/bin/sh")
+                .arg("-c")
+                .arg(&run_script);
+        } else {
+            c.arg(&program);
+        }
+        c
+    } else if commands {
+        let mut host_cmd = project.source.build.run_command.trim().to_string();
+        for a in &project.source.build.args {
+            host_cmd.push(' ');
+            host_cmd.push_str(&shell_quote(a));
+        }
+        let mut c = Command::new("sh");
+        c.arg("-c").arg(host_cmd);
+        listener.configure_child(&mut c);
+        let wd = project.source.build.workdir.trim().trim_matches('/');
+        let dir = if wd.is_empty() {
+            session.project()
+        } else {
+            session.project().join(wd)
+        };
+        c.current_dir(dir);
+        c.env("PIBENCH_TRACE_DIR", &trace_env);
+        c.env("LD_PRELOAD", &preload_env);
         c
     } else {
         let mut c = Command::new(&program);
@@ -1156,9 +1409,14 @@ fn run_worker(
     };
     #[cfg(windows)]
     cmd.creation_flags(0x0800_0000);
-    cmd.stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+    let want_stdin = commands && !project.source.build.stdin.is_empty();
+    cmd.stdin(if want_stdin {
+        Stdio::piped()
+    } else {
+        Stdio::null()
+    })
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped());
     // bwrap sets its own session on Unix; still limit resources of the wrapper.
     limits(&mut cmd);
 
@@ -1176,6 +1434,13 @@ fn run_worker(
             return;
         }
     };
+    if want_stdin {
+        if let Some(mut si) = child.stdin.take() {
+            use std::io::Write;
+            let _ = si.write_all(project.source.build.stdin.as_bytes());
+            let _ = si.flush();
+        }
+    }
     pid.store(child.id() as i32, Ordering::SeqCst);
     set(RunStatus {
         phase: RunPhase::Running,
@@ -1263,8 +1528,64 @@ fn run_worker(
         }
     });
 
+    // Planner→driver pipeline observer.  The LD_PRELOAD tracer records each
+    // process's stdout separately, so instructions can be validated even
+    // though they never reach PiBench's own stdout pipe.
+    let trace_stop = stop.clone();
+    let trace_done = Arc::new(AtomicBool::new(false));
+    let trace_done2 = trace_done.clone();
+    let trace_engine = engine.clone();
+    let trace_root = session.trace();
+    let trace_thread = std::thread::spawn(move || {
+        let mut last = String::new();
+        while !trace_stop.load(Ordering::SeqCst) && !trace_done2.load(Ordering::SeqCst) {
+            let mut best: Option<(usize, String)> = None;
+            if let Ok(rd) = std::fs::read_dir(&trace_root) {
+                for e in rd.flatten() {
+                    let p = e.path();
+                    if p.extension().and_then(|x| x.to_str()) != Some("log") {
+                        continue;
+                    }
+                    let Ok(text) = std::fs::read_to_string(&p) else {
+                        continue;
+                    };
+                    let mut lines = Vec::new();
+                    for line in text.lines() {
+                        let t = line.trim();
+                        if matches!(t, "AV" | "TG" | "TD" | "COL" | ".") {
+                            lines.push(t.to_string());
+                        }
+                    }
+                    if lines.is_empty() {
+                        continue;
+                    }
+                    let terminated = lines.iter().any(|l| l == ".");
+                    let text = lines.join("\n") + "\n";
+                    let score = lines.len() + if terminated { 1000 } else { 0 };
+                    if best.as_ref().map(|(s, _)| score > *s).unwrap_or(true) {
+                        best = Some((score, text));
+                    }
+                }
+            }
+            if let Some((_, text)) = best {
+                if text != last {
+                    last = text.clone();
+                    trace_engine.post(crate::engine::Cmd::MissionInstructions(text));
+                }
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+    });
+
     let exit = child.wait();
     child_done.store(true, Ordering::SeqCst);
+    if commands {
+        // Give the stdout tracer one final polling interval before the
+        // pipeline observer stops; a short planner|driver run can finish in
+        // less than 100 ms.
+        std::thread::sleep(Duration::from_millis(150));
+    }
+    trace_done.store(true, Ordering::SeqCst);
     w1_done.store(true, Ordering::SeqCst);
     let (code, signal) = match &exit {
         Ok(st) => {
@@ -1288,11 +1609,18 @@ fn run_worker(
     }
     let _ = ipc_thread.join();
     let _ = w1_thread.join();
+    let _ = trace_thread.join();
+    let stopped = stop.load(Ordering::SeqCst);
+    if !stopped && code != Some(0) && code.is_some() {
+        engine.post(crate::engine::Cmd::MissionError(format!(
+            "program exited with code {} before a valid mission end",
+            code.unwrap()
+        )));
+    }
     engine.post(crate::engine::Cmd::ProgramStopped {
         reason: "exited".to_string(),
     });
 
-    let stopped = stop.load(Ordering::SeqCst);
     let (phase, message) = if stopped {
         (RunPhase::Stopped, "Stopped by the user".to_string())
     } else {

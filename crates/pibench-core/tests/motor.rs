@@ -204,6 +204,12 @@ fn two_motors_direction_and_pwm() {
         std::thread::sleep(std::time::Duration::from_millis(25));
     }
 
+    if done {
+        support::wait_until(
+            || matches!(runtime.status().phase, RunPhase::Exited | RunPhase::Failed),
+            Duration::from_secs(5),
+        );
+    }
     let st = runtime.status();
     println!("status {:?}", st);
     println!("phases: fwd1={fwd1:.2} rev1={rev1:.2} fwd2={fwd2:.2} rev2={rev2:.2} pwm={pwm:.2} full={full:.2} zero={zero:.2} vm={driver_vm:.2}");
