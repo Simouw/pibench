@@ -32,6 +32,7 @@ pub enum ProtocolKind {
     Mpu6050,
     Tm1638,
     Adc0832,
+    Tcs3472,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -169,6 +170,16 @@ pub enum DeviceState {
         reading: bool,
         presented: bool,
     },
+    Tcs3472 {
+        enable: u8,
+        atime: u8,
+        wtime: u8,
+        control: u8,
+        status: u8,
+        pointer: u8,
+        /// Last RGBC counts sampled from the simulated surface.
+        rgba: [u16; 4],
+    },
     Tm1638 {
         grid: [u8; 16],
         leds: u8,
@@ -250,6 +261,15 @@ impl DeviceState {
                 gyro: [0, 0, 0],
                 pointer: 0,
             },
+            ProtocolKind::Tcs3472 => DeviceState::Tcs3472 {
+                enable: 0,
+                atime: 0xFF,
+                wtime: 0xFF,
+                control: 0,
+                status: 0x01,
+                pointer: 0x14,
+                rgba: [0; 4],
+            },
             ProtocolKind::Adc0832 => DeviceState::Adc0832 {
                 cs: true,
                 clk: false,
@@ -298,6 +318,8 @@ pub struct ProtocolState {
     pub analog: FxHashMap<String, Vec<f64>>,
     pub pwm: FxHashMap<String, Vec<f64>>,
     pub reported: FxHashMap<String, ProtocolReport>,
+    /// RGBC counts sampled by the robotics world, per TCS3472 instance.
+    pub tcs_rgba: FxHashMap<String, [u16; 4]>,
 }
 
 impl ProtocolState {
@@ -307,6 +329,7 @@ impl ProtocolState {
         self.analog.clear();
         self.pwm.clear();
         self.reported.clear();
+        self.tcs_rgba.clear();
     }
 
     pub fn ensure(&mut self, cfg: &ProtocolCfg) {
@@ -363,6 +386,7 @@ pub fn build_cfg(
         "mpu6050" => ProtocolKind::Mpu6050,
         "tm1638" => ProtocolKind::Tm1638,
         "adc0832" => ProtocolKind::Adc0832,
+        "tcs3472" => ProtocolKind::Tcs3472,
         _ => return None,
     };
     let address = prop_u8(inst, "address").or_else(|| {
@@ -438,7 +462,10 @@ pub fn build_cfg(
                 }
             }
         }
-        ProtocolKind::Ssd1306 | ProtocolKind::Lcd1602 | ProtocolKind::UartTerminal => {}
+        ProtocolKind::Ssd1306
+        | ProtocolKind::Lcd1602
+        | ProtocolKind::UartTerminal
+        | ProtocolKind::Tcs3472 => {}
         ProtocolKind::Mpu6050 => {}
         ProtocolKind::Adc0832 => {
             if let (Some(cs), Some(clk), Some(dio)) = (net("cs"), net("clk"), net("dio")) {
@@ -463,7 +490,8 @@ pub fn build_cfg(
         | ProtocolKind::Mcp23017
         | ProtocolKind::Pcf8574
         | ProtocolKind::Mcp4725
-        | ProtocolKind::Pca9685 => {
+        | ProtocolKind::Pca9685
+        | ProtocolKind::Tcs3472 => {
             if net("sda").is_none() {
                 problems.push("SDA is not wired".to_string());
             }
@@ -751,6 +779,22 @@ fn make_report(cfg: &ProtocolCfg, state: &ProtocolState) -> ProtocolReport {
                     })
                     .unwrap_or(0x7F),
                 if *inverted { "inverted" } else { "normal" }
+            ));
+        }
+        Some(DeviceState::Tcs3472 { enable, rgba, .. }) => {
+            rep.value = Some(rgba[0] as i64);
+            rep.values = Some(rgba.iter().map(|v| *v as i64).collect());
+            rep.detail = Some(format!(
+                "{} C{} R{} G{} B{} (ATIME/gain registers)",
+                if *enable & 0x03 == 0x03 {
+                    "enabled"
+                } else {
+                    "disabled"
+                },
+                rgba[0],
+                rgba[1],
+                rgba[2],
+                rgba[3]
             ));
         }
         Some(DeviceState::Mcp4725 { value }) => {
@@ -1150,6 +1194,80 @@ pub fn i2c_transaction(
                 }
             }
             let _ = read_len;
+        }
+        DeviceState::Tcs3472 {
+            enable,
+            atime,
+            control,
+            status,
+            pointer,
+            rgba,
+            ..
+        } => {
+            if !write.is_empty() {
+                let cmd = write[0];
+                if cmd & 0x80 != 0 {
+                    let mut reg = cmd & 0x1F;
+                    let auto_inc = cmd & 0x20 != 0;
+                    for &b in &write[1..] {
+                        match reg {
+                            0x00 => *enable = b,
+                            0x01 => *atime = b,
+                            0x03 => {}
+                            0x0F => *control = b,
+                            // interrupt thresholds are accepted but not used
+                            0x04..=0x0C => {}
+                            _ => {}
+                        }
+                        *pointer = reg;
+                        if !auto_inc {
+                            break;
+                        }
+                        reg = (reg + 1) & 0x1F;
+                    }
+                    // A bare command selects the register pointer for a read.
+                    *pointer = cmd & 0x1F;
+                } else if let Some(&b) = write.last() {
+                    // Legacy "write byte" form used by a few bit-banged
+                    // libraries: the low five bits are the register.
+                    *pointer = b & 0x1F;
+                }
+            }
+            if let Some(sample) = state.tcs_rgba.get(&cfg.component) {
+                *rgba = *sample;
+            }
+            let enabled = *enable & 0x01 != 0 && *enable & 0x02 != 0;
+            let reg = |r: u8| -> u8 {
+                let data = if enabled { *rgba } else { [0; 4] };
+                match r {
+                    0x00 => *enable,
+                    0x01 => *atime,
+                    0x03 => 0xFF,
+                    0x04..=0x0C => 0,
+                    0x0F => *control,
+                    0x12 => 0x4D,
+                    0x13 => {
+                        if enabled {
+                            *status
+                        } else {
+                            0
+                        }
+                    }
+                    0x14 => (data[0] & 0xFF) as u8,
+                    0x15 => (data[0] >> 8) as u8,
+                    0x16 => (data[1] & 0xFF) as u8,
+                    0x17 => (data[1] >> 8) as u8,
+                    0x18 => (data[2] & 0xFF) as u8,
+                    0x19 => (data[2] >> 8) as u8,
+                    0x1A => (data[3] & 0xFF) as u8,
+                    0x1B => (data[3] >> 8) as u8,
+                    _ => 0,
+                }
+            };
+            for i in 0..read_len {
+                out.push(reg((*pointer as usize + i) as u8));
+            }
+            *status = 0;
         }
         DeviceState::Mcp4725 { value } => {
             if write.len() >= 2 {

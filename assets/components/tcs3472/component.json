@@ -1,0 +1,107 @@
+{
+  "id": "tcs3472",
+  "name": "TCS3472 RGB colour sensor",
+  "category": "Sensors",
+  "keywords": [
+    "tcs3472",
+    "rgb",
+    "colour",
+    "color",
+    "i2c",
+    "sensor",
+    "robot"
+  ],
+  "description": "TAOS/ams TCS3472 RGB + clear light-to-digital converter with IR blocking filter. I2C address 0x29 (7-bit), 16-bit RGBC registers, programmable integration time and gain.",
+  "sim": {
+    "model": "tcs3472",
+    "params": {
+      "address": 41
+    }
+  },
+  "properties": {
+    "family": "Colour sensor",
+    "interface": "I2C",
+    "address": "0x29"
+  },
+  "pin_types": {
+    "vcc": "power",
+    "gnd": "ground",
+    "sda": "bidirectional",
+    "scl": "input",
+    "int": "output"
+  },
+  "parameters": [
+    {
+      "key": "address",
+      "label": "I2C address",
+      "kind": "number",
+      "default": 41,
+      "min": 0,
+      "max": 127
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 36,
+    "height": 28,
+    "label": "TCS3472"
+  },
+  "image": "tcs3472/part.svg",
+  "width": 96,
+  "height": 58,
+  "body": [
+    48.0,
+    29.0
+  ],
+  "terminals": [
+    {
+      "id": "vcc",
+      "label": "VCC",
+      "name": "VCC",
+      "x": 10,
+      "y": 52,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 30,
+      "y": 52,
+      "kind": "pin"
+    },
+    {
+      "id": "sda",
+      "label": "SDA",
+      "name": "SDA",
+      "x": 50,
+      "y": 52,
+      "kind": "pin"
+    },
+    {
+      "id": "scl",
+      "label": "SCL",
+      "name": "SCL",
+      "x": 70,
+      "y": 52,
+      "kind": "pin"
+    },
+    {
+      "id": "int",
+      "label": "INT",
+      "name": "INT",
+      "x": 88,
+      "y": 52,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "source": {
+    "provider": "PiBench",
+    "part_file": "tcs3472.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated"
+}

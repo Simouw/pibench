@@ -131,6 +131,17 @@ pub struct ComponentState {
     pub rotary: Option<circuit::RotaryState>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stepper: Option<circuit::StepperState>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub line_sensor: Option<LineSensorState>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lcd: Option<crate::lcd_parallel::LcdState>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct LineSensorState {
+    pub on_line: bool,
+    pub level: bool,
+    pub surface: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -169,6 +180,8 @@ pub struct Snapshot {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub analog_error: Option<String>,
     pub analog_traces: Vec<AnalogTrace>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub robot: Option<crate::robot::RobotSnapshot>,
 }
 
 impl Default for Snapshot {
@@ -191,6 +204,7 @@ impl Default for Snapshot {
             analog_available: false,
             analog_error: None,
             analog_traces: Vec::new(),
+            robot: None,
         }
     }
 }
@@ -338,6 +352,20 @@ pub enum Cmd {
     ClearDiagnostics,
     /// Inject bytes into the virtual UART receive buffer.
     UartInput(Vec<u8>),
+    /// Planner instructions captured from stdout (debugger/evaluator only).
+    MissionInstructions(String),
+    /// A runtime execution failure reported by the supervisor (non-zero exit).
+    MissionError(String),
+    /// Debugger controls for the robotics world.
+    RobotControl {
+        action: String,
+        value: Option<f64>,
+    },
+    RobotPose {
+        x_mm: f64,
+        y_mm: f64,
+        heading_rad: f64,
+    },
     /// Multimeter measurement between two component terminals.
     Measure {
         mode: String,
@@ -503,6 +531,12 @@ pub struct Engine {
     stepper_last: FxHashMap<String, u8>,
     /// Pending ultrasonic echo transitions: (due, net, level).
     sensor_timers: Vec<(Instant, u32, bool)>,
+    /// Optional robotics world (project.robot).
+    robot: Option<crate::robot::World>,
+    robot_sig: String,
+    last_robot_tick: Instant,
+    /// Parallel HD44780/ST7066 LCD controller state, keyed by instance.
+    lcd_states: FxHashMap<String, crate::lcd_parallel::ParallelLcdState>,
 }
 
 impl Engine {
@@ -566,6 +600,10 @@ impl Engine {
             stepper_pos: FxHashMap::default(),
             stepper_last: FxHashMap::default(),
             sensor_timers: Vec::new(),
+            robot: None,
+            robot_sig: String::new(),
+            last_robot_tick: Instant::now(),
+            lcd_states: FxHashMap::default(),
         };
         e.rebuild();
         e
@@ -575,8 +613,11 @@ impl Engine {
         loop {
             let analog_active = self.circuit.is_analog() && self.running;
             let time_active = self.running && self.circuit.needs_time();
+            let robot_active = self.running && self.robot.is_some();
             let timeout = if !self.sensor_timers.is_empty() {
                 Duration::from_micros(200)
+            } else if robot_active {
+                Duration::from_millis(2)
             } else if analog_active || time_active || self.dirty {
                 Duration::from_millis(1)
             } else {
@@ -598,6 +639,10 @@ impl Engine {
                 Err(crossbeam_channel::RecvTimeoutError::Disconnected) => break,
             }
             if self.process_sensor_timers() {
+                self.dirty = true;
+            }
+            if robot_active && self.last_robot_tick.elapsed() >= Duration::from_millis(2) {
+                self.tick_robot();
                 self.dirty = true;
             }
             if analog_active && Instant::now() >= self.analog_next {
@@ -652,6 +697,17 @@ impl Engine {
                 self.warned.clear();
                 self.running = true;
                 self.started = Instant::now();
+                self.last_robot_tick = Instant::now();
+                if let Some(cfg) = self.project.robot.clone() {
+                    let mut world = crate::robot::World::new(cfg);
+                    let elapsed = 0u64;
+                    let city = world.city.clone();
+                    let cell = world.pose.cell;
+                    let heading = world.pose.heading;
+                    world.mission_mut().begin(&city, cell, heading, elapsed);
+                    self.robot = Some(world);
+                    self.apply_robot_sensors();
+                }
                 self.rev += 1;
                 self.dirty = true;
                 self.flush_snapshot(true);
@@ -666,6 +722,13 @@ impl Engine {
                 self.onewire.reset();
                 self.sensor_timers.clear();
                 self.live.sensor_nets.clear();
+                if let Some(world) = self.robot.as_mut() {
+                    let elapsed = self.started.elapsed().as_millis() as u64;
+                    let city = world.city.clone();
+                    let cell = world.pose.cell;
+                    let wheels = world.wheels.clone();
+                    world.mission_mut().finish(&city, cell, &wheels, elapsed);
+                }
                 self.rev += 1;
                 self.dirty = true;
                 self.flush_snapshot(true);
@@ -684,6 +747,39 @@ impl Engine {
             Cmd::UartInput(bytes) => {
                 self.serial_in.extend(bytes);
                 self.pending_snapshot = true;
+                true
+            }
+            Cmd::MissionInstructions(text) => {
+                if let Some(world) = self.robot.as_mut() {
+                    let elapsed = self.started.elapsed().as_millis() as u64;
+                    world.set_instructions(&text, elapsed);
+                    self.pending_snapshot = true;
+                    self.dirty = true;
+                }
+                true
+            }
+            Cmd::MissionError(message) => {
+                if let Some(world) = self.robot.as_mut() {
+                    world.mission_mut().errors.push(message);
+                    self.pending_snapshot = true;
+                }
+                true
+            }
+            Cmd::RobotControl { action, value } => {
+                self.robot_control(&action, value);
+                self.dirty = true;
+                true
+            }
+            Cmd::RobotPose {
+                x_mm,
+                y_mm,
+                heading_rad,
+            } => {
+                if let Some(world) = self.robot.as_mut() {
+                    world.set_pose(x_mm, y_mm, heading_rad);
+                    self.apply_robot_sensors();
+                }
+                self.dirty = true;
                 true
             }
         }
@@ -738,6 +834,28 @@ impl Engine {
         self.circuit = Circuit::build(&self.expanded, &self.manifests, nl);
         for cfg in &self.circuit.protocols {
             self.protocol.ensure(cfg);
+        }
+        let lcd_ids: std::collections::HashSet<String> = self
+            .circuit
+            .parallel_lcds
+            .iter()
+            .map(|c| c.component.clone())
+            .collect();
+        self.lcd_states.retain(|k, _| lcd_ids.contains(k));
+        for cfg in &self.circuit.parallel_lcds {
+            self.lcd_states
+                .entry(cfg.component.clone())
+                .or_insert_with(|| crate::lcd_parallel::ParallelLcdState::new(cfg));
+        }
+        let robot_sig = self
+            .project
+            .robot
+            .as_ref()
+            .map(|r| serde_json::to_string(r).unwrap_or_default())
+            .unwrap_or_default();
+        if robot_sig != self.robot_sig {
+            self.robot_sig = robot_sig;
+            self.robot = self.project.robot.clone().map(crate::robot::World::new);
         }
         self.onewire.ensure(&self.circuit.onewire);
         self.diagnostics = self.circuit.diagnostics.clone();
@@ -884,6 +1002,189 @@ impl Engine {
 
     fn push_analyzer_note(&mut self, _component: &str) {}
 
+    /* -------------------------- robotics ---------------------------- */
+
+    fn tick_robot(&mut self) {
+        let Some(world) = self.robot.as_mut() else {
+            return;
+        };
+        let elapsed = self.started.elapsed().as_millis() as u64;
+        let dt = self.last_robot_tick.elapsed().as_secs_f64().min(0.2);
+        self.last_robot_tick = Instant::now();
+        let cfg = world.config.clone();
+        let left = self
+            .last
+            .motors
+            .get(&cfg.left_motor)
+            .map(|m| m.direction as f64 * m.speed)
+            .unwrap_or(0.0);
+        let right = self
+            .last
+            .motors
+            .get(&cfg.right_motor)
+            .map(|m| m.direction as f64 * m.speed)
+            .unwrap_or(0.0);
+        let buzzer = self
+            .last
+            .buzzers
+            .get(&cfg.buzzer)
+            .map(|b| b.on)
+            .unwrap_or(false);
+        let switch_on = if cfg.actuator_switch.is_empty() {
+            true
+        } else {
+            self.live
+                .switches
+                .get(&cfg.actuator_switch)
+                .copied()
+                .unwrap_or(0)
+                == 0
+        };
+        world.tick(dt, left, right, switch_on, elapsed);
+        world.set_beep(buzzer, elapsed);
+        self.apply_robot_sensors();
+        // A completed return is reported immediately, without waiting for the
+        // student program to exit.
+        let done = self
+            .robot
+            .as_ref()
+            .map(|w| {
+                let m = w.mission();
+                m.returned_to_depot
+                    && m.route.is_some()
+                    && m.current_index >= m.instructions.len().saturating_sub(1)
+            })
+            .unwrap_or(false);
+        if done {
+            if let Some(world) = self.robot.as_mut() {
+                if !world.mission().finished_at_depot {
+                    let city = world.city.clone();
+                    let cell = world.pose.cell;
+                    let wheels = world.wheels.clone();
+                    let elapsed = self.started.elapsed().as_millis() as u64;
+                    world.mission_mut().finish(&city, cell, &wheels, elapsed);
+                }
+            }
+        }
+    }
+
+    /// Push the world's sensor surface into the electrical netlist: TCRT5000
+    /// outputs become driven nets, the TCS3472 register file receives the RGBC
+    /// counts, and the LCD text is already sampled from real net levels.
+    fn apply_robot_sensors(&mut self) {
+        let Some(world) = self.robot.as_ref() else {
+            return;
+        };
+        let readings: Vec<(String, bool)> = world
+            .line_sensors
+            .iter()
+            .map(|r| (r.component.clone(), r.level))
+            .collect();
+        let tcs = if world.config.color_sensor.is_empty() {
+            None
+        } else {
+            let c = &world.color;
+            Some((
+                world.config.color_sensor.clone(),
+                [
+                    c.clear.min(65535) as u16,
+                    c.red.min(65535) as u16,
+                    c.green.min(65535) as u16,
+                    c.blue.min(65535) as u16,
+                ],
+            ))
+        };
+        if let Some((id, rgba)) = tcs {
+            self.protocol.tcs_rgba.insert(id, rgba);
+        }
+        let mut changed = false;
+        for cfg in &self.circuit.line_sensors {
+            if let Some((_, level)) = readings.iter().find(|(id, _)| *id == cfg.component) {
+                let lvl = *level;
+                if self.live.sensor_nets.insert(cfg.out, lvl) != Some(lvl) {
+                    changed = true;
+                }
+            }
+        }
+        if changed {
+            self.dirty = true;
+        }
+    }
+
+    fn robot_control(&mut self, action: &str, value: Option<f64>) {
+        let Some(world) = self.robot.as_mut() else {
+            return;
+        };
+        let elapsed = self.started.elapsed().as_millis() as u64;
+        match action {
+            "pause" => world.paused = true,
+            "resume" => world.paused = false,
+            "step" => {
+                let was = world.paused;
+                world.paused = false;
+                let cfg = world.config.clone();
+                let left = self
+                    .last
+                    .motors
+                    .get(&cfg.left_motor)
+                    .map(|m| m.direction as f64 * m.speed)
+                    .unwrap_or(0.0);
+                let right = self
+                    .last
+                    .motors
+                    .get(&cfg.right_motor)
+                    .map(|m| m.direction as f64 * m.speed)
+                    .unwrap_or(0.0);
+                world.tick(0.05, left, right, true, elapsed);
+                world.paused = was;
+                self.apply_robot_sensors();
+            }
+            "reset" => {
+                world.reset();
+                let city = world.city.clone();
+                let cell = world.pose.cell;
+                let heading = world.pose.heading;
+                world.mission_mut().begin(&city, cell, heading, elapsed);
+                self.apply_robot_sensors();
+            }
+            "speed" => {
+                world.time_scale = value.unwrap_or(1.0).clamp(0.05, 4.0);
+            }
+            "power" => {
+                world.faults.actuator_off = value.unwrap_or(0.0) > 0.5;
+            }
+            "line_loss" => {
+                world.faults.line_loss = value.unwrap_or(0.0) > 0.5;
+                self.apply_robot_sensors();
+            }
+            "line_bias" => world.faults.line_bias_mm = value.unwrap_or(0.0).clamp(-50.0, 50.0),
+            "motor_asymmetry" => {
+                world.faults.motor_asymmetry = value.unwrap_or(1.0).clamp(0.5, 1.5)
+            }
+            "latency" => world.faults.latency_ms = value.unwrap_or(0.0).clamp(0.0, 500.0),
+            "slip" => world.faults.slip = value.unwrap_or(0.0).clamp(0.0, 1.0),
+            "profile" => {
+                world.config.profile = if value.unwrap_or(0.0) > 0.5 {
+                    crate::robot::SimProfile::Realistic
+                } else {
+                    crate::robot::SimProfile::Deterministic
+                }
+            }
+            _ => {}
+        }
+        self.pending_snapshot = true;
+    }
+
+    fn update_parallel_lcds(&mut self, solved: &Solved) {
+        let vdd = self.project.sim.vdd;
+        for cfg in self.circuit.parallel_lcds.clone() {
+            let level = |net: u32| solved.net_voltage.get(&net).copied().unwrap_or(0.0) > vdd * 0.5;
+            if let Some(state) = self.lcd_states.get_mut(&cfg.component) {
+                state.sample(&cfg, &level);
+            }
+        }
+    }
+
     fn settle(&mut self) {
         self.dirty = false;
         let solved = if self.circuit.is_analog() {
@@ -916,6 +1217,7 @@ impl Engine {
             )
         };
         self.apply_solution(&solved);
+        self.update_parallel_lcds(&solved);
         for cfg in &self.circuit.onewire {
             let vcc = solved.net_voltage.get(&cfg.vcc).copied().unwrap_or(0.0);
             let gnd = solved.net_voltage.get(&cfg.gnd).copied().unwrap_or(0.0);
@@ -1426,6 +1728,7 @@ impl Engine {
 
     fn edge_sensitive(&self) -> bool {
         !self.circuit.onewire.is_empty()
+            || !self.circuit.parallel_lcds.is_empty()
             || !self.isrs.is_empty()
             || self.circuit.digital.iter().any(|d| {
                 matches!(
@@ -1806,6 +2109,18 @@ impl Engine {
             if let Some(r) = self.onewire.report(&inst.id) {
                 st.one_wire = Some(r);
             }
+            if let Some(world) = self.robot.as_ref() {
+                if let Some(r) = world.line_sensors.iter().find(|r| r.component == inst.id) {
+                    st.line_sensor = Some(LineSensorState {
+                        on_line: r.on_line,
+                        level: r.level,
+                        surface: r.surface.kind.clone(),
+                    });
+                }
+            }
+            if let Some(l) = self.lcd_states.get(&inst.id) {
+                st.lcd = Some(l.state());
+            }
             components.insert(inst.id.clone(), st);
         }
         let mut nets: Vec<NetInfo> = self
@@ -1862,6 +2177,7 @@ impl Engine {
                 && self.analog_error.is_none(),
             analog_error: self.analog_error.clone(),
             analog_traces: self.build_analog_traces(),
+            robot: self.robot.as_ref().map(|w| w.snapshot()),
         }
     }
 

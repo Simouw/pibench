@@ -83,7 +83,17 @@ pub struct MotorCfg {
     pub deadband: f64,
 }
 
-#[derive(Debug, Clone)]
+pub type ParallelLcdCfg = crate::lcd_parallel::ParallelLcdCfg;
+
+pub struct LineSensorCfg {
+    pub component: String,
+    pub out: u32,
+    pub vcc: u32,
+    pub gnd: u32,
+    /// Active-low comparator output (TCRT5000 modules).
+    pub active_low: bool,
+}
+
 pub struct DriverCfg {
     pub component: String,
     pub en1: u32,
@@ -335,6 +345,8 @@ pub struct Circuit {
     pub switches: Vec<SwitchCfg>,
     pub motors: Vec<MotorCfg>,
     pub drivers: Vec<DriverCfg>,
+    pub line_sensors: Vec<LineSensorCfg>,
+    pub parallel_lcds: Vec<ParallelLcdCfg>,
     pub batteries: Vec<BatteryCfg>,
     pub capacitors: Vec<CapacitorCfg>,
     pub diodes: Vec<DiodeCfg>,
@@ -439,6 +451,8 @@ impl Circuit {
         let mut switches = Vec::new();
         let mut motors = Vec::new();
         let mut drivers = Vec::new();
+        let mut line_sensors = Vec::new();
+        let mut parallel_lcds = Vec::new();
         let mut batteries = Vec::new();
         let mut capacitors = Vec::new();
         let mut diodes = Vec::new();
@@ -546,7 +560,76 @@ impl Circuit {
                         format!("DC motor '{}' is missing terminals", inst.id),
                     )),
                 },
-                "l293d" => {
+                "tcrt5000" | "line_sensor" => match (net("out"), net("vcc"), net("gnd")) {
+                    (Some(out), Some(vcc), Some(gnd)) => {
+                        let active_low = inst
+                            .props
+                            .get("active_low")
+                            .and_then(|v| v.as_bool())
+                            .or_else(|| {
+                                man.sim.as_ref().and_then(|s| {
+                                    s.params.get("active_low").and_then(|v| v.as_bool())
+                                })
+                            })
+                            .unwrap_or(true);
+                        line_sensors.push(LineSensorCfg {
+                            component: inst.id.clone(),
+                            out,
+                            vcc,
+                            gnd,
+                            active_low,
+                        });
+                    }
+                    _ => diagnostics.push(Diagnostic::error(
+                        "line-sensor-terminals",
+                        format!("line sensor '{}' is missing OUT/VCC/GND", inst.id),
+                    )),
+                },
+                "lcd1602-pp" => {
+                    let data_ids: Vec<&str> = if sim
+                        .params
+                        .get("four_bit")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(true)
+                    {
+                        vec!["d4", "d5", "d6", "d7"]
+                    } else {
+                        vec!["d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7"]
+                    };
+                    let rs = net("rs");
+                    let rw = net("rw");
+                    let en = net("en");
+                    let vdd = net("vdd");
+                    let vss = net("vss");
+                    let data: Vec<Option<u32>> = data_ids.iter().map(|i| net(i)).collect();
+                    if let (Some(rs), Some(rw), Some(en), Some(vdd), Some(vss)) =
+                        (rs, rw, en, vdd, vss)
+                    {
+                        if data.iter().all(|d| d.is_some()) {
+                            parallel_lcds.push(ParallelLcdCfg {
+                                component: inst.id.clone(),
+                                rs,
+                                rw,
+                                en,
+                                data: data.into_iter().map(|d| d.unwrap()).collect(),
+                                vdd,
+                                vss,
+                                four_bit: data_ids.len() == 4,
+                            });
+                        } else {
+                            diagnostics.push(Diagnostic::error(
+                                "lcd-terminals",
+                                format!("LCD '{}' has an incomplete data bus", inst.id),
+                            ));
+                        }
+                    } else {
+                        diagnostics.push(Diagnostic::error(
+                            "lcd-terminals",
+                            format!("LCD '{}' is missing RS/RW/E/VDD/VSS", inst.id),
+                        ));
+                    }
+                }
+                "l293d" | "l298n" => {
                     let ids = [
                         "en1", "in1", "out1", "in2", "out2", "en2", "in3", "out3", "in4", "out4",
                         "vm", "vcc", "gnd",
@@ -573,8 +656,8 @@ impl Circuit {
                         });
                     } else {
                         diagnostics.push(Diagnostic::error(
-                            "l293d-terminals",
-                            format!("L293D '{}' has unresolved terminals", inst.id),
+                            "motor-driver-terminals",
+                            format!("motor driver '{}' has unresolved terminals", inst.id),
                         ));
                     }
                 }
@@ -1164,6 +1247,8 @@ impl Circuit {
             switches,
             motors,
             drivers,
+            line_sensors,
+            parallel_lcds,
             batteries,
             capacitors,
             diodes,

@@ -530,6 +530,15 @@ pub static MODELS: &[ModelSpec] = &[
         "HD44780 character LCD with I2C backpack",
     ),
     m(
+        "lcd1602-pp",
+        Kernel::Display,
+        Domain::Digital,
+        &["rs", "rw", "en", "d4", "d5", "d6", "d7", "vdd", "vss"],
+        &["vdd"],
+        &["vss"],
+        "ST7066 parallel 16x2 character LCD",
+    ),
+    m(
         "ssd1306",
         Kernel::Display,
         Domain::Digital,
@@ -539,6 +548,24 @@ pub static MODELS: &[ModelSpec] = &[
         "SSD1306 I2C OLED",
     ),
     // --------------------------------------------------------------- sensors
+    m(
+        "tcrt5000",
+        Kernel::Sensor,
+        Domain::Digital,
+        &["out", "vcc", "gnd"],
+        &["vcc"],
+        &["gnd"],
+        "TCRT5000 reflective line sensor",
+    ),
+    m(
+        "tcs3472",
+        Kernel::Sensor,
+        Domain::Digital,
+        &["sda", "scl", "vcc", "gnd"],
+        &["vcc"],
+        &["gnd"],
+        "TCS3472 RGB colour light-to-digital converter",
+    ),
     m(
         "hc_sr04",
         Kernel::Sensor,

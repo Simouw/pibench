@@ -1,0 +1,91 @@
+{
+  "id": "tcrt5000",
+  "name": "TCRT5000 reflective line sensor",
+  "category": "Sensors",
+  "keywords": [
+    "tcrt5000",
+    "line",
+    "reflective",
+    "infrared",
+    "sensor",
+    "robot"
+  ],
+  "description": "Vishay TCRT5000 reflective optical sensor with a comparator module output. The digital output is driven LOW over a black line by default (active-low), and follows the simulated surface under the sensor position.",
+  "sim": {
+    "model": "tcrt5000",
+    "params": {
+      "active_low": true,
+      "peak_mm": 2.5,
+      "range_mm": [
+        0.2,
+        15.0
+      ]
+    }
+  },
+  "properties": {
+    "family": "Reflective sensor",
+    "emitter_nm": "950",
+    "range": "0.2-15 mm"
+  },
+  "pin_types": {
+    "out": "output",
+    "vcc": "power",
+    "gnd": "ground"
+  },
+  "parameters": [
+    {
+      "key": "active_low",
+      "label": "Active low",
+      "kind": "boolean",
+      "default": true
+    }
+  ],
+  "schematic": {
+    "shape": "module",
+    "width": 32,
+    "height": 26,
+    "label": "TCRT5000"
+  },
+  "image": "tcrt5000/part.svg",
+  "width": 84,
+  "height": 58,
+  "body": [
+    42.0,
+    29.0
+  ],
+  "terminals": [
+    {
+      "id": "out",
+      "label": "OUT",
+      "name": "OUT",
+      "x": 10,
+      "y": 52,
+      "kind": "pin"
+    },
+    {
+      "id": "vcc",
+      "label": "VCC",
+      "name": "VCC",
+      "x": 38,
+      "y": 52,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 66,
+      "y": 52,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "source": {
+    "provider": "PiBench",
+    "part_file": "tcrt5000.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated"
+}

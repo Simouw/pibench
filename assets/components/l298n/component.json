@@ -1,0 +1,169 @@
+{
+  "id": "l298n",
+  "name": "L298N dual H-bridge module",
+  "category": "Motor drivers",
+  "keywords": [
+    "l298n",
+    "h-bridge",
+    "motor driver",
+    "dual",
+    "driver",
+    "robot"
+  ],
+  "description": "L298N dual H-bridge module. ENA/IN1/IN2/OUT1/OUT2 and ENB/IN3/IN4/OUT3/OUT4. VM (+12V) is the motor supply, +5V is the logic supply, GND is common. The module is the actuator driver used by the Smart Robot.",
+  "sim": {
+    "model": "l298n",
+    "params": {
+      "ron": 0.3,
+      "vdrop": 1.8
+    }
+  },
+  "properties": {
+    "family": "Motor Driver",
+    "package": "Module",
+    "variant": "L298N"
+  },
+  "pin_types": {
+    "en1": "input",
+    "en2": "input",
+    "in1": "input",
+    "in2": "input",
+    "in3": "input",
+    "in4": "input",
+    "out1": "output",
+    "out2": "output",
+    "out3": "output",
+    "out4": "output",
+    "vm": "power",
+    "vcc": "power",
+    "gnd": "ground"
+  },
+  "schematic": {
+    "shape": "module",
+    "width": 70,
+    "height": 52,
+    "label": "L298N"
+  },
+  "image": "l298n/part.svg",
+  "width": 140,
+  "height": 132,
+  "body": [
+    70.0,
+    66.0
+  ],
+  "terminals": [
+    {
+      "id": "en1",
+      "label": "ENA",
+      "name": "ENA",
+      "x": 19,
+      "y": 120,
+      "kind": "pin"
+    },
+    {
+      "id": "in1",
+      "label": "IN1",
+      "name": "IN1",
+      "x": 37,
+      "y": 120,
+      "kind": "pin"
+    },
+    {
+      "id": "in2",
+      "label": "IN2",
+      "name": "IN2",
+      "x": 55,
+      "y": 120,
+      "kind": "pin"
+    },
+    {
+      "id": "in3",
+      "label": "IN3",
+      "name": "IN3",
+      "x": 73,
+      "y": 120,
+      "kind": "pin"
+    },
+    {
+      "id": "in4",
+      "label": "IN4",
+      "name": "IN4",
+      "x": 91,
+      "y": 120,
+      "kind": "pin"
+    },
+    {
+      "id": "en2",
+      "label": "ENB",
+      "name": "ENB",
+      "x": 109,
+      "y": 120,
+      "kind": "pin"
+    },
+    {
+      "id": "out1",
+      "label": "OUT1",
+      "name": "OUT1",
+      "x": 19,
+      "y": 12,
+      "kind": "pin"
+    },
+    {
+      "id": "out2",
+      "label": "OUT2",
+      "name": "OUT2",
+      "x": 37,
+      "y": 12,
+      "kind": "pin"
+    },
+    {
+      "id": "out3",
+      "label": "OUT3",
+      "name": "OUT3",
+      "x": 73,
+      "y": 12,
+      "kind": "pin"
+    },
+    {
+      "id": "out4",
+      "label": "OUT4",
+      "name": "OUT4",
+      "x": 91,
+      "y": 12,
+      "kind": "pin"
+    },
+    {
+      "id": "vm",
+      "label": "+12V",
+      "name": "+12V",
+      "x": 127,
+      "y": 32,
+      "kind": "pin"
+    },
+    {
+      "id": "vcc",
+      "label": "+5V",
+      "name": "+5V",
+      "x": 127,
+      "y": 64,
+      "kind": "pin"
+    },
+    {
+      "id": "gnd",
+      "label": "GND",
+      "name": "GND",
+      "x": 127,
+      "y": 96,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "source": {
+    "provider": "PiBench",
+    "part_file": "l298n.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated"
+}

@@ -1,0 +1,197 @@
+{
+  "id": "lcd1602-pp",
+  "name": "LCD1602 parallel (ST7066)",
+  "category": "Display",
+  "keywords": [
+    "lcd",
+    "1602",
+    "parallel",
+    "st7066",
+    "hd44780",
+    "display",
+    "robot"
+  ],
+  "description": "Vishay LCD-016N002B-CFH-ET 16x2 character LCD with ST7066 controller, 5 V, 4-bit or 8-bit parallel interface. RS/RW/E and D4-D7 are decoded from the real GPIO levels.",
+  "sim": {
+    "model": "lcd1602-pp",
+    "params": {
+      "four_bit": true
+    }
+  },
+  "properties": {
+    "family": "LCD",
+    "format": "16x2",
+    "controller": "ST7066",
+    "supply": "5V"
+  },
+  "pin_types": {
+    "vss": "ground",
+    "vdd": "power",
+    "vo": "input",
+    "rs": "input",
+    "rw": "input",
+    "en": "input",
+    "d0": "bidirectional",
+    "d1": "bidirectional",
+    "d2": "bidirectional",
+    "d3": "bidirectional",
+    "d4": "bidirectional",
+    "d5": "bidirectional",
+    "d6": "bidirectional",
+    "d7": "bidirectional",
+    "a": "power",
+    "k": "ground"
+  },
+  "schematic": {
+    "shape": "module",
+    "width": 60,
+    "height": 36,
+    "label": "LCD1602 parallel"
+  },
+  "image": "lcd1602-pp/part.svg",
+  "width": 264,
+  "height": 96,
+  "body": [
+    132.0,
+    48.0
+  ],
+  "terminals": [
+    {
+      "id": "vss",
+      "label": "VSS",
+      "name": "VSS",
+      "x": 10,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "vdd",
+      "label": "VDD",
+      "name": "VDD",
+      "x": 26,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "vo",
+      "label": "V0",
+      "name": "V0",
+      "x": 42,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "rs",
+      "label": "RS",
+      "name": "RS",
+      "x": 58,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "rw",
+      "label": "RW",
+      "name": "RW",
+      "x": 74,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "en",
+      "label": "E",
+      "name": "E",
+      "x": 90,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "d0",
+      "label": "D0",
+      "name": "D0",
+      "x": 106,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "d1",
+      "label": "D1",
+      "name": "D1",
+      "x": 122,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "d2",
+      "label": "D2",
+      "name": "D2",
+      "x": 138,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "d3",
+      "label": "D3",
+      "name": "D3",
+      "x": 154,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "d4",
+      "label": "D4",
+      "name": "D4",
+      "x": 170,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "d5",
+      "label": "D5",
+      "name": "D5",
+      "x": 186,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "d6",
+      "label": "D6",
+      "name": "D6",
+      "x": 202,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "d7",
+      "label": "D7",
+      "name": "D7",
+      "x": 218,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "a",
+      "label": "A",
+      "name": "A",
+      "x": 234,
+      "y": 86,
+      "kind": "pin"
+    },
+    {
+      "id": "k",
+      "label": "K",
+      "name": "K",
+      "x": 250,
+      "y": 86,
+      "kind": "pin"
+    }
+  ],
+  "buses": [],
+  "source": {
+    "provider": "PiBench",
+    "part_file": "lcd1602-pp.svg",
+    "author": "PiBench contributors",
+    "license": "GPL-3.0-or-later",
+    "url": "https://gitlab.com/simolorotor/pibench"
+  },
+  "capability": "validated"
+}

@@ -41,6 +41,10 @@ pub struct Project {
     /// the schematic symbols are drawn.
     #[serde(default)]
     pub schematic: SchematicLayout,
+    /// Optional top-down robotics environment.  Projects without this field
+    /// keep the normal electronics-only behaviour.
+    #[serde(default)]
+    pub robot: Option<crate::robot::RobotConfig>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -104,6 +108,7 @@ impl Default for Project {
             ui: UiState::default(),
             blocks: Vec::new(),
             schematic: SchematicLayout::default(),
+            robot: None,
         }
     }
 }
@@ -245,6 +250,50 @@ pub struct SourceFiles {
     pub files: BTreeMap<String, String>,
     #[serde(default)]
     pub active: String,
+    /// How the project is built and launched.  `auto` keeps the normal
+    /// PiBench behaviour (every C/C++ file is compiled and linked into one
+    /// program); `commands` runs a real Makefile/script workflow.
+    #[serde(default)]
+    pub build: BuildConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BuildConfig {
+    /// "auto" or "commands".
+    #[serde(default = "default_build_mode")]
+    pub mode: String,
+    /// Shell command run inside the project directory (make, ./build.sh, ...).
+    #[serde(default)]
+    pub build_command: String,
+    /// Shell command that launches the real workflow (e.g. ./run.sh city.txt).
+    #[serde(default)]
+    pub run_command: String,
+    /// Extra argv entries appended to `run_command`.
+    #[serde(default)]
+    pub args: Vec<String>,
+    /// Text piped to the process standard input.
+    #[serde(default)]
+    pub stdin: String,
+    /// Directory (relative to the project root) where build/run execute.
+    #[serde(default)]
+    pub workdir: String,
+}
+
+fn default_build_mode() -> String {
+    "auto".to_string()
+}
+
+impl Default for BuildConfig {
+    fn default() -> Self {
+        Self {
+            mode: default_build_mode(),
+            build_command: String::new(),
+            run_command: String::new(),
+            args: Vec::new(),
+            stdin: String::new(),
+            workdir: String::new(),
+        }
+    }
 }
 
 impl Default for SourceFiles {
@@ -257,6 +306,7 @@ impl Default for SourceFiles {
         Self {
             files,
             active: "main.c".to_string(),
+            build: BuildConfig::default(),
         }
     }
 }

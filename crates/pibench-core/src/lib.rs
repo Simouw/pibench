@@ -5,13 +5,16 @@ pub mod analog;
 pub mod block;
 pub mod catalog;
 pub mod circuit;
+pub mod city;
 pub mod digital;
 pub mod engine;
+pub mod lcd_parallel;
 pub mod library;
 pub mod model;
 pub mod netlist;
 pub mod onewire;
 pub mod protocol;
+pub mod robot;
 pub mod runtime;
 
 pub use circuit::{Circuit, LiveState, PinState, Solved};
