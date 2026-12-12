@@ -123,7 +123,6 @@ impl Session {
         std::fs::create_dir_all(root.join("build"))?;
         std::fs::create_dir_all(root.join("run"))?;
         std::fs::create_dir_all(root.join("project"))?;
-        std::fs::create_dir_all(root.join(".pibench"))?;
         std::fs::create_dir_all(root.join("sys/bus/w1/devices"))?;
         Ok(Self { root })
     }
@@ -135,9 +134,6 @@ impl Session {
     }
     fn project(&self) -> PathBuf {
         self.root.join("project")
-    }
-    fn trace(&self) -> PathBuf {
-        self.root.join(".pibench")
     }
     fn run(&self) -> PathBuf {
         self.root.join("run")
@@ -1326,19 +1322,6 @@ fn run_worker(
     } else {
         program_host
     };
-    let trace_host = session.trace();
-    let trace_sbx = "/work/.pibench".to_string();
-    let trace_env = if sandbox {
-        trace_sbx
-    } else {
-        trace_host.to_string_lossy().to_string()
-    };
-    let preload = wiringpi.join("build/libpibench_trace.so");
-    let preload_env = if sandbox {
-        "/wiringpi/build/libpibench_trace.so".to_string()
-    } else {
-        preload.to_string_lossy().to_string()
-    };
     let mut run_script = String::new();
     if commands {
         let wd = project.source.build.workdir.trim().trim_matches('/');
@@ -1369,15 +1352,7 @@ fn run_worker(
             .arg("PIBENCH_SOCKET")
             .arg("/run/pibench/run.sock");
         if commands {
-            c.arg("--setenv")
-                .arg("PIBENCH_TRACE_DIR")
-                .arg(&trace_env)
-                .arg("--setenv")
-                .arg("LD_PRELOAD")
-                .arg(&preload_env)
-                .arg("/bin/sh")
-                .arg("-c")
-                .arg(&run_script);
+            c.arg("/bin/sh").arg("-c").arg(&run_script);
         } else {
             c.arg(&program);
         }
@@ -1398,8 +1373,6 @@ fn run_worker(
             session.project().join(wd)
         };
         c.current_dir(dir);
-        c.env("PIBENCH_TRACE_DIR", &trace_env);
-        c.env("LD_PRELOAD", &preload_env);
         c
     } else {
         let mut c = Command::new(&program);
@@ -1528,64 +1501,8 @@ fn run_worker(
         }
     });
 
-    // Planner→driver pipeline observer.  The LD_PRELOAD tracer records each
-    // process's stdout separately, so instructions can be validated even
-    // though they never reach PiBench's own stdout pipe.
-    let trace_stop = stop.clone();
-    let trace_done = Arc::new(AtomicBool::new(false));
-    let trace_done2 = trace_done.clone();
-    let trace_engine = engine.clone();
-    let trace_root = session.trace();
-    let trace_thread = std::thread::spawn(move || {
-        let mut last = String::new();
-        while !trace_stop.load(Ordering::SeqCst) && !trace_done2.load(Ordering::SeqCst) {
-            let mut best: Option<(usize, String)> = None;
-            if let Ok(rd) = std::fs::read_dir(&trace_root) {
-                for e in rd.flatten() {
-                    let p = e.path();
-                    if p.extension().and_then(|x| x.to_str()) != Some("log") {
-                        continue;
-                    }
-                    let Ok(text) = std::fs::read_to_string(&p) else {
-                        continue;
-                    };
-                    let mut lines = Vec::new();
-                    for line in text.lines() {
-                        let t = line.trim();
-                        if matches!(t, "AV" | "TG" | "TD" | "COL" | ".") {
-                            lines.push(t.to_string());
-                        }
-                    }
-                    if lines.is_empty() || !lines.iter().any(|l| l != ".") {
-                        continue;
-                    }
-                    let terminated = lines.iter().any(|l| l == ".");
-                    let text = lines.join("\n") + "\n";
-                    let score = lines.len() + if terminated { 1000 } else { 0 };
-                    if best.as_ref().map(|(s, _)| score > *s).unwrap_or(true) {
-                        best = Some((score, text));
-                    }
-                }
-            }
-            if let Some((_, text)) = best {
-                if text != last {
-                    last = text.clone();
-                    trace_engine.post(crate::engine::Cmd::MissionInstructions(text));
-                }
-            }
-            std::thread::sleep(Duration::from_millis(100));
-        }
-    });
-
     let exit = child.wait();
     child_done.store(true, Ordering::SeqCst);
-    if commands {
-        // Give the stdout tracer one final polling interval before the
-        // pipeline observer stops; a short planner|driver run can finish in
-        // less than 100 ms.
-        std::thread::sleep(Duration::from_millis(150));
-    }
-    trace_done.store(true, Ordering::SeqCst);
     w1_done.store(true, Ordering::SeqCst);
     let (code, signal) = match &exit {
         Ok(st) => {
@@ -1609,14 +1526,7 @@ fn run_worker(
     }
     let _ = ipc_thread.join();
     let _ = w1_thread.join();
-    let _ = trace_thread.join();
     let stopped = stop.load(Ordering::SeqCst);
-    if !stopped && code != Some(0) && code.is_some() {
-        engine.post(crate::engine::Cmd::MissionError(format!(
-            "program exited with code {} before a valid mission end",
-            code.unwrap()
-        )));
-    }
     engine.post(crate::engine::Cmd::ProgramStopped {
         reason: "exited".to_string(),
     });

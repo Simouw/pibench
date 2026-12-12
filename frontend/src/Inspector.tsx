@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { api } from "./api";
 import { useStore } from "./store";
+import { RoboticsPanel } from "./RoboticsPanel";
 import type { ComponentManifest, Instance, Project } from "./types";
 import { fmtV, Icon } from "./ui";
 
@@ -1057,12 +1058,8 @@ export function Inspector() {
                 Commands run inside the sandbox with the project files at <code>/work/project</code> and the virtual
                 WiringPi at <code>/wiringpi</code>. The same sources build unchanged on a real Pi.
               </div>
-              {!project?.robot && (
-                <button className="btn sm" style={{ marginTop: 8 }} onClick={() => void useStore.getState().loadSmartRobotPreset()}>
-                  Load Smart Robot preset
-                </button>
-              )}
             </div>
+            <RoboticsPanel />
             <div className="insp-section">
               <div className="section-title" style={{ marginBottom: 8 }}>
                 Simulation

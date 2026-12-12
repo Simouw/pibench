@@ -1,4 +1,4 @@
-//! Hardware-level acceptance for the Smart Robot preset: L298N, motors,
+//! Hardware-level acceptance for the generic robotics sandbox: L298N, motors,
 //! actuator power switch, TCRT5000 line sensors and the TCS3472 register file.
 
 mod support;
@@ -9,9 +9,11 @@ use pibench_proto::pin_mode;
 use pibench_proto::{Op, PinNumbering};
 use std::time::Duration;
 
-fn preset() -> Project {
-    serde_json::from_slice(include_bytes!("../../../examples/smart-robot/project.json"))
-        .expect("preset")
+fn sandbox() -> Project {
+    serde_json::from_slice(include_bytes!(
+        "../../../examples/26-robot-sandbox/project.json"
+    ))
+    .expect("robotics sandbox fixture")
 }
 
 fn settle() {
@@ -20,7 +22,7 @@ fn settle() {
 
 #[test]
 fn l298n_drives_both_motors_and_the_switch_cuts_actuator_power() {
-    let project = preset();
+    let project = sandbox();
     let (engine, _bus) = support::start_engine(&project);
     engine.post(Cmd::ProgramStarted);
     settle();
@@ -75,8 +77,8 @@ fn l298n_drives_both_motors_and_the_switch_cuts_actuator_power() {
 }
 
 #[test]
-fn matrix_and_line_inputs_follow_the_simulated_robot_pose() {
-    let project = preset();
+fn line_inputs_follow_the_simulated_robot_pose() {
+    let project = sandbox();
     let (engine, _bus) = support::start_engine(&project);
     engine.post(Cmd::ProgramStarted);
     settle();
@@ -93,12 +95,13 @@ fn matrix_and_line_inputs_follow_the_simulated_robot_pose() {
             })
             .unwrap();
     }
-    // Centre line sensor (S_C) is 35 mm ahead.  Put the robot on the 6->11
-    // street: the sensor sees black, so an active-low module drives LOW.
+    // The centre sensor is 35 mm ahead.  Put the robot on the main path at
+    // y = 500 mm, heading east: the sensor sees the dark line, so the
+    // active-low module drives LOW.
     engine.post(Cmd::RobotPose {
-        x_mm: 150.0,
-        y_mm: 600.0,
-        heading_rad: 1.5707963,
+        x_mm: 400.0,
+        y_mm: 500.0,
+        heading_rad: 0.0,
     });
     settle();
     assert_eq!(engine.ipc(Op::DigitalRead { pin: 2 }).unwrap(), 0);
@@ -109,7 +112,7 @@ fn matrix_and_line_inputs_follow_the_simulated_robot_pose() {
     let c = snap.components["S_C"].line_sensor.clone().unwrap();
     assert!(c.on_line, "{c:?}");
 
-    // Injected line loss hides the line without changing the student code.
+    // Injected line loss hides the line without changing the user's code.
     engine.post(Cmd::RobotControl {
         action: "line_loss".into(),
         value: Some(1.0),
@@ -120,7 +123,7 @@ fn matrix_and_line_inputs_follow_the_simulated_robot_pose() {
 
 #[test]
 fn tcs3472_register_file_reports_the_surface_colour() {
-    let project = preset();
+    let project = sandbox();
     let (engine, _bus) = support::start_engine(&project);
     engine.post(Cmd::ProgramStarted);
     settle();
@@ -134,11 +137,12 @@ fn tcs3472_register_file_reports_the_surface_colour() {
     let fd = fd64 as i32;
     let id = engine.ipc(Op::I2cReadReg8 { fd, reg: 0x92 }).unwrap();
     assert_eq!(id, 0x4D);
-    // Place the sensor over the depot (red) and enable the device.
+    // The colour sensor is 35 mm ahead of the axle.  Place the robot so it
+    // reads the red marker at (500, 500).
     engine.post(Cmd::RobotPose {
-        x_mm: 150.0,
-        y_mm: 450.0,
-        heading_rad: 1.5707963,
+        x_mm: 465.0,
+        y_mm: 500.0,
+        heading_rad: 0.0,
     });
     settle();
     engine

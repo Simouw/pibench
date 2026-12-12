@@ -1,5 +1,4 @@
 import type {
-  City,
   ComponentManifest,
   LibraryIndex,
   Project,
@@ -127,30 +126,6 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ x_mm, y_mm, heading_deg }),
     }),
-  missionInstructions: (text: string) =>
-    req<{ ok: boolean }>("/api/mission/instructions", {
-      method: "POST",
-      body: JSON.stringify({ text }),
-    }),
-  cityParse: (text: string) =>
-    req<{
-      ok: boolean;
-      city?: City;
-      errors: string[];
-      oracle?: { max_amount: number; optimal_sets: number[][]; explores: number; truncated: boolean };
-    }>("/api/city/parse", { method: "POST", body: JSON.stringify({ text }) }),
-  smartRobotPreset: () =>
-    req<Project>("/api/project/preset", {
-      method: "POST",
-      body: JSON.stringify({ preset: "smart-robot" }),
-    }),
-  importRepo: (url: string, branch: string, name: string) =>
-    req<{ ok: boolean; project: Project; meta: ProjectMeta }>("/api/project/import-repo", {
-      method: "POST",
-      body: JSON.stringify({ url, branch, name }),
-    }),
-  logs: () =>
-    req<{ stream: string; line: string; ts_us: number }[]>("/api/logs"),
   lspStatus: () =>
     req<{ available: boolean; path?: string; version?: string; detail: string }>("/api/lsp/status"),
 };

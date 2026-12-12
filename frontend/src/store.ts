@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { api, ApiError } from "./api";
+import { defaultRobotConfig } from "./types";
 import type {
   BlockDef,
   BlockPort,
@@ -141,7 +142,8 @@ interface Store {
   openProject: (id: string) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
   newProject: () => Promise<void>;
-  loadSmartRobotPreset: () => Promise<void>;
+  enableRobot: () => void;
+  disableRobot: () => void;
   exportSource: () => void;
   exportReport: () => void;
   press: (component: string, down: boolean) => void;
@@ -1131,21 +1133,18 @@ export const useStore = create<Store>((set, get) => ({
     }
   },
 
-  loadSmartRobotPreset: async () => {
-    try {
-      const p = await api.smartRobotPreset();
-      const manifests = withBlockManifests(p, get().manifests);
-      set({
-        project: p,
-        manifests,
-        projectEpoch: get().projectEpoch + 1,
-        view: "robot",
-        selection: { components: [], wires: [] },
-      });
-      set({ toast: { kind: "success", message: "Smart Robot preset loaded" } });
-    } catch (e) {
-      set({ toast: { kind: "error", message: `Cannot load preset: ${e}` } });
-    }
+  enableRobot: () => {
+    get().mutate((p) => {
+      p.robot ??= defaultRobotConfig();
+    }, { history: true });
+    set({ view: "robot", toast: { kind: "success", message: "Robotics environment enabled" } });
+  },
+
+  disableRobot: () => {
+    get().mutate((p) => {
+      delete p.robot;
+    }, { history: true });
+    set({ view: "breadboard", toast: { kind: "info", message: "Robotics environment removed" } });
   },
 
   exportSource: () => {

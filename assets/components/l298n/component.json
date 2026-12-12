@@ -10,7 +10,7 @@
     "driver",
     "robot"
   ],
-  "description": "L298N dual H-bridge module. ENA/IN1/IN2/OUT1/OUT2 and ENB/IN3/IN4/OUT3/OUT4. VM (+12V) is the motor supply, +5V is the logic supply, GND is common. The module is the actuator driver used by the Smart Robot.",
+  "description": "L298N dual H-bridge module. ENA/IN1/IN2/OUT1/OUT2 and ENB/IN3/IN4/OUT3/OUT4. VM (+12V) is the motor supply, +5V is the logic supply, GND is common. It drives two DC motors or one stepper.",
   "sim": {
     "model": "l298n",
     "params": {

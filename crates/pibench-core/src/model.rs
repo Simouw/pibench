@@ -265,7 +265,7 @@ pub struct BuildConfig {
     /// Shell command run inside the project directory (make, ./build.sh, ...).
     #[serde(default)]
     pub build_command: String,
-    /// Shell command that launches the real workflow (e.g. ./run.sh city.txt).
+    /// Shell command that launches the real workflow (e.g. ./run.sh input.txt).
     #[serde(default)]
     pub run_command: String,
     /// Extra argv entries appended to `run_command`.

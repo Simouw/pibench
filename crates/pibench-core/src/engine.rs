@@ -352,10 +352,6 @@ pub enum Cmd {
     ClearDiagnostics,
     /// Inject bytes into the virtual UART receive buffer.
     UartInput(Vec<u8>),
-    /// Planner instructions captured from stdout (debugger/evaluator only).
-    MissionInstructions(String),
-    /// A runtime execution failure reported by the supervisor (non-zero exit).
-    MissionError(String),
     /// Debugger controls for the robotics world.
     RobotControl {
         action: String,
@@ -699,12 +695,7 @@ impl Engine {
                 self.started = Instant::now();
                 self.last_robot_tick = Instant::now();
                 if let Some(cfg) = self.project.robot.clone() {
-                    let mut world = crate::robot::World::new(cfg);
-                    let elapsed = 0u64;
-                    let city = world.city.clone();
-                    let cell = world.pose.cell;
-                    let heading = world.pose.heading;
-                    world.mission_mut().begin(&city, cell, heading, elapsed);
+                    let world = crate::robot::World::new(cfg);
                     self.robot = Some(world);
                     self.apply_robot_sensors();
                 }
@@ -722,13 +713,6 @@ impl Engine {
                 self.onewire.reset();
                 self.sensor_timers.clear();
                 self.live.sensor_nets.clear();
-                if let Some(world) = self.robot.as_mut() {
-                    let elapsed = self.started.elapsed().as_millis() as u64;
-                    let city = world.city.clone();
-                    let cell = world.pose.cell;
-                    let wheels = world.wheels.clone();
-                    world.mission_mut().finish(&city, cell, &wheels, elapsed);
-                }
                 self.rev += 1;
                 self.dirty = true;
                 self.flush_snapshot(true);
@@ -747,22 +731,6 @@ impl Engine {
             Cmd::UartInput(bytes) => {
                 self.serial_in.extend(bytes);
                 self.pending_snapshot = true;
-                true
-            }
-            Cmd::MissionInstructions(text) => {
-                if let Some(world) = self.robot.as_mut() {
-                    let elapsed = self.started.elapsed().as_millis() as u64;
-                    world.set_instructions(&text, elapsed);
-                    self.pending_snapshot = true;
-                    self.dirty = true;
-                }
-                true
-            }
-            Cmd::MissionError(message) => {
-                if let Some(world) = self.robot.as_mut() {
-                    world.mission_mut().errors.push(message);
-                    self.pending_snapshot = true;
-                }
                 true
             }
             Cmd::RobotControl { action, value } => {
@@ -1043,29 +1011,6 @@ impl Engine {
         world.tick(dt, left, right, switch_on, elapsed);
         world.set_beep(buzzer, elapsed);
         self.apply_robot_sensors();
-        // A completed return is reported immediately, without waiting for the
-        // student program to exit.
-        let done = self
-            .robot
-            .as_ref()
-            .map(|w| {
-                let m = w.mission();
-                m.returned_to_depot
-                    && m.route.is_some()
-                    && m.current_index >= m.instructions.len().saturating_sub(1)
-            })
-            .unwrap_or(false);
-        if done {
-            if let Some(world) = self.robot.as_mut() {
-                if !world.mission().finished_at_depot {
-                    let city = world.city.clone();
-                    let cell = world.pose.cell;
-                    let wheels = world.wheels.clone();
-                    let elapsed = self.started.elapsed().as_millis() as u64;
-                    world.mission_mut().finish(&city, cell, &wheels, elapsed);
-                }
-            }
-        }
     }
 
     /// Push the world's sensor surface into the electrical netlist: TCRT5000
@@ -1141,10 +1086,6 @@ impl Engine {
             }
             "reset" => {
                 world.reset();
-                let city = world.city.clone();
-                let cell = world.pose.cell;
-                let heading = world.pose.heading;
-                world.mission_mut().begin(&city, cell, heading, elapsed);
                 self.apply_robot_sensors();
             }
             "speed" => {

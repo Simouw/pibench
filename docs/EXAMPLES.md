@@ -87,7 +87,7 @@ in the project source rather than claimed to be the unpublished original.
 | `12-tm1638-buttons` | display + key scan + LEDs |
 | `13-schematic-rc-filter` | schematic view + live voltages |
 | `14-hierarchical-blocks` | nested divide-by-4 blocks |
-| `smart-robot` | L298N + TCRT5000 + TCS3472 + ST7066, official city, mission bench |
+| `26-robot-sandbox` | generic L298N + TCRT5000 + TCS3472 + ST7066 sandbox with paths and coloured objects |
 
 ## Compilation and flags
 
@@ -101,5 +101,6 @@ the virtual Linux w1 tree, which is a standard filesystem path.
 - The supplied TP6 C samples were used for the segment/ADC code; the TP6 pt 4/5
   border sequence is a documented consistent traversal, not a claim of the
   original unpublished sequence.
-- The L298N model is standard-module behaviour (no team datasheet was present);
-  see `docs/SMART-ROBOT.md` for the bench-validation note.
+- The L298N model is standard-module behaviour; check it against the actual
+  module on a bench.  The robotics example is a component demonstration, not a
+  line follower or a course solution.

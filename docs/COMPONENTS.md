@@ -149,7 +149,7 @@ Raspberry Pi header, power/ground symbols and custom blocks.  Pins are keyed by
 the same terminal ids as the netlist, so symbol pin mappings cannot drift from
 the electrical part.
 
-## Smart Robot additions
+## Robotics components
 
 | Id | Model | Purpose |
 |---|---|---|
@@ -158,5 +158,7 @@ the electrical part.
 | `tcs3472` | `tcs3472` | TAOS TCS3472 I2C RGB+clear sensor, 16-bit RGBC registers |
 | `lcd1602-pp` | `lcd1602-pp` | Vishay LCD-016N002B-CFH-ET / ST7066 parallel 16×2 LCD |
 
-The Smart Robot preset pairs them with the existing `dc-motor`, `buzzer-active`,
-`led-5mm-green`, `toggle-switch`, `resistor` and `battery-4xaaa` models.
+The generic robotics sandbox can pair them with the existing `dc-motor`,
+`buzzer-active`, `led-5mm-green`, `toggle-switch`, `resistor` and
+`battery-4xaaa` models.  Any two motors, any number of line sensors and any
+TCS3472 can be mapped in **Project → Robotics sandbox**.

@@ -62,9 +62,10 @@ implemented.
   w1-filesystem path and GPIO bit-banging are supported and share the same
   DS18B20 model.
 
-## Deferred 2D environment
+## 2D robotics sandbox
 
-The previously discussed 2D robot/navigation environment is explicitly
-deferred.  PiBench remains a circuit and embedded-software workbench; sensors
-and actuators are exercised through their electrical/protocol behaviour, not a
-mechanical world.
+A generic 2D robotics sandbox is available as an opt-in project field.  It
+simulates a differential-drive chassis, configurable motors/wheels/sensors, a
+user-drawn physical world and the L298N/TCRT5000/TCS3472/ST7066 hardware.  It
+does not implement a mission, planner, route, assignment file format or
+assignment-specific scoring; those remain the student's work.

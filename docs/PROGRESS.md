@@ -1,6 +1,6 @@
 # PiBench progress tracker
 
-Updated: 2026-12-07 — **PiBench 1.1.1 — TP6 integration and display polish**
+Updated: 2026-12-11 — **PiBench 1.3.0 — generic robotics sandbox and scope correction**
 
 This file is the resumable engineering tracker.  The authoritative statement of
 what is implemented, partial or missing is
@@ -67,7 +67,7 @@ what is implemented, partial or missing is
 
 ## Phase 6 — Consolidation
 
-- [x] 131 Rust tests (`cargo test --workspace --all-targets`).
+- [x] 155 Rust tests (`cargo test --workspace --all-targets`).
 - [x] 55 browser acceptance checks.
 - [x] Six new example projects (09–14) and all fourteen examples compile.
 - [x] Real DS18B20, multi-sensor, SSD1306, TM1638, schematic and nested-block
@@ -90,12 +90,23 @@ what is implemented, partial or missing is
 - [x] CI workflow for Linux build/tests/browser acceptance.
 - [x] Release tracker, examples matrix and validation report.
 
+## Scope correction — robotics (1.3.0)
+
+- [x] Removed Smart Robot preset, official city, city parser/exporter, bank and
+      capacity logic, oracle, mission evaluator, AV/TG/TD/COL interpretation and
+      assignment onboarding.
+- [x] Removed GitLab clone and application-level Git repository functionality.
+- [x] Added generic scene model (paths, curves, coloured objects, markers,
+      start pose), world editor and robotics configuration panel.
+- [x] Added generic component demo and hardware/world/physics tests, including
+      an empty-project round trip.
+
 ## Verification snapshot
 
 ```
-cargo test --workspace --all-targets   131 passed / 0 failed
+cargo test --workspace --all-targets   155 passed / 0 failed
 frontend tsc -b && vite build          PASS
-browser acceptance                     55 checks (55 observed PASS lines)
+browser acceptance                     62 checks (62 observed PASS lines)
 ./scripts/test-all.sh                  ALL CHECKS PASSED
 ```
 

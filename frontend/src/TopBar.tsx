@@ -65,11 +65,9 @@ export function TopBar({
         <button className={`view-tab${view === "schematic" ? " active" : ""}`} onClick={() => setView("schematic")} role="tab" aria-selected={view === "schematic"}>
           Schematic
         </button>
-        {project?.robot && (
-          <button className={`view-tab${view === "robot" ? " active" : ""}`} onClick={() => setView("robot")} role="tab" aria-selected={view === "robot"}>
-            Robot
-          </button>
-        )}
+        <button className={`view-tab${view === "robot" ? " active" : ""}`} onClick={() => setView("robot")} role="tab" aria-selected={view === "robot"}>
+          Robot
+        </button>
       </div>
       <button
         className="btn ghost icon"

@@ -2,8 +2,8 @@
   "format": "pibench-project",
   "version": 1,
   "meta": {
-    "name": "Smart Robot 2026\u20132027",
-    "description": "Official convoyeur de fonds example with the real L298N, TCRT5000, TCS3472, ST7066 LCD, buzzer and actuator power switch.",
+    "name": "Robotics sandbox",
+    "description": "Empty-style differential-drive sandbox with a painted path, coloured objects and generic component diagnostics. Build your own controller.",
     "created": "",
     "modified": ""
   },
@@ -820,21 +820,14 @@
   ],
   "source": {
     "files": {
-      "Makefile": "CC      ?= cc\nCFLAGS  ?= -O2 -g -Wall -Wextra -Wno-unused-parameter -Iinclude -I/wiringpi/include\nLDFLAGS ?= -pthread -lm\nBIN     := bin\nWPI     ?= /wiringpi/build/libwiringpi.a\nTARGETS := $(BIN)/motor_test $(BIN)/line_test $(BIN)/color_test $(BIN)/lcd_buzzer_test\n\n.PHONY: prg tests doc all clean\n\nprg: $(TARGETS)\n\n$(BIN):\n\tmkdir -p $(BIN)\n\n$(BIN)/%: src/%.c | $(BIN)\n\t$(CC) $(CFLAGS) -o $@ $< $(WPI) $(LDFLAGS)\n\ntests: prg\n\t@echo \"Diagnostic targets built. Replace with your own unit tests.\"\n\ndoc:\n\t@mkdir -p doc/html && echo \"PiBench preset: add Doxygen here\" > doc/html/index.html\n\nall: prg tests doc\n\nclean:\n\trm -rf $(BIN)\n",
-      "run.sh": "#!/usr/bin/env bash\n# Smart Robot bench launcher.\n#   ./run.sh            motor + sensor demonstration\n#   ./run.sh line       only print the three line sensors\n#   ./run.sh color      only print TCS3472 RGBC registers\n#   ./run.sh lcd        LCD + buzzer test\n#   ./run.sh team ...   run your own binary in bin/\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\nmode=\"${1:-motor}\"\ncase \"$mode\" in\n  motor) exec bin/motor_test ;;\n  line)  exec bin/line_test ;;\n  color) exec bin/color_test ;;\n  lcd)   exec bin/lcd_buzzer_test ;;\n  team)  shift; exec \"bin/$1\" \"${@:2}\" ;;\n  *)     echo \"unknown mode: $mode\" >&2; exit 2 ;;\nesac\n",
-      "include/robot_pins.h": "#ifndef ROBOT_PINS_H\n#define ROBOT_PINS_H\n/* wiringPi numbering (wpi).  Physical/BCM equivalents in comments. */\n#define PIN_ENA   1   /* BCM18, physical 12, hardware PWM */\n#define PIN_IN1   4   /* BCM23, physical 16 */\n#define PIN_IN2   5   /* BCM24, physical 18 */\n#define PIN_ENB  24   /* BCM19, physical 35, hardware PWM */\n#define PIN_IN3   6   /* BCM25, physical 22 */\n#define PIN_IN4   10  /* BCM8,  physical 24 */\n#define PIN_LINE_L 0  /* BCM17, physical 11 */\n#define PIN_LINE_C 2  /* BCM27, physical 13 */\n#define PIN_LINE_R 3  /* BCM22, physical 15 */\n#define PIN_LCD_RS 7  /* BCM4,  physical 7 */\n#define PIN_LCD_EN 15 /* BCM14, physical 8 */\n#define PIN_LCD_D4 16 /* BCM15, physical 10 */\n#define PIN_LCD_D5 21 /* BCM5,  physical 29 */\n#define PIN_LCD_D6 22 /* BCM6,  physical 31 */\n#define PIN_LCD_D7 23 /* BCM13, physical 33 */\n#define PIN_BUZZER 25 /* BCM26, physical 37 */\n#define PIN_LED    29 /* BCM21, physical 40 */\n#endif\n",
-      "src/motor_test.c": "/* Component test: L298N + two DC motors.\n * Drives forward, stops, turns right, stops.  It never follows a line. */\n#include <wiringPi.h>\n#include <stdio.h>\n#include \"robot_pins.h\"\n\nstatic void motors(int l, int r) {\n  digitalWrite(PIN_IN1, l > 0); digitalWrite(PIN_IN2, l < 0);\n  digitalWrite(PIN_IN3, r > 0); digitalWrite(PIN_IN4, r < 0);\n  pwmWrite(PIN_ENA, l ? 700 : 0);\n  pwmWrite(PIN_ENB, r ? 700 : 0);\n}\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  pinMode(PIN_ENA, PWM_OUTPUT); pinMode(PIN_ENB, PWM_OUTPUT);\n  int outs[] = {PIN_IN1, PIN_IN2, PIN_IN3, PIN_IN4, PIN_LED};\n  for (unsigned i = 0; i < sizeof(outs)/sizeof(outs[0]); i++) pinMode(outs[i], OUTPUT);\n  pwmSetMode(PWM_MODE_MS); pwmSetRange(1024); pwmSetClock(32);\n  digitalWrite(PIN_LED, HIGH);              /* actuators powered */\n  printf(\"motor test: forward\\n\"); fflush(stdout);\n  motors(1, 1); delay(1400); motors(0, 0); delay(250);\n  printf(\"motor test: pivot right\\n\"); fflush(stdout);\n  motors(1, -1); delay(650); motors(0, 0); delay(250);\n  printf(\"motor test: done\\n\");\n  return 0;\n}\n",
-      "src/line_test.c": "/* Component test: three TCRT5000 line sensors. */\n#include <wiringPi.h>\n#include <stdio.h>\n#include \"robot_pins.h\"\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  pinMode(PIN_LINE_L, INPUT); pinMode(PIN_LINE_C, INPUT); pinMode(PIN_LINE_R, INPUT);\n  for (int i = 0; i < 120; i++) {\n    printf(\"L=%d C=%d R=%d\\n\", digitalRead(PIN_LINE_L), digitalRead(PIN_LINE_C), digitalRead(PIN_LINE_R));\n    fflush(stdout);\n    delay(100);\n  }\n  return 0;\n}\n",
-      "src/color_test.c": "/* Component test: TCS3472 over I2C (address 0x29), RGBC registers. */\n#include <wiringPi.h>\n#include <wiringPiI2C.h>\n#include <stdio.h>\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  int fd = wiringPiI2CSetup(0x29);\n  if (fd < 0) { fprintf(stderr, \"TCS3472 not found\\n\"); return 1; }\n  int id = wiringPiI2CReadReg8(fd, 0x92);      /* command | ID */\n  printf(\"TCS3472 id=0x%02X\\n\", id);\n  wiringPiI2CWriteReg8(fd, 0x80, 0x03);        /* PON + AEN */\n  wiringPiI2CWriteReg8(fd, 0x81, 0xEB);        /* ATIME ~50 ms */\n  wiringPiI2CWriteReg8(fd, 0x8F, 0x01);        /* gain 4x */\n  for (int i = 0; i < 60; i++) {\n    delay(100);\n    int c = wiringPiI2CReadReg16(fd, 0x94);\n    int r = wiringPiI2CReadReg16(fd, 0x96);\n    int g = wiringPiI2CReadReg16(fd, 0x98);\n    int b = wiringPiI2CReadReg16(fd, 0x9A);\n    printf(\"C=%d R=%d G=%d B=%d\\n\", c, r, g, b);\n    fflush(stdout);\n  }\n  return 0;\n}\n",
-      "src/lcd_buzzer_test.c": "/* Component test: ST7066 parallel LCD (4-bit) + active buzzer.\n * Uses the datasheet command set directly, no external LCD library. */\n#include <wiringPi.h>\n#include <stdio.h>\n#include <string.h>\n#include \"robot_pins.h\"\n\nstatic void pulse(void) { digitalWrite(PIN_LCD_EN, 1); delayMicroseconds(2); digitalWrite(PIN_LCD_EN, 0); delayMicroseconds(50); }\nstatic void nibble(int rs, int v) {\n  digitalWrite(PIN_LCD_RS, rs);\n  digitalWrite(PIN_LCD_D4, (v >> 0) & 1);\n  digitalWrite(PIN_LCD_D5, (v >> 1) & 1);\n  digitalWrite(PIN_LCD_D6, (v >> 2) & 1);\n  digitalWrite(PIN_LCD_D7, (v >> 3) & 1);\n  pulse();\n}\nstatic void cmd(int c) { nibble(0, c >> 4); nibble(0, c & 0xF); delay(2); }\nstatic void putc16(char c) { nibble(1, ((unsigned char)c) >> 4); nibble(1, ((unsigned char)c) & 0xF); }\nstatic void text(const char *s) { while (*s) putc16(*s++); }\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  int pins[] = {PIN_LCD_RS, PIN_LCD_EN, PIN_LCD_D4, PIN_LCD_D5, PIN_LCD_D6, PIN_LCD_D7, PIN_BUZZER};\n  for (unsigned i = 0; i < sizeof(pins)/sizeof(pins[0]); i++) pinMode(pins[i], OUTPUT);\n  delay(50); nibble(0, 0x3); delay(5); nibble(0, 0x3); delay(1); nibble(0, 0x3);\n  nibble(0, 0x2);                       /* 4-bit mode */\n  cmd(0x28); cmd(0x0C); cmd(0x06); cmd(0x01); delay(5);\n  text(\"Smart Robot\"); cmd(0xC0); text(\"bench ready\");\n  printf(\"LCD written\\n\"); fflush(stdout);\n  for (int i = 0; i < 3; i++) { digitalWrite(PIN_BUZZER, 1); delay(120); digitalWrite(PIN_BUZZER, 0); delay(180); }\n  return 0;\n}\n",
-      "official.txt": "5\n6S\n8\n1-2\n1-6\n2-3\n2-7\n3-4\n4-5\n5-10\n6-7\n6-11\n7-8\n8-13\n9-10\n9-14\n10-15\n11-16\n11-12\n12-17\n12-13\n13-14\n14-19\n15-20\n16-21\n17-22\n18-19\n18-23\n19-20\n20-25\n21-22\n22-23\n23-24\n24-25\n11 3 30\n13 4 70\n18 1 15\n20 2 50\n22 3 50\n.\n",
-      "README.md": "# Smart Robot bench preset\n\nThis is a **hardware and simulation preset**, not the team's academic solution.\nIt contains the real robot wiring and small component diagnostics:\n\n| Source | Purpose |\n|---|---|\n| `src/motor_test.c` | L298N, both motors, PWM and direction |\n| `src/line_test.c` | three TCRT5000 line sensors |\n| `src/color_test.c` | TCS3472 RGBC registers over I2C |\n| `src/lcd_buzzer_test.c` | ST7066 parallel LCD and buzzer |\n| `official.txt` | the official 5\u00d75 example instance |\n\n`make prg` builds the diagnostics; `./run.sh line` runs one. Replace the\nsources with the team's real planner/driver and set **Project \u2192 Build & run**\nto `make prg` and `./run.sh team planner` (or your own Bash script).\n"
+      "main.c": "/* Generic robotics sandbox demonstration.\n *\n * This is deliberately not a line follower and not a mission: it drives the\n * chassis open-loop and prints the hardware it observes.  Replace the logic\n * with your own controller.  wiringPi numbering (wpi) is in the comments. */\n#include <wiringPi.h>\n#include <wiringPiI2C.h>\n#include <stdio.h>\n\n#define ENA     1   /* BCM18, physical 12, hardware PWM */\n#define IN1     4   /* BCM23, physical 16 */\n#define IN2     5   /* BCM24, physical 18 */\n#define ENB    24   /* BCM19, physical 35, hardware PWM */\n#define IN3     6   /* BCM25, physical 22 */\n#define IN4    10   /* BCM8,  physical 24 */\n#define LINE_L  0   /* BCM17, physical 11 */\n#define LINE_C  2   /* BCM27, physical 13 */\n#define LINE_R  3   /* BCM22, physical 15 */\n#define BUZZER 25   /* BCM26, physical 37 */\n\nstatic void motors(int left, int right) {\n  digitalWrite(IN1, left > 0);\n  digitalWrite(IN2, left < 0);\n  digitalWrite(IN3, right > 0);\n  digitalWrite(IN4, right < 0);\n  pwmWrite(ENA, left ? 700 : 0);\n  pwmWrite(ENB, right ? 700 : 0);\n}\n\nstatic void print_lines(const char *where) {\n  printf(\"%s line L=%d C=%d R=%d\\n\", where,\n         digitalRead(LINE_L), digitalRead(LINE_C), digitalRead(LINE_R));\n  fflush(stdout);\n}\n\nstatic void print_colour(int fd) {\n  int c = wiringPiI2CReadReg16(fd, 0x94);\n  int r = wiringPiI2CReadReg16(fd, 0x96);\n  int g = wiringPiI2CReadReg16(fd, 0x98);\n  int b = wiringPiI2CReadReg16(fd, 0x9A);\n  printf(\"colour C=%d R=%d G=%d B=%d\\n\", c, r, g, b);\n  fflush(stdout);\n}\n\nint main(void) {\n  if (wiringPiSetup() == -1) return 1;\n  pinMode(ENA, PWM_OUTPUT);\n  pinMode(ENB, PWM_OUTPUT);\n  int outs[] = {IN1, IN2, IN3, IN4, BUZZER};\n  for (unsigned i = 0; i < sizeof(outs) / sizeof(outs[0]); i++) pinMode(outs[i], OUTPUT);\n  pinMode(LINE_L, INPUT);\n  pinMode(LINE_C, INPUT);\n  pinMode(LINE_R, INPUT);\n  pwmSetMode(PWM_MODE_MS);\n  pwmSetRange(1024);\n  pwmSetClock(32);\n\n  int fd = wiringPiI2CSetup(0x29);\n  if (fd >= 0) {\n    wiringPiI2CWriteReg8(fd, 0x80, 0x03);\n    wiringPiI2CWriteReg8(fd, 0x81, 0xEB);\n    wiringPiI2CWriteReg8(fd, 0x8F, 0x01);\n  }\n\n  printf(\"robotics sandbox ready\\n\");\n  print_lines(\"start\");\n  if (fd >= 0) print_colour(fd);\n\n  motors(1, 1);\n  delay(1500);\n  motors(0, 0);\n  delay(250);\n  print_lines(\"after-forward\");\n\n  motors(1, -1);\n  delay(550);\n  motors(0, 0);\n  delay(250);\n  print_lines(\"after-turn\");\n\n  for (int i = 0; i < 2; i++) {\n    digitalWrite(BUZZER, 1);\n    delay(120);\n    digitalWrite(BUZZER, 0);\n    delay(180);\n  }\n  if (fd >= 0) print_colour(fd);\n  printf(\"sandbox demo done\\n\");\n  fflush(stdout);\n  return 0;\n}\n",
+      "README.md": "# Robotics sandbox\n\nA generic differential-drive sandbox, not an assignment solution.  It shows\nthe L298N, two DC motors, three TCRT5000 line sensors, a TCS3472 colour sensor,\nan ST7066 LCD, a buzzer and an actuator power switch inside a physical world\nmade of paths and coloured objects.\n\n`main.c` only drives the motors open-loop and prints the sensor values.  Use\n**Robot view → World editor** to change the geometry, and **Project →\nRobotics sandbox** to map your own components and chassis.\n"
     },
-    "active": "src/motor_test.c",
+    "active": "main.c",
     "build": {
-      "mode": "commands",
-      "build_command": "make prg",
-      "run_command": "./run.sh motor",
+      "mode": "auto",
+      "build_command": "",
+      "run_command": "",
       "args": [],
       "stdin": "",
       "workdir": ""
@@ -937,162 +930,148 @@
   },
   "robot": {
     "enabled": true,
-    "city": {
-      "width": 5,
-      "depot": 6,
-      "orientation": "S",
-      "capacity": 8,
-      "passages": [
-        [
-          1,
-          2
-        ],
-        [
-          1,
-          6
-        ],
-        [
-          2,
-          3
-        ],
-        [
-          2,
-          7
-        ],
-        [
-          3,
-          4
-        ],
-        [
-          4,
-          5
-        ],
-        [
-          5,
-          10
-        ],
-        [
-          6,
-          7
-        ],
-        [
-          6,
-          11
-        ],
-        [
-          7,
-          8
-        ],
-        [
-          8,
-          13
-        ],
-        [
-          9,
-          10
-        ],
-        [
-          9,
-          14
-        ],
-        [
-          10,
-          15
-        ],
-        [
-          11,
-          16
-        ],
-        [
-          11,
-          12
-        ],
-        [
-          12,
-          17
-        ],
-        [
-          12,
-          13
-        ],
-        [
-          13,
-          14
-        ],
-        [
-          14,
-          19
-        ],
-        [
-          15,
-          20
-        ],
-        [
-          16,
-          21
-        ],
-        [
-          17,
-          22
-        ],
-        [
-          18,
-          19
-        ],
-        [
-          18,
-          23
-        ],
-        [
-          19,
-          20
-        ],
-        [
-          20,
-          25
-        ],
-        [
-          21,
-          22
-        ],
-        [
-          22,
-          23
-        ],
-        [
-          23,
-          24
-        ],
-        [
-          24,
-          25
-        ]
+    "scene": {
+      "width_mm": 1600,
+      "height_mm": 1000,
+      "background": [
+        236,
+        236,
+        231
       ],
-      "banks": [
+      "paths": [
         {
-          "cell": 11,
-          "volume": 3,
-          "amount": 30
+          "id": "main",
+          "label": "main path",
+          "points": [
+            [
+              150,
+              500
+            ],
+            [
+              1450,
+              500
+            ]
+          ],
+          "width_mm": 22,
+          "color": [
+            22,
+            22,
+            24
+          ],
+          "detectable": true
         },
         {
-          "cell": 13,
-          "volume": 4,
-          "amount": 70
+          "id": "branch",
+          "label": "branch",
+          "points": [
+            [
+              800,
+              500
+            ],
+            [
+              800,
+              650
+            ],
+            [
+              900,
+              750
+            ],
+            [
+              1200,
+              750
+            ]
+          ],
+          "width_mm": 18,
+          "color": [
+            22,
+            22,
+            24
+          ],
+          "detectable": true
         },
         {
-          "cell": 18,
-          "volume": 1,
-          "amount": 15
+          "id": "loop",
+          "label": "curve",
+          "points": [
+            [
+              250,
+              500
+            ],
+            [
+              250,
+              300
+            ],
+            [
+              500,
+              300
+            ],
+            [
+              650,
+              450
+            ]
+          ],
+          "width_mm": 18,
+          "color": [
+            22,
+            22,
+            24
+          ],
+          "detectable": true
+        }
+      ],
+      "objects": [
+        {
+          "id": "red",
+          "label": "red marker",
+          "x_mm": 500,
+          "y_mm": 500,
+          "shape": {
+            "kind": "circle",
+            "radius_mm": 45
+          },
+          "color": [
+            200,
+            45,
+            55
+          ],
+          "layer": 1,
+          "surface": "matte"
         },
         {
-          "cell": 20,
-          "volume": 2,
-          "amount": 50
+          "id": "green",
+          "label": "green marker",
+          "x_mm": 1050,
+          "y_mm": 500,
+          "shape": {
+            "kind": "circle",
+            "radius_mm": 45
+          },
+          "color": [
+            42,
+            170,
+            85
+          ],
+          "layer": 1,
+          "surface": "matte"
         },
         {
-          "cell": 22,
-          "volume": 3,
-          "amount": 50
+          "id": "blue",
+          "label": "blue pad",
+          "x_mm": 1150,
+          "y_mm": 750,
+          "shape": {
+            "kind": "rect",
+            "width_mm": 220,
+            "height_mm": 100,
+            "rotation_deg": 0
+          },
+          "color": [
+            60,
+            110,
+            220
+          ],
+          "layer": 0,
+          "surface": "matte"
         }
       ]
     },
@@ -1128,6 +1107,8 @@
       }
     ],
     "color_sensor": "TCS1",
+    "color_sensor_offset_mm": 0.0,
+    "color_sensor_forward_mm": 35.0,
     "buzzer": "BZ1",
     "lcd": "LCD1",
     "actuator_switch": "SW_POWER",
@@ -1139,34 +1120,13 @@
       "deceleration_mps2": 1.4,
       "motor_asymmetry": 1.0,
       "sensor_forward_mm": 35.0,
-      "sensor_span_mm": 60.0,
-      "line_width_mm": 18.0,
-      "cell_size_mm": 300.0,
-      "marker_radius_mm": 55.0
+      "sensor_span_mm": 60.0
     },
     "profile": "deterministic",
-    "start_cell": 0,
-    "start_orientation": null,
-    "bank_color": [
-      42,
-      170,
-      85
-    ],
-    "depot_color": [
-      205,
-      45,
-      55
-    ],
-    "floor_color": [
-      236,
-      236,
-      231
-    ],
-    "line_color": [
-      22,
-      22,
-      24
-    ],
-    "max_mission_s": 180.0
+    "start": {
+      "x_mm": 250.0,
+      "y_mm": 500.0,
+      "heading_deg": 0.0
+    }
   }
 }

@@ -195,6 +195,50 @@ External pins keep their `id` as the stable electrical identifier.  Adding,
 renaming or reordering pins does not change wiring; removing one that is still
 used in a parent instance is rejected/diagnosed.
 
+## Robotics sandbox (optional)
+
+A project may opt into the 2D robotics sandbox with a `robot` object.  It is
+absent for electronics-only projects.  The physical world is plain geometry,
+not a mission format:
+
+```json
+"robot": {
+  "enabled": true,
+  "scene": {
+    "width_mm": 1600,
+    "height_mm": 1000,
+    "background": [236, 236, 231],
+    "paths": [
+      { "id": "p1", "label": "path", "points": [[150, 500], [1450, 500]],
+        "width_mm": 22, "color": [22, 22, 24], "detectable": true }
+    ],
+    "objects": [
+      { "id": "o1", "label": "blue pad", "x_mm": 800, "y_mm": 500,
+        "shape": { "kind": "circle", "radius_mm": 45 },
+        "color": [60, 110, 220], "layer": 0, "surface": "matte" }
+    ]
+  },
+  "left_motor": "M_left",
+  "right_motor": "M_right",
+  "line_sensors": [
+    { "id": "C", "component": "S_C", "offset_mm": 0, "forward_mm": 35,
+      "active_low": true, "sensitivity_mm": 9, "rotation_deg": 0 }
+  ],
+  "color_sensor": "TCS1",
+  "buzzer": "BZ1",
+  "lcd": "LCD1",
+  "actuator_switch": "SW_POWER",
+  "chassis": { "wheel_diameter_mm": 65, "wheelbase_mm": 120 },
+  "profile": "deterministic",
+  "start": { "x_mm": 250, "y_mm": 500, "heading_deg": 0 }
+}
+```
+
+All lengths are millimetres.  Objects are circles or rotated rectangles with a
+colour, label, layer and free-form surface name.  PiBench does not attach a
+meaning to any colour or label.  Unknown fields are ignored, so older projects
+still load.
+
 ## Compilation database (not part of the project)
 
 The project never contains compiler flags.  The server generates a read-only

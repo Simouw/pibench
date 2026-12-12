@@ -1,14 +1,15 @@
-# Robotics simulation architecture
+# Robotics sandbox
 
-The robotics layer is a generic extension of the existing PiBench engine.  It
-is not a second application and it is not hard-coded to the Smart Robot
-assignment: a project opts in with `project.robot`, and any two DC motors,
-line sensors and colour sensor can be mapped to the chassis.
+The robotics layer is a generic extension of the PiBench engine.  It is not a
+second application and it has no built-in assignment, mission or route logic: a
+project opts in with `project.robot`, and any two DC motors, line sensors and
+colour sensor can be mapped to the chassis.  The physical world is ordinary
+geometry created by the user.
 
 ## Data flow
 
 ```text
- student C program
+ user C program
         │ wiringPi digitalWrite / pwmWrite / wiringPiI2C*
         ▼
  virtual libwiringPi ──Unix socket──▶ Engine
@@ -32,100 +33,74 @@ line sensors and colour sensor can be mapped to the chassis.
 ```
 
 The program is compiled and executed exactly as before.  Nothing in the
-robotics layer interprets C source or infers the intended command.
+robotics layer interprets C source, plans a route or infers an intended action.
 
-## Coordinates and chassis
+## Scene model
 
-* Millimetres, X east (right), Y south (down), heading clockwise from east.
-* Cell numbering is row-major from 1, exactly as in the specification.
+A scene is millimetres with X east and Y south.  It contains:
+
+* **paths** — polylines with a width and colour.  A path can be a straight
+  line, a polyline, an intersection or a curve.  Line sensors read the nearest
+  detectable path.
+* **objects** — circles and rotated rectangles with a colour, a label, a layer
+  and a free-form surface name.  They are simply physical objects; PiBench does
+  not assign meanings such as bank, depot or collection point.
+* **background** — the floor colour read by the colour sensor where nothing
+  else is drawn.
+
+`surface_at(x, y)` returns the highest-layer object containing the point, then
+the nearest detectable path stroke, then the background.  The result is a
+generic `Surface { kind, label, rgb, on_line, on_marker, finish }`.
+
+The **World editor** draws paths (with a draft that is finished explicitly),
+places circle markers and rectangles, edits colour/width/size/rotation/layer and
+sets the robot start pose.  Geometry is stored in the project JSON, so the user
+owns the input format and can generate it from their own program or keep it
+hand-drawn.
+
+## Chassis and environment interaction
+
 * The chassis is a differential drive:
   `v = (vL + vR) / 2`, `ω = (vR − vL) / wheelbase`.
-* Each wheel speed follows the solved motor voltage: dead-band, rated voltage,
+* Wheel speed follows the solved motor voltage: dead-band, rated voltage,
   direction, then first-order acceleration/deceleration limits.
 * `motor_asymmetry` scales the right wheel; `slip` injects a deterministic
   pseudo-random differential; `latency` delays commands.
 * The world integrates at the engine's 2 ms robotics tick, independently of the
   UI frame rate.  The child process still runs in real time.
+* Wheel diameter, wheelbase, maximum speed, acceleration, deceleration, sensor
+  bar position and sensor span are project fields.
+* The robot start position and heading are project fields.
 
-## Streets, banks and depot
-
-Roads are the centre-line segments between adjacent cells declared in the city
-instance.  A point is on a line when its distance to the nearest segment is at
-most `line_width_mm / 2`.  Banks and the depot are circular markers at cell
-centres with `marker_radius_mm`; the surface under a sensor is evaluated in this
-order:
-
-1. depot marker (red),
-2. bank marker (green),
-3. black line,
-4. floor.
-
-This is why a sensor can report `bank` rather than `line` while the robot is on
-the pastille, and why a student's line follower must handle the marker itself.
+## Sensors
 
 TCRT5000 modules are modelled as active-low by default: the digital output is
-LOW over black.  Each sensor has its own lateral offset, forward offset,
-sensitivity and polarity.  The footprint is drawn in the UI and is the actual
-point used by the physics; it is not an approximate overlay.
+LOW over a dark path.  Each sensor has its own lateral offset, forward offset,
+sensitivity, footprint rotation and polarity.  The footprint drawn in the UI is
+the actual point used by the physics.
 
-TCS3472 reads the RGB surface at its own forward offset (55 % of the chassis
-sensor bar).  The engine fills a register file with 16-bit RGBC counts; the
-student program uses the normal I2C registers.  The `ENABLE`, `ATIME`,
-`CONTROL`, `ID` (0x4D), `STATUS` and RGBC data registers are decoded.
+TCS3472 reads the surface under a configurable offset from the axle.  The
+engine fills a register file with 16-bit RGBC counts; the user program uses the
+normal I2C registers.  `ENABLE`, `ATIME`, `CONTROL`, `ID` (0x4D), `STATUS` and
+the RGBC data registers are decoded.
 
-## Mission evaluator
-
-The evaluator is independent of the student's code.  It consumes:
-
-* the actual robot pose and wheel speeds from the world;
-* the physical buzzer state from the circuit solver;
-* the planner instruction stream captured from stdout;
-* the city graph.
-
-It computes an abstract route with `city::trace_route`, but it **never**
-validates a collection from the instruction alone.  A collection exists only
-when the buzzer is on while the robot's physical cell is a bank.  The evaluator
-also records:
-
-* the starting cell and heading versus the depot;
-* every physical bank visited, with and without a beep;
-* duplicate beeps, capacity overflow, beeps outside a bank;
-* expected collections that were never physically performed;
-* effective return to the depot (cell and low wheel speed);
-* non-zero program exit as an execution failure.
-
-`AV` stops at the first intersection, bend or bank.  The graph helper implements
-that rule from degree and edge orientation, so a single `AV` can cross several
-straight cells.  `TG`/`TD` only change the heading.  `COL` requires the current
-cell to be a bank.  `.` ends the stream.
-
-Timing is split into:
-
-* **planning** — program start to the first captured instruction;
-* **execution** — first instruction to effective depot return;
-* **total** — program start to depot return.
-
-These are simulated, real-time-paced values.  They are not a claim about the
-physical robot's ranking time.
-
-## Reference oracle
-
-`city::oracle_city` is a 0/1 knapsack over the banks.  It is used only by the
-evaluator, the city editor and tests.  For the official example the maximum is
-135 and both `[13,18,20]` and `[13,18,22]` are reported.  The running program
-has no API that exposes the oracle or the hidden city graph; it can only read
-the three TCRT outputs and the TCS3472 registers that its own wiring exposes.
+The L298N, motors, buzzer, LED, switch and battery are resolved by the same
+electrical solver as every other PiBench circuit.  The robotics layer observes
+their solved state; it does not bypass the wiring.
 
 ## Deterministic and realistic profiles
 
 `deterministic` disables noise, latency, slip and asymmetry.  `realistic`
 enables small yaw noise and configurable fault injection.  The PRNG is a fixed
 xorshift, so replaying the same commands and faults produces the same
-trajectory on every platform.  The engine records the trajectory and an event
-timeline in the snapshot; the UI can pause, step, reset, reposition and change
-the world time scale without restarting the C process.
+trajectory on every platform.  The engine records the trajectory, beep events
+and an event timeline in the snapshot; the UI can pause, step, reset, reposition
+and change the world time scale without restarting the C process.
 
-## Hardware models added for the project
+Fault controls are generic debugger aids: actuator power cut, loss of all line
+signals, lateral bias, motor asymmetry, command latency and wheel slip.
+
+## Component models
 
 | Model | Kernel | Source of truth |
 |---|---|---|
@@ -136,16 +111,22 @@ the world time scale without restarting the C process.
 | `lcd1602` (existing) | PCF8574 backpack | existing PiBench model |
 | `buzzer`, `dc-motor`, `led`, `switch`, `battery` | existing | existing PiBench models |
 
-\* No L298N datasheet was present in the inspected team branches; the model is
-explicitly marked as requiring bench validation in
-[SMART-ROBOT.md](SMART-ROBOT.md).
+\* The L298N model is standard-module behaviour and should be checked against
+the actual module on a bench.
+
+## What PiBench does not do
+
+PiBench does not parse a mission, choose a route, select objects, track capacity
+or money, compare against an optimum, or interpret commands.  It does not ship a
+solution to a course project.  Students write their own drivers, planning,
+input format, tests and control loop in their own C programs.
 
 ## Limitations
 
-* The street geometry is graph-based (centre-lines between cell centres); it
-  does not model curvature, road thickness variation or off-map obstacles.
-* Wheel-ground contact is kinematic.  There is no tyre model, suspension or
-  collision response; slip is a configurable speed perturbation.
+* Geometry is two-dimensional and kinematic.  Paths are centre-lines/strokes;
+  there is no tyre model, suspension or rigid-body collision response.
+* Slip is a configured differential-speed perturbation, not a measured contact
+  model.
 * Sensor noise is a deterministic perturbation, not a measured noise spectrum.
 * The TCS3472 optical response is a linear colour mapping, not a spectral
   simulation with illuminant and IR leakage.

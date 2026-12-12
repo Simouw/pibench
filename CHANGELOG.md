@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.0 — 2026-12-11
+
+### Changed
+
+* Corrected the scope of the robotics feature: PiBench now provides a generic
+  sandbox (empty world, free paths and curves, coloured objects and markers,
+  configurable chassis/sensors/start pose) and leaves the project, mission,
+  algorithm and file formats to the user.
+* Removed the Smart Robot preset, the bundled official city instance, the city
+  parser/exporter, bank and capacity logic, the optimal oracle, mission
+  evaluation, AV/TG/TD/COL interpretation and all assignment onboarding.
+* Removed the GitLab clone workflow and all application-level Git repository
+  functionality.  Projects are created, opened, edited, saved and executed
+  locally.
+* Removed the stdout instruction tracer and LD_PRELOAD helper that existed only
+  for the assignment evaluator.
+* Added a generic `examples/26-robot-sandbox` component demonstration and
+  generic scene/world/hardware acceptance tests, including an empty-project
+  round trip.
+
+### Fixed
+
+* Removed academic-project concepts from the engine data model, public API,
+  UI labels, examples and documentation.
+
 ## 1.2.0 — 2026-12-11
 
 ### Added
@@ -20,8 +45,8 @@
 * Robotics acceptance tests: city/oracle, world physics, L298N/power/line/TCS,
   physical official example, compiled C mission, Makefile pipeline and browser
   Robot-view checks.
-* `docs/SMART-ROBOT.md`, `docs/ROBOTICS.md`, `docs/REQUIREMENTS-MATRIX.md` and
-  the final engineering report.
+* `docs/ROBOTICS.md` and the final engineering report.  The 1.2.0 Smart Robot
+  documentation was removed in 1.3.0 when the feature was generalised.
 
 ### Changed
 

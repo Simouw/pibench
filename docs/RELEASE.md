@@ -9,7 +9,7 @@
 ## Pre-release
 
 1. `./scripts/test-all.sh` → all checks pass.
-2. `cargo test --workspace --all-targets` → 131 passed.
+2. `cargo test --workspace --all-targets` → 155 passed.
 3. Frontend `npx tsc -b && npx vite build`.
 4. Open the real desktop window (`./run.sh`) and the browser UI; inspect the
    breadboard, schematic, Examples browser, block editor and export dialogs.

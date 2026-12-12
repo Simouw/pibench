@@ -1,6 +1,6 @@
 # PiBench final implementation and validation report
 
-**Release:** 1.1.1, 7 December 2026
+**Release:** 1.3.0, 11 December 2026
 **Tagline:** Build. Code. Simulate.
 **Environment:** Arch Linux, Rust 1.99, GCC 16, Node 22, Chromium,
 bubblewrap, libngspice 47 (vendored worker), clangd 23.1.4.
@@ -173,12 +173,25 @@ one set of component instances and one simulation state.
   problems panel.
 * Hierarchical blocks, persistence, sandboxed execution.
 
+### 2.11 Generic robotics sandbox
+
+* Optional `project.robot` environment with a free 2D scene: arbitrary
+  polylines/curves, coloured circle and rectangle objects, background surface
+  and configurable start pose.
+* Differential-drive physics, configurable wheel diameter/wheelbase/speed/
+  acceleration, motor mapping, line-sensor positions and colour-sensor offset.
+* L298N, DC motors, TCRT5000 line sensors, TCS3472 colour sensor, ST7066
+  parallel LCD, buzzer, switch and power resolved through the normal netlist.
+* Deterministic/realistic profiles, fault injection and generic telemetry.
+* World editor and robotics configuration panel; no mission, route, bank,
+  capacity, oracle or assignment file format in the engine or UI.
+
 ## 3. Validation results
 
 ```
-cargo test --workspace --all-targets   131 passed / 0 failed
+cargo test --workspace --all-targets   155 passed / 0 failed
 frontend tsc -b && vite build          PASS
-browser acceptance                     55 checks, 0 failures
+browser acceptance                     62 checks, 0 failures
 ./scripts/test-all.sh                  ALL CHECKS PASSED
 ```
 
@@ -223,7 +236,8 @@ Representative behavioural checks:
 ## 5. Unsupported
 
 * Physical GPIO, SSH/SFTP, remote deployment.
-* Arduino/ESP32/STM32, robotics, 2D/3D mechanical simulation.
+* Arduino/ESP32/STM32 and 3D mechanical simulation.  The 2D robotics sandbox is
+  implemented; a 3D world is not.
 * DHT11/22, HX711, WS2812B, LED matrix, TM1637, parallel HD44780, matrix keypad.
 * Python backends (gpiozero/RPi.GPIO/pigpio/libgpiod), GDB.
 * Parasite-powered 1-Wire and the Linux `w1` sysfs interface.
@@ -330,10 +344,21 @@ The final commit series on `main` (oldest first):
 The branch was pushed to `gitlab.com/simolorotor/pibench` (remote `gitlab`).
 
 The baseline commit reported 87 Rust tests and 34 browser checks; the final tree
-reports 160 Rust tests and 62 browser checks.
+reports 155 Rust tests and 62 browser checks.
 
-## 11. Philosophy
+## 11. Scope correction (1.3.0)
 
-The user builds the circuit.  The user writes the program.  PiBench simulates
-the consequences, reports what it cannot model, and never pretends an
-unsupported feature works.
+The earlier robotics work treated the supplied academic specification as a
+product requirement and embedded that project into PiBench.  That was out of
+scope.  Version 1.3.0 removes the Smart Robot preset, the official city, the
+city parser/exporter, bank and capacity logic, the oracle, mission evaluation,
+AV/TG/TD/COL interpretation, assignment onboarding, the GitLab clone workflow
+and the stdout instruction tracer.  It replaces them with a generic scene model,
+world editor, configurable chassis/sensors and generic hardware tests.
+
+## 12. Philosophy
+
+PiBench provides the laboratory, hardware, simulation and development tools.
+The user provides the project, logic and implementation.  PiBench simulates the
+consequences, reports what it cannot model, and never pretends an unsupported
+feature works.

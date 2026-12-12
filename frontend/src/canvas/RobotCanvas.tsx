@@ -1,58 +1,51 @@
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useStore } from "../store";
 import { api } from "../api";
-import type { City, RobotConfig } from "../types";
+import type { RobotConfig } from "../types";
 
-export function cityToText(c: City): string {
-  const passages = [...c.passages]
-    .map(([a, b]) => [Math.min(a, b), Math.max(a, b)] as [number, number])
-    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const banks = [...c.banks].sort((a, b) => a.cell - b.cell);
-  return [
-    String(c.width),
-    `${c.depot}${c.orientation}`,
-    String(c.capacity),
-    ...passages.map(([a, b]) => `${a}-${b}`),
-    ...banks.map((b) => `${b.cell} ${b.volume} ${b.amount}`),
-    ".",
-    "",
-  ].join("\n");
-}
-
-function cellCenter(city: City, cell: number, size: number): [number, number] {
-  const col = ((cell - 1) % city.width) + 1;
-  const row = Math.floor((cell - 1) / city.width) + 1;
-  return [(col - 0.5) * size, (row - 0.5) * size];
-}
-
-export function RobotCanvas({ onEditCity }: { onEditCity: () => void }) {
+export function RobotCanvas({ onEditScene }: { onEditScene: () => void }) {
   const project = useStore((s) => s.project);
   const snap = useStore((s) => s.snapshot);
   const [placeMode, setPlaceMode] = useState(false);
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const robot = snap?.robot;
   const cfg: RobotConfig | undefined = project?.robot;
-  if (!cfg || !robot) {
+  const robot = snap?.robot;
+
+  if (!cfg) {
     return (
       <div className="canvas-host">
         <div className="empty-robot">
           <h3>No robotics environment</h3>
-          <p>Load the Smart Robot preset to get the official city, differential drive and sensors.</p>
-          <button className="btn primary" onClick={() => void useStore.getState().loadSmartRobotPreset()}>
-            Load Smart Robot preset
+          <p>
+            Start from an empty physical world, draw paths and coloured objects, then connect the
+            robot hardware in the breadboard or schematic view.
+          </p>
+          <button className="btn primary" onClick={() => useStore.getState().enableRobot()}>
+            Enable robotics sandbox
           </button>
         </div>
       </div>
     );
   }
-  const city = cfg.city;
-  const size = cfg.chassis.cell_size_mm;
-  const world = city.width * size;
+
+  if (!robot) {
+    return (
+      <div className="canvas-host">
+        <div className="empty-robot">
+          <h3>Robotics environment ready</h3>
+          <p>The physical world and chassis will appear when the simulation starts.</p>
+          <button className="btn" onClick={onEditScene}>Open world editor</button>
+        </div>
+      </div>
+    );
+  }
+
+  const scene = cfg.scene;
+  const width = Math.max(1, scene.width_mm);
+  const height = Math.max(1, scene.height_mm);
   const margin = 60;
-  const vb = `${-margin} ${-margin} ${world + margin * 2} ${world + margin * 2}`;
-  const routePoints = robot.mission.route_cells.map((c) => cellCenter(city, c, size));
-  const trajectory = robot.trajectory.map(([x, y]) => [x, y] as [number, number]);
-  const trail = trajectory.length > 1 ? trajectory.map(([x, y]) => `${x},${y}`).join(" ") : "";
+  const vb = `${-margin} ${-margin} ${width + margin * 2} ${height + margin * 2}`;
+  const trail = robot.trajectory.map(([x, y]) => `${x},${y}`).join(" ");
 
   const mapClick = (e: React.MouseEvent<SVGSVGElement>) => {
     if (!placeMode || !svgRef.current) return;
@@ -63,24 +56,13 @@ export function RobotCanvas({ onEditCity }: { onEditCity: () => void }) {
     void api.robotPose(loc.x, loc.y, (robot.pose.heading_rad * 180) / Math.PI);
   };
 
-  const statusClass =
-    robot.mission.status === "success"
-      ? "ok"
-      : robot.mission.status === "failed"
-        ? "err"
-        : robot.mission.status === "suboptimal"
-          ? "warn"
-          : "";
-
   return (
     <div className="robot-page">
       <div className="robot-main">
         <div className="robot-toolbar">
-          <span className="section-title">Smart Robot</span>
-          <span className={`robot-badge ${statusClass}`}>
-            {!snap?.running && (robot.mission.status === "running" || robot.mission.status === "waiting_for_planner")
-              ? "idle"
-              : robot.mission.status.replace(/_/g, " ")}
+          <span className="section-title">Robotics sandbox</span>
+          <span className={`robot-badge ${snap?.running ? "ok" : ""}`}>
+            {snap?.running ? "running" : "idle"}
           </span>
           <div className="topbar-spacer" />
           <button className="btn sm" onClick={() => void api.robotControl(robot.paused ? "resume" : "pause")}>
@@ -107,8 +89,8 @@ export function RobotCanvas({ onEditCity }: { onEditCity: () => void }) {
           <button className={`btn sm${placeMode ? " primary" : ""}`} onClick={() => setPlaceMode(!placeMode)}>
             {placeMode ? "Click map…" : "Reposition"}
           </button>
-          <button className="btn sm" onClick={onEditCity}>
-            City editor
+          <button className="btn sm" onClick={onEditScene}>
+            World editor
           </button>
         </div>
 
@@ -121,76 +103,37 @@ export function RobotCanvas({ onEditCity }: { onEditCity: () => void }) {
             role="img"
             aria-label="Top-down robot simulation"
           >
-            <defs>
-              <pattern id="grid" width={size / 2} height={size / 2} patternUnits="userSpaceOnUse">
-                <path d={`M ${size / 2} 0 L 0 0 0 ${size / 2}`} fill="none" stroke="#20262c" strokeWidth="1" />
-              </pattern>
-            </defs>
-            <rect x={0} y={0} width={world} height={world} fill={rgb(cfg.floor_color)} />
-            <rect x={0} y={0} width={world} height={world} fill="url(#grid)" />
-            {/* roads */}
-            {city.passages.map(([a, b], i) => {
-              const [ax, ay] = cellCenter(city, a, size);
-              const [bx, by] = cellCenter(city, b, size);
-              return (
-                <line
-                  key={i}
-                  x1={ax}
-                  y1={ay}
-                  x2={bx}
-                  y2={by}
-                  stroke={rgb(cfg.line_color)}
-                  strokeWidth={cfg.chassis.line_width_mm}
-                  strokeLinecap="round"
-                />
-              );
-            })}
-            {/* planned route */}
-            {routePoints.length > 1 && (
+            <rect x={0} y={0} width={width} height={height} fill={rgb(scene.background)} />
+            {scene.paths.map((p, i) => (
               <polyline
-                points={routePoints.map(([x, y]) => `${x},${y}`).join(" ")}
+                key={p.id || i}
+                points={p.points.map(([x, y]) => `${x},${y}`).join(" ")}
                 fill="none"
-                stroke="#57c4ff"
-                strokeWidth={4}
-                strokeDasharray="12 12"
-                opacity={0.45}
+                stroke={rgb(p.color)}
+                strokeWidth={p.width_mm}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                opacity={p.detectable ? 1 : 0.35}
               />
-            )}
-            {/* cells / banks / depot */}
-            {Array.from({ length: city.width * city.width }, (_, i) => i + 1).map((cell) => {
-              const [x, y] = cellCenter(city, cell, size);
-              const bank = city.banks.find((b) => b.cell === cell);
-              const isDepot = cell === city.depot;
-              return (
-                <g key={cell}>
-                  {bank && (
-                    <>
-                      <circle cx={x} cy={y} r={cfg.chassis.marker_radius_mm} fill={rgb(cfg.bank_color)} opacity={0.9} />
-                      <text x={x} y={y - 2} className="map-marker-label">
-                        {bank.amount}
-                      </text>
-                      <text x={x} y={y + 10} className="map-marker-sub">
-                        v{bank.volume}
-                      </text>
-                    </>
-                  )}
-                  {isDepot && (
-                    <>
-                      <circle cx={x} cy={y} r={cfg.chassis.marker_radius_mm} fill={rgb(cfg.depot_color)} opacity={0.92} />
-                      <text x={x} y={y + 4} className="map-marker-label">
-                        D
-                      </text>
-                    </>
-                  )}
-                  <text x={x - size / 2 + 8} y={y - size / 2 + 14} className="map-cell-label">
-                    {cell}
-                  </text>
-                </g>
-              );
-            })}
-            {/* trajectory */}
+            ))}
+            {scene.objects.map((o, i) => (
+              <g key={o.id || i}>
+                {o.shape.kind === "circle" ? (
+                  <circle cx={o.x_mm} cy={o.y_mm} r={o.shape.radius_mm} fill={rgb(o.color)} opacity={0.92} />
+                ) : (
+                  <rect
+                    x={o.x_mm - o.shape.width_mm / 2}
+                    y={o.y_mm - o.shape.height_mm / 2}
+                    width={o.shape.width_mm}
+                    height={o.shape.height_mm}
+                    fill={rgb(o.color)}
+                    opacity={0.92}
+                    transform={`rotate(${o.shape.rotation_deg ?? 0} ${o.x_mm} ${o.y_mm})`}
+                  />
+                )}
+              </g>
+            ))}
             {trail && <polyline points={trail} fill="none" stroke="#f0b64a" strokeWidth={3} opacity={0.85} />}
-            {/* sensor footprints */}
             {robot.line_sensors.map((s, i) => (
               <g key={i}>
                 <circle
@@ -220,7 +163,6 @@ export function RobotCanvas({ onEditCity }: { onEditCity: () => void }) {
               stroke="#b79cff"
               strokeWidth={2}
             />
-            {/* robot chassis */}
             <g transform={`translate(${robot.pose.x_mm} ${robot.pose.y_mm}) rotate(${(robot.pose.heading_rad * 180) / Math.PI})`}>
               <rect x={-65} y={-48} width={130} height={96} rx={12} fill="#2a3138" stroke="#8b95a3" strokeWidth={3} />
               <rect x={-30} y={-54} width={26} height={12} rx={4} fill="#15181c" />
@@ -229,11 +171,7 @@ export function RobotCanvas({ onEditCity }: { onEditCity: () => void }) {
               <rect x={8} y={42} width={26} height={12} rx={4} fill="#15181c" />
               <polygon points="50,0 28,-12 28,12" fill="#57c4ff" />
               <circle cx={0} cy={0} r={12} fill="#57c4ff" opacity={0.25} />
-              <text x={0} y={4} textAnchor="middle" className="map-robot-label">
-                {robot.pose.cell}
-              </text>
             </g>
-            {/* depot overlay for start marker */}
           </svg>
         </div>
 
@@ -298,39 +236,22 @@ function RobotTelemetry() {
   const robot = snap?.robot;
   if (!robot) return null;
   const cfg = project?.robot;
-  const m = robot.mission;
   const lcd = snap?.components?.[cfg?.lcd ?? ""]?.lcd;
   const buzzer = snap?.components?.[cfg?.buzzer ?? ""]?.buzzer;
   const motors = cfg ? [snap?.components?.[cfg.left_motor]?.motor, snap?.components?.[cfg.right_motor]?.motor] : [];
   return (
     <>
       <div className="robot-panel">
-        <div className="robot-panel-title">Mission</div>
+        <div className="robot-panel-title">Pose</div>
         <div className="robot-grid">
-          <span>Cell</span><b>{robot.pose.cell}</b>
-          <span>Heading</span><b>{robot.pose.heading}</b>
           <span>Position</span><b>{robot.pose.x_mm.toFixed(0)}, {robot.pose.y_mm.toFixed(0)} mm</b>
-          <span>Instruction</span><b>{m.current_instruction} <i>({m.current_index + 1}/{m.instructions.length})</i></b>
-          <span>Collected</span><b>{m.amount} € · {m.volume}/{m.capacity} vol</b>
-          <span>Oracle max</span><b>{m.max_amount} €</b>
-          <span>Returned</span><b>{m.returned_to_depot ? "yes" : "no"}</b>
-          <span>Plan / exec / total</span><b>{m.planning_ms} / {m.execution_ms} / {m.total_ms} ms</b>
+          <span>Heading</span><b>{((robot.pose.heading_rad * 180) / Math.PI).toFixed(1)}°</b>
+          <span>Sim time</span><b>{(robot.sim_time_ms / 1000).toFixed(1)} s</b>
         </div>
-        <div className="dim" style={{ fontSize: 10, marginTop: 5 }}>{m.timing_source}</div>
-        {m.errors.length > 0 && (
-          <ul className="robot-errors">
-            {m.errors.slice(-6).map((e, i) => <li key={i}>{e}</li>)}
-          </ul>
-        )}
-        {m.optimal_sets.length > 0 && (
-          <div className="dim" style={{ fontSize: 10, marginTop: 6 }}>
-            Optimal sets: {m.optimal_sets.map((s) => `[${s.join(", ")}]`).join("  ")}
-          </div>
-        )}
       </div>
 
       <div className="robot-panel">
-        <div className="robot-panel-title">Motors & power</div>
+        <div className="robot-panel-title">Motors &amp; power</div>
         <div className="motor-bars">
           {motors.map((mo, i) => (
             <div key={i} className="motor-bar">
@@ -351,10 +272,11 @@ function RobotTelemetry() {
         <div className="robot-panel-title">Sensors</div>
         <div className="line-readings">
           {robot.line_sensors.map((s) => (
-            <span key={s.id} className={`line-chip${s.on_line ? " on" : ""}`} title={`${s.x_mm.toFixed(0)}, ${s.y_mm.toFixed(0)}`}>
+            <span key={s.id} className={`line-chip${s.on_line ? " on" : ""}`} title={`${s.x_mm.toFixed(0)}, ${s.y_mm.toFixed(0)} · ${s.surface.kind}`}>
               {s.id}
             </span>
           ))}
+          {robot.line_sensors.length === 0 && <span className="dim">No line sensors configured.</span>}
         </div>
         <div className="color-read">
           <span className="color-swatch" style={{ background: rgb(robot.color.rgb) }} />
@@ -370,8 +292,8 @@ function RobotTelemetry() {
       <div className="robot-panel">
         <div className="robot-panel-title">Event timeline</div>
         <ol className="event-list">
-          {m.beeps.slice(-5).map((b, i) => (
-            <li key={`b${i}`} className={b.on_bank ? "good" : ""}>{b.ts_ms} ms · beep {b.on ? "on" : "off"} · {b.cell}</li>
+          {robot.beeps.slice(-5).map((b, i) => (
+            <li key={`b${i}`} className={b.on ? "good" : ""}>{b.ts_ms} ms · buzzer {b.on ? "on" : "off"} · ({b.x_mm.toFixed(0)}, {b.y_mm.toFixed(0)})</li>
           ))}
           {robot.events.slice(-4).map((e, i) => <li key={`e${i}`}>{e}</li>)}
         </ol>
